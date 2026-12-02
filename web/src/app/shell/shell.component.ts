@@ -1,17 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
-  EmsButtonDirective,
-  EmsIconComponent,
-  EmsLogoComponent,
-  EmsNavBarComponent,
-  EmsNavLogoDirective,
-  EmsNavTabDirective,
-  EmsNavTrailingDirective,
-  EmsProfileComponent,
-  EmsThemeService,
+  EmsmcButtonDirective,
+  EmsmcIconComponent,
+  EmsmcLogoComponent,
+  EmsmcNavBarComponent,
+  EmsmcNavLogoDirective,
+  EmsmcNavTabDirective,
+  EmsmcNavTrailingDirective,
+  EmsmcProfileComponent,
+  EmsmcMenuComponent,
+  EmsmcMenuItemDirective,
+  EmsmcMenuTriggerDirective,
 } from '@ems-management-consultants/ui';
+import { EmsmcThemeService } from '@ems-management-consultants/ui/setup';
 import { AuthService } from '../auth/auth.service';
 import { DataUpdatedNoticeComponent } from '../shared/data-updated-notice.component';
 
@@ -40,13 +42,13 @@ const MODE_LABEL: Readonly<Record<string, string>> = {
 /** Signed-in frame: top navigation, profile and theme, around the routed page. */
 @Component({
   selector: 'app-shell',
-  imports: [EmsButtonDirective, EmsIconComponent, EmsLogoComponent, MatMenuModule, EmsNavBarComponent, EmsNavLogoDirective, EmsNavTabDirective, EmsNavTrailingDirective, EmsProfileComponent, DataUpdatedNoticeComponent, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [EmsmcButtonDirective, EmsmcIconComponent, EmsmcLogoComponent, EmsmcMenuComponent, EmsmcMenuItemDirective, EmsmcMenuTriggerDirective, EmsmcNavBarComponent, EmsmcNavLogoDirective, EmsmcNavTabDirective, EmsmcNavTrailingDirective, EmsmcProfileComponent, DataUpdatedNoticeComponent, RouterLink, RouterLinkActive, RouterOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip-link" href="#main" (click)="skipToMain($event)">Skip to main content</a>
     <header>
-    <ems-nav-bar label="Primary">
-      <a emsNavLogo class="shell__brand" routerLink="/dashboard" [attr.aria-label]="providerName() + ' home'">
+    <emsmc-nav-bar label="Primary" [wrapBelow]="900" logoInset="page">
+      <a emsmcNavLogo class="shell__brand" routerLink="/dashboard" [attr.aria-label]="providerName() + ' home'">
         @if (providerLogo(); as logo) {
           <!-- On a plate so a logo stays readable in any color mode: light for a logo drawn for a white page, dark for a white logo. The link carries the name, so the image has no alt. -->
           <span class="shell__logo-plate" [class.shell__logo-plate--dark]="logo.plate === 'dark'"><img class="shell__logo" [src]="logo.url" alt="" /></span>
@@ -54,50 +56,50 @@ const MODE_LABEL: Readonly<Record<string, string>> = {
           <span class="shell__brand-name">{{ providerName() }}</span>
         }
       </a>
-      <a emsNavTab module routerLink="/dashboard">
-        <ems-icon name="show_chart" size="sm" />
+      <a emsmcNavTab module routerLink="/dashboard">
+        <emsmc-icon name="show_chart" size="sm" />
         Prism
       </a>
-      <a emsNavTab routerLink="/dashboard" routerLinkActive #dashboardLink="routerLinkActive" [active]="dashboardLink.isActive">
-        <ems-icon name="dashboard" size="sm" />
+      <a emsmcNavTab routerLink="/dashboard" routerLinkActive #dashboardLink="routerLinkActive" [active]="dashboardLink.isActive">
+        <emsmc-icon name="dashboard" size="sm" />
         Dashboard
       </a>
       <!-- Placeholders for the next slices. Disabled, so nothing pretends to work yet. -->
-      <button emsNavTab type="button" disabled title="Coming soon">
-        <ems-icon name="Document" size="sm" />
+      <button emsmcNavTab type="button" disabled title="Coming soon">
+        <emsmc-icon name="Document" size="sm" />
         Reports
       </button>
-      <a emsNavTab routerLink="/saved-views" routerLinkActive #viewsLink="routerLinkActive" [active]="viewsLink.isActive">
-        <ems-icon name="filter_none" size="sm" />
+      <a emsmcNavTab routerLink="/saved-views" routerLinkActive #viewsLink="routerLinkActive" [active]="viewsLink.isActive">
+        <emsmc-icon name="filter_none" size="sm" />
         Saved views
       </a>
       @if (isInternal()) {
-        <a emsNavTab routerLink="/admin" routerLinkActive #adminLink="routerLinkActive" [active]="adminLink.isActive">
-          <ems-icon name="admin_panel_settings" size="sm" />
+        <a emsmcNavTab routerLink="/admin" routerLinkActive #adminLink="routerLinkActive" [active]="adminLink.isActive">
+          <emsmc-icon name="admin_panel_settings" size="sm" />
           Admin
         </a>
       }
-      <span emsNavTrailing class="shell__trailing">
-        <button emsButton="flat" fab color="neutral" type="button" [attr.aria-label]="'Theme: ' + themeLabel()" [title]="'Theme: ' + themeLabel()" (click)="cycleTheme()">
-          <ems-icon [name]="themeIcon()" />
+      <span emsmcNavTrailing class="shell__trailing">
+        <button emsmcButton="flat" fab color="neutral" type="button" [attr.aria-label]="'Theme: ' + themeLabel()" [title]="'Theme: ' + themeLabel()" (click)="cycleTheme()">
+          <emsmc-icon [name]="themeIcon()" />
         </button>
-        <button emsButton="flat" fab color="neutral" type="button" disabled aria-label="Notifications" title="Coming soon">
-          <ems-icon name="Bell" />
+        <button emsmcButton="flat" fab color="neutral" type="button" disabled aria-label="Notifications" title="Coming soon">
+          <emsmc-icon name="Bell" />
         </button>
-        <!-- eslint-disable-next-line @angular-eslint/template/elements-content -- ems-profile renders its own content and accessible name from [name] -->
-        <button ems-profile type="button" [name]="displayName()" [matMenuTriggerFor]="account"></button>
-        <mat-menu #account="matMenu">
-          <a mat-menu-item routerLink="/settings">Settings</a>
-          <button mat-menu-item type="button" (click)="signOut()">Sign out</button>
-        </mat-menu>
+        <!-- eslint-disable-next-line @angular-eslint/template/elements-content -- emsmc-profile renders its own content and accessible name from [name] -->
+        <button emsmc-profile type="button" [name]="displayName()" [emsmcMenuTriggerFor]="account"></button>
+        <emsmc-menu #account>
+          <a emsmcMenuItem routerLink="/settings">Settings</a>
+          <button emsmcMenuItem type="button" (click)="signOut()">Sign out</button>
+        </emsmc-menu>
       </span>
-    </ems-nav-bar>
+    </emsmc-nav-bar>
     </header>
     <app-data-updated-notice />
     <router-outlet />
     <footer class="shell__footer">
       <span class="shell__powered">Powered by</span>
-      <ems-logo variant="emsmc" />
+      <emsmc-logo variant="emsmc" size="sm" />
     </footer>
   `,
   styles: `
@@ -108,14 +110,14 @@ const MODE_LABEL: Readonly<Record<string, string>> = {
       top: -4rem;
       z-index: 1000;
       padding: 0.75rem 1rem;
-      border-radius: var(--ems-corner-sm, 0.5rem);
-      background: var(--ems-surface-neutral-elevated);
-      color: var(--ems-text-default);
-      font-weight: var(--ems-font-weight-bold);
+      border-radius: var(--emsmc-corner-sm, 0.5rem);
+      background: var(--emsmc-surface-neutral-elevated);
+      color: var(--emsmc-text-default);
+      font-weight: var(--emsmc-font-weight-bold);
     }
     .skip-link:focus {
       top: 0.5rem;
-      outline: 2px solid var(--ems-border-focus-default);
+      outline: 2px solid var(--emsmc-border-focus-default);
       outline-offset: 2px;
     }
     :host {
@@ -130,7 +132,7 @@ const MODE_LABEL: Readonly<Record<string, string>> = {
       display: inline-flex;
       align-items: center;
       padding: 0.25rem 0.75rem;
-      border-radius: var(--ems-corner-sm, 0.5rem);
+      border-radius: var(--emsmc-corner-sm, 0.5rem);
       background: #fff;
     }
     .shell__logo-plate--dark {
@@ -148,7 +150,7 @@ const MODE_LABEL: Readonly<Record<string, string>> = {
       }
     }
     .shell__brand-name {
-      font-weight: var(--ems-font-weight-heavy);
+      font-weight: var(--emsmc-font-weight-heavy);
       max-width: 14rem;
     }
     /* Stays at the bottom of the window, or just after the content when the page is short. */
@@ -162,10 +164,10 @@ const MODE_LABEL: Readonly<Record<string, string>> = {
       gap: 0.75rem;
       margin-top: auto;
       padding: 0.5rem 1.5rem;
-      border-top: 1px solid var(--ems-border-neutral-default);
-      background: var(--ems-surface-neutral-page);
-      color: var(--ems-text-muted);
-      font-size: var(--ems-font-size-small);
+      border-top: 1px solid var(--emsmc-border-neutral-default);
+      background: var(--emsmc-surface-neutral-page);
+      color: var(--emsmc-text-muted);
+      font-size: var(--emsmc-font-size-small);
     }
     .shell__trailing {
       display: inline-flex;
@@ -173,20 +175,26 @@ const MODE_LABEL: Readonly<Record<string, string>> = {
       gap: 0.5rem;
     }
     /* The library profile has no dropdown affordance, so draw the chevron after it (decorative, the menu role comes from the trigger). */
-    .shell__trailing [ems-profile]::after {
-      content: 'keyboard_arrow_down';
-      font-family: 'Material Symbols Rounded';
-      font-size: 20px;
-      line-height: 1;
-      padding: 0 var(--ems-padding-xs, 0.25rem);
-      color: var(--ems-text-subtle, currentColor);
-      font-feature-settings: 'liga';
+    .shell__trailing [emsmc-profile]::after {
+      content: '';
+      flex: none;
+      width: 20px;
+      height: 20px;
+      margin: 0 var(--emsmc-padding-xs, 0.25rem);
+      background: var(--emsmc-icon-muted);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m480-348q-7 0-13-2-7-3-12-8l-190-190q-11-11-10-25 0-15 11-26 11-11 26-11 14 0 25 11l163 164 164-164q11-11 26-10 14 0 25 11 11 11 11 26 0 14-11 25l-190 189q-5 5-11 8-7 2-14 2z'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    @media (forced-colors: active) {
+      .shell__trailing [emsmc-profile]::after {
+        forced-color-adjust: none;
+        background: ButtonText;
+      }
     }
   `,
 })
 export class ShellComponent {
   private readonly auth = inject(AuthService);
-  private readonly theme = inject(EmsThemeService);
+  private readonly theme = inject(EmsmcThemeService);
 
   protected readonly providerName = computed(() => this.auth.activeProvider()?.name ?? 'Prism');
   protected readonly providerLogo = computed(() => findProviderLogo(this.auth.activeProvider()?.name));

@@ -1,7 +1,7 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
-import { EmsPickerOption } from '@ems-management-consultants/ui';
+import { EmsmcPickerOption } from '@ems-management-consultants/ui';
 import { of, tap } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { DataFreshnessService } from '../shared/data-freshness.service';
@@ -60,7 +60,7 @@ export class DashboardFilterContext {
   /** Nothing can be asked for until the list of months is here, so every figure waits on it too. */
   readonly periodsLoading = computed(() => this.periodsResource.isLoading());
 
-  readonly periods = computed<EmsPickerOption<string>[]>(() =>
+  readonly periods = computed<EmsmcPickerOption<string>[]>(() =>
     ((this.periodsResource.hasValue() ? this.periodsResource.value() : undefined)?.periods ?? []).map((p) => ({ value: p.period, label: apPeriodLabel(p.period) })),
   );
   readonly endPeriod = toSignal(this.period.valueChanges, { initialValue: this.period.value });
@@ -130,7 +130,7 @@ export class DashboardFilterContext {
     const name = this.divisionName(key);
     return name === undefined ? null : { key, name, line };
   });
-  readonly divisionOptions = computed<EmsPickerOption<string>[]>(() => {
+  readonly divisionOptions = computed<EmsmcPickerOption<string>[]>(() => {
     const outside = this.divisionOutsideLine();
     return [
       { value: ALL_DIVISIONS, label: this.labels().allReportingDivisions },

@@ -85,7 +85,7 @@ test.describe('transports and loaded miles', () => {
     await expect(card(page, 'Transports')).toContainText('This month is still open, so counts may rise.');
     await expect(card(page, 'Loaded miles')).toContainText('This month is still open, so counts may rise.');
 
-    await page.locator('input.ems-select__input').first().click();
+    await page.getByRole('combobox', { name: 'Period' }).click();
     await page.getByRole('option', { name: 'May 2026' }).click();
 
     await expect(card(page, 'Transports')).not.toContainText('still open');

@@ -2,11 +2,11 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map, of } from 'rxjs';
 import {
-  EmsBadgeComponent, EmsBreadcrumb, EmsBreadcrumbsComponent, EmsButtonDirective, EmsChipComponent, EmsDialog, EmsIconComponent, EmsPageChange, EmsPaginationComponent, EmsPickerOption, EmsSelectComponent,
+  EmsmcBadgeComponent, EmsmcBreadcrumb, EmsmcBreadcrumbsComponent, EmsmcButtonDirective, EmsmcChipComponent, EmsmcDialog, EmsmcIconComponent, EmsmcCheckboxComponent, EmsmcTableDirective, EmsmcPageChange,
+  EmsmcPaginationComponent, EmsmcPickerOption, EmsmcSelectComponent,
 } from '@ems-management-consultants/ui';
 import { AuthService } from '../auth/auth.service';
 import { apPeriodEnd, apPeriodLabel, formatDate } from '../dashboard/dashboard-format';
@@ -39,13 +39,13 @@ interface ClaimsParams extends AttentionQuery {
 @Component({
   selector: 'app-needs-attention',
   imports: [
-    AttentionSummaryComponent, EmsBadgeComponent, EmsBreadcrumbsComponent, EmsButtonDirective, EmsChipComponent, EmsIconComponent, EmsPaginationComponent, EmsSelectComponent, LoadProblemComponent,
-    MatCheckboxModule, ReactiveFormsModule, SegmentedControlComponent, SkeletonComponent,
+    AttentionSummaryComponent, EmsmcBadgeComponent, EmsmcBreadcrumbsComponent, EmsmcButtonDirective, EmsmcChipComponent, EmsmcIconComponent, EmsmcCheckboxComponent, EmsmcTableDirective, EmsmcPaginationComponent,
+    EmsmcSelectComponent, LoadProblemComponent, ReactiveFormsModule, SegmentedControlComponent, SkeletonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page" id="main-content">
-      <ems-breadcrumbs class="page__crumbs" [items]="crumbs()" />
+      <emsmc-breadcrumbs class="page__crumbs" [items]="crumbs()" />
 
       <header class="page__header">
         <div class="page__title">
@@ -53,7 +53,7 @@ interface ClaimsParams extends AttentionQuery {
           <p class="page__subtitle">Needs attention@if (dataThrough()) { · Data through {{ dataThrough() }} }</p>
         </div>
         <form class="page__filters" aria-label="Needs attention filters" (submit)="$event.preventDefault()">
-          <ems-select class="page__select" label="Period" [options]="periods()" [formControl]="period" [clearable]="false" />
+          <emsmc-select class="page__select" label="Period" [options]="periods()" [formControl]="period" [clearable]="false" />
         </form>
       </header>
 
@@ -66,20 +66,20 @@ interface ClaimsParams extends AttentionQuery {
           <div class="claims__heading">
             <h2 id="claims-title">{{ title() }}</h2>
             @if (allCount() !== null) {
-              <ems-chip size="md" state="neutral">{{ total() }} of {{ allCount() }}</ems-chip>
+              <emsmc-chip size="md" state="neutral">{{ total() }} of {{ allCount() }}</emsmc-chip>
             }
           </div>
           <div class="claims__actions">
             <app-segmented-control label="Claim category" [options]="tabs()" [value]="check()" (valueChange)="chooseCheck($event)" />
-            <button emsButton="flat" fab color="neutral" type="button" [disabled]="!canDownload()" [attr.aria-label]="downloadLabel()" [title]="downloadLabel()" [attr.aria-busy]="downloading()" (click)="download()">
-              <ems-icon name="download" />
+            <button emsmcButton="flat" fab color="neutral" type="button" [disabled]="!canDownload()" [attr.aria-label]="downloadLabel()" [title]="downloadLabel()" [attr.aria-busy]="downloading()" (click)="download()">
+              <emsmc-icon name="download" />
             </button>
             <span class="send-wrap">
-              <button emsButton="raised" class="send" type="button" [disabled]="selectedCount() === 0" [attr.aria-label]="sendLabel()" (click)="openDrawer()">
-                <ems-icon name="send" aria-hidden="true" />Send to CSE
+              <button emsmcButton="raised" class="send" type="button" [disabled]="selectedCount() === 0" [attr.aria-label]="sendLabel()" (click)="openDrawer()">
+                <emsmc-icon name="send" aria-hidden="true" />Send to CSE
               </button>
               @if (selectedCount() > 0) {
-                <span class="send__badge" aria-hidden="true"><ems-badge [count]="selectedCount()" state="error" /></span>
+                <span class="send__badge" aria-hidden="true"><emsmc-badge [count]="selectedCount()" state="error" /></span>
               }
             </span>
           </div>
@@ -102,23 +102,23 @@ interface ClaimsParams extends AttentionQuery {
           <p class="claims__note">No {{ tabName().toLowerCase() }} claims for {{ periodLabel() }}.</p>
         } @else {
           <div class="table-wrap" role="region" tabindex="0" aria-labelledby="claims-title">
-            <table class="table">
+            <table emsmcTable class="table">
               <caption class="cdk-visually-hidden">{{ title() }}, {{ tabName() }}. Sorted by estimated filing deadline, soonest first.</caption>
               <thead>
                 <tr>
                   <th scope="col" class="col-check">
-                    <mat-checkbox
+                    <emsmc-checkbox
                       [checked]="header() === 'all'"
                       [indeterminate]="header() === 'some'"
                       [aria-label]="'Select all ' + rows().length + ' claims on this page'"
-                      (change)="toggleAll($event.checked)"
+                      (checkedChange)="toggleAll($event)"
                     />
                   </th>
                   <th scope="col">Claim</th>
                   <th scope="col">Payer</th>
                   <th scope="col">{{ vehicleHeading() }}</th>
                   <th scope="col">Status</th>
-                  <th scope="col" class="num">Balance due</th>
+                  <th scope="col" data-align="end">Balance due</th>
                   <th scope="col">Filing deadline (estimated)</th>
                 </tr>
               </thead>
@@ -126,7 +126,7 @@ interface ClaimsParams extends AttentionQuery {
                 @for (row of rows(); track row.id) {
                   <tr [class.row--selected]="selected().has(row.id)">
                     <td class="col-check">
-                      <mat-checkbox [checked]="selected().has(row.id)" [aria-label]="'Select claim ' + row.claimRef" (change)="toggle(row, $event.checked)" />
+                      <emsmc-checkbox [checked]="selected().has(row.id)" [aria-label]="'Select claim ' + row.claimRef" (checkedChange)="toggle(row, $event)" />
                     </td>
                     <th scope="row" class="cell">
                       <span class="cell__main">{{ row.claimRef }}</span>
@@ -142,15 +142,15 @@ interface ClaimsParams extends AttentionQuery {
                     </td>
                     <td>
                       <span class="status">
-                        <ems-chip [state]="row.statusState" [contrast]="row.statusState === 'error'">{{ row.status }}</ems-chip>
+                        <emsmc-chip [state]="row.statusState" [contrast]="row.statusState === 'error'">{{ row.status }}</emsmc-chip>
                         @if (row.reason) {
                           <span class="cell__sub">{{ row.reason }}</span>
                         }
                       </span>
                     </td>
-                    <td class="num">{{ row.balance }}</td>
+                    <td data-align="end">{{ row.balance }}</td>
                     <td class="cell">
-                      <span class="due" [class]="'due due--' + row.urgency"><ems-icon [name]="row.urgencyIcon" size="sm" aria-hidden="true" />{{ row.daysText }}</span>
+                      <span class="due" [class]="'due due--' + row.urgency"><emsmc-icon [name]="row.urgencyIcon" size="sm" aria-hidden="true" />{{ row.daysText }}</span>
                       <span class="cell__sub">Due {{ row.due }}</span>
                     </td>
                   </tr>
@@ -160,7 +160,7 @@ interface ClaimsParams extends AttentionQuery {
           </div>
           <footer class="claims__footer">
             <p class="claims__note">Sorted by estimated filing deadline, soonest first. Balance due is what is still owed. Showing {{ rows().length }} of {{ total() }} claims.</p>
-            <ems-pagination itemLabel="claims" label="Claims pages" [length]="total()" [page]="page()" [pageSize]="pageSize()" (changed)="changePage($event)" />
+            <emsmc-pagination itemLabel="claims" label="Claims pages" [length]="total()" [page]="page()" [pageSize]="pageSize()" (changed)="changePage($event)" />
           </footer>
         }
       </section>
@@ -197,20 +197,20 @@ interface ClaimsParams extends AttentionQuery {
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     h2 {
       margin: 0;
-      font-size: var(--ems-font-size-heading);
-      line-height: var(--ems-line-height-heading);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-heading);
+      line-height: var(--emsmc-line-height-heading);
+      font-weight: var(--emsmc-font-weight-heavy);
       overflow-wrap: anywhere;
     }
     .page__subtitle {
       margin: 0.25rem 0 0;
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     .page__filters {
       min-inline-size: 0;
@@ -249,9 +249,9 @@ interface ClaimsParams extends AttentionQuery {
     }
     .claims__note {
       margin: 0;
-      color: var(--ems-text-muted);
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-body);
+      color: var(--emsmc-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-body);
       overflow-wrap: anywhere;
     }
     .claims__footer {
@@ -273,43 +273,28 @@ interface ClaimsParams extends AttentionQuery {
     }
     .table-wrap {
       overflow-x: auto;
-      border: 1px solid var(--ems-border-neutral-subtle);
-      border-radius: var(--ems-corner-md);
+      border: 1px solid var(--emsmc-border-neutral-subtle);
+      border-radius: var(--emsmc-corner-md);
     }
     .table {
-      width: 100%;
       min-width: 56rem;
-      border-collapse: collapse;
     }
     .table th,
     .table td {
-      padding: 0.75rem 1rem;
-      text-align: left;
       vertical-align: middle;
-      border-bottom: 1px solid var(--ems-border-neutral-subtle);
-      line-height: var(--ems-line-height-body);
-    }
-    .table thead th {
-      font-weight: var(--ems-font-weight-bold);
     }
     .table tbody th {
-      font-weight: var(--ems-font-weight-regular, normal);
-    }
-    .table tr:last-child th,
-    .table tr:last-child td {
-      border-bottom: 0;
+      font-weight: var(--emsmc-font-weight-regular, normal);
     }
     .table .col-check {
       width: 3rem;
       padding-inline-end: 0;
     }
-    .table .num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+    .table [data-align='end'] {
+      --emsmc-table-cell-white-space: nowrap;
     }
     .row--selected {
-      background: var(--ems-surface-brand-subtle, var(--ems-surface-neutral-subtle));
+      background: var(--emsmc-surface-primary-subtler);
     }
     .cell {
       min-width: 0;
@@ -320,11 +305,11 @@ interface ClaimsParams extends AttentionQuery {
       overflow-wrap: anywhere;
     }
     .cell__main {
-      font-weight: var(--ems-font-weight-regular, normal);
+      font-weight: var(--emsmc-font-weight-regular, normal);
     }
     .cell__sub {
-      color: var(--ems-text-muted);
-      font-size: var(--ems-font-size-small);
+      color: var(--emsmc-text-muted);
+      font-size: var(--emsmc-font-size-small);
     }
     .status {
       display: flex;
@@ -336,13 +321,13 @@ interface ClaimsParams extends AttentionQuery {
       display: inline-flex;
       align-items: center;
       gap: 0.25rem;
-      font-weight: var(--ems-font-weight-bold);
+      font-weight: var(--emsmc-font-weight-bold);
     }
     .due--soon {
-      color: var(--ems-text-warning-default);
+      color: var(--emsmc-text-warning-default);
     }
     .due--overdue {
-      color: var(--ems-text-error-default);
+      color: var(--emsmc-text-error-default);
     }
     @media (forced-colors: active) {
       .row--selected {
@@ -358,7 +343,7 @@ export class NeedsAttentionComponent {
   private readonly netCollections = inject(NetCollectionsService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly dialog = inject(EmsDialog);
+  private readonly dialog = inject(EmsmcDialog);
   private readonly announcer = inject(LiveAnnouncer);
 
   protected readonly period = new FormControl<string>('', { nonNullable: true });
@@ -380,7 +365,7 @@ export class NeedsAttentionComponent {
     stream: ({ params }) => (params ? this.netCollections.periods(params) : of(null)),
   });
   private readonly periodList = computed(() => (this.periodsResource.hasValue() ? this.periodsResource.value() : null)?.periods ?? []);
-  protected readonly periods = computed<EmsPickerOption<string>[]>(() => this.periodList().map((p) => ({ value: p.period, label: apPeriodLabel(p.period) })));
+  protected readonly periods = computed<EmsmcPickerOption<string>[]>(() => this.periodList().map((p) => ({ value: p.period, label: apPeriodLabel(p.period) })));
   protected readonly month = computed(() => (/^\d{6}$/.test(this.query().period) ? this.query().period : (this.periodList()[0]?.period ?? '')));
   protected readonly periodLabel = computed(() => apPeriodLabel(this.month()));
 
@@ -440,7 +425,7 @@ export class NeedsAttentionComponent {
   protected readonly canDownload = computed(() => this.allowed() && !this.downloading() && this.total() > 0);
   protected readonly downloadLabel = computed(() => downloadName(this.tabName(), this.tabCount()));
 
-  protected readonly crumbs = computed<EmsBreadcrumb[]>(() => [{ label: 'Dashboard', link: '/dashboard', icon: 'home' }, { label: 'Needs attention' }]);
+  protected readonly crumbs = computed<EmsmcBreadcrumb[]>(() => [{ label: 'Dashboard', link: '/dashboard', icon: 'home' }, { label: 'Needs attention' }]);
 
   constructor() {
     effect(() => {
@@ -455,7 +440,7 @@ export class NeedsAttentionComponent {
     this.page.set(1);
   }
 
-  protected changePage(change: EmsPageChange): void {
+  protected changePage(change: EmsmcPageChange): void {
     this.page.set(change.page);
     this.pageSize.set(change.pageSize);
   }
@@ -482,14 +467,10 @@ export class NeedsAttentionComponent {
     if (this.selected().size === 0) return;
     const data: SendToCseData = { claims: [...this.selected().values()] };
     this.dialog.open(SendToCseDrawerComponent, {
+      variant: 'drawer',
       data,
       ariaLabelledBy: 'cse-title',
       panelClass: 'cse-drawer-panel',
-      position: { top: '0', right: '0' },
-      height: '100dvh',
-      maxHeight: '100dvh',
-      width: 'min(28rem, 100vw)',
-      maxWidth: '100vw',
       autoFocus: 'dialog',
     });
   }

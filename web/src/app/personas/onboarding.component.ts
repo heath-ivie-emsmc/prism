@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { EmsButtonDirective } from '@ems-management-consultants/ui';
+import { EmsmcButtonDirective } from '@ems-management-consultants/ui';
 import { AuthService } from '../auth/auth.service';
 import { SkeletonComponent } from '../shared/skeleton.component';
 import { OnboardingDto, OnboardingQuestionDto } from './personas.model';
@@ -22,7 +22,7 @@ import { OnboardingService } from './personas.service';
  */
 @Component({
   selector: 'app-onboarding',
-  imports: [EmsButtonDirective, SkeletonComponent],
+  imports: [EmsmcButtonDirective, SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="welcome" id="main-content">
@@ -63,7 +63,7 @@ import { OnboardingService } from './personas.service';
             </fieldset>
           }
           <p class="error" [attr.role]="problem() ? 'alert' : null">{{ problem() }}</p>
-          <button emsButton="filled" type="submit" [attr.aria-disabled]="busy() ? 'true' : null">
+          <button emsmcButton="filled" type="submit" [attr.aria-disabled]="busy() ? 'true' : null">
             Continue
           </button>
         </form>
@@ -80,9 +80,9 @@ import { OnboardingService } from './personas.service';
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .welcome__lead {
       margin: 0;
@@ -106,8 +106,8 @@ import { OnboardingService } from './personas.service';
     .hint {
       display: block;
       font-weight: normal;
-      font-size: var(--ems-font-size-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      color: var(--emsmc-text-muted);
     }
     label {
       display: flex;
@@ -118,7 +118,7 @@ import { OnboardingService } from './personas.service';
     }
     .error {
       margin: 0;
-      color: var(--ems-text-error);
+      color: var(--emsmc-text-error-default);
     }
     .error:empty {
       display: none;

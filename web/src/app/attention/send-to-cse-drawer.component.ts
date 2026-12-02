@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogClose } from '@angular/material/dialog';
-import { EmsButtonDirective, EmsIconComponent } from '@ems-management-consultants/ui';
+import { EmsmcButtonDirective, EmsmcIconComponent } from '@ems-management-consultants/ui';
 import { ClaimRowView, formatMoney, totalBalance } from './attention';
 
 /** What the drawer is opened with: the claims the user ticked. It reads nothing from the server. */
@@ -15,13 +15,13 @@ export interface SendToCseData {
  */
 @Component({
   selector: 'app-send-to-cse-drawer',
-  imports: [EmsButtonDirective, EmsIconComponent, MatDialogClose],
+  imports: [EmsmcButtonDirective, EmsmcIconComponent, MatDialogClose],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="drawer__header">
-      <h2 id="cse-title"><ems-icon name="send" aria-hidden="true" />Send to your CSE</h2>
-      <button emsButton="flat" fab color="neutral" type="button" mat-dialog-close aria-label="Close">
-        <ems-icon name="close" />
+      <h2 id="cse-title"><emsmc-icon name="send" aria-hidden="true" />Send to your CSE</h2>
+      <button emsmcButton="flat" fab color="neutral" type="button" mat-dialog-close aria-label="Close">
+        <emsmc-icon name="close" />
       </button>
     </header>
 
@@ -33,11 +33,11 @@ export interface SendToCseData {
         <ul class="drawer__claims">
           @for (claim of data.claims; track claim.id) {
             <li>
-              <ems-icon name="receipt_long" aria-hidden="true" />
+              <emsmc-icon name="receipt_long" aria-hidden="true" />
               <span class="drawer__ref">{{ claim.claimRef }}</span>
               <span class="drawer__muted drawer__meta">{{ claim.payer }} · {{ claim.status }}</span>
               <span class="drawer__days" [class]="'drawer__days drawer__days--' + claim.urgency">
-                <ems-icon [name]="claim.urgencyIcon" size="sm" aria-hidden="true" />{{ claim.daysText }}
+                <emsmc-icon [name]="claim.urgencyIcon" size="sm" aria-hidden="true" />{{ claim.daysText }}
               </span>
             </li>
           }
@@ -50,13 +50,13 @@ export interface SendToCseData {
         <textarea id="cse-note" rows="6" maxlength="2000" aria-describedby="cse-unavailable"></textarea>
       </div>
 
-      <p id="cse-unavailable" class="drawer__notice"><ems-icon name="info" aria-hidden="true" />Sending is not available yet. For now this shows what you selected.</p>
+      <p id="cse-unavailable" class="drawer__notice"><emsmc-icon name="info" aria-hidden="true" />Sending is not available yet. For now this shows what you selected.</p>
     </div>
 
     <footer class="drawer__footer">
-      <button emsButton="flat" type="button" mat-dialog-close>Cancel</button>
-      <button emsButton="raised" type="button" aria-disabled="true" aria-describedby="cse-unavailable">Save view</button>
-      <button emsButton="filled" type="button" aria-disabled="true" aria-describedby="cse-unavailable"><ems-icon name="send" aria-hidden="true" />Send</button>
+      <button emsmcButton="flat" type="button" mat-dialog-close>Cancel</button>
+      <button emsmcButton="raised" type="button" aria-disabled="true" aria-describedby="cse-unavailable">Save view</button>
+      <button emsmcButton="filled" type="button" aria-disabled="true" aria-describedby="cse-unavailable"><emsmc-icon name="send" aria-hidden="true" />Send</button>
     </footer>
   `,
   styles: `
@@ -65,7 +65,7 @@ export interface SendToCseData {
       flex-direction: column;
       height: 100%;
       min-height: 0;
-      color: var(--ems-text-default);
+      color: var(--emsmc-text-default);
     }
     .drawer__header {
       display: flex;
@@ -84,11 +84,11 @@ export interface SendToCseData {
       gap: 0.5rem;
       font-size: 1.25rem;
       line-height: 1.4;
-      font-weight: var(--ems-font-weight-heavy);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     h3 {
       font-size: 0.9375rem;
-      font-weight: var(--ems-font-weight-bold);
+      font-weight: var(--emsmc-font-weight-bold);
     }
     .drawer__body {
       display: flex;
@@ -100,7 +100,7 @@ export interface SendToCseData {
       padding: 0.5rem 1.25rem 1rem;
     }
     .drawer__muted {
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     .drawer__to {
       display: flex;
@@ -116,8 +116,8 @@ export interface SendToCseData {
       flex-direction: column;
       gap: 0.75rem;
       padding: 1rem;
-      border: 1px solid var(--ems-border-neutral-subtle);
-      border-radius: var(--ems-corner-md);
+      border: 1px solid var(--emsmc-border-neutral-subtle);
+      border-radius: var(--emsmc-corner-md);
     }
     .drawer__claims {
       display: flex;
@@ -136,14 +136,14 @@ export interface SendToCseData {
       font-size: 0.8125rem;
     }
     .drawer__claims li + li {
-      border-top: 1px solid var(--ems-border-neutral-subtle);
+      border-top: 1px solid var(--emsmc-border-neutral-subtle);
     }
-    .drawer__claims ems-icon {
+    .drawer__claims emsmc-icon {
       grid-area: icon;
     }
     .drawer__ref {
       grid-area: ref;
-      font-weight: var(--ems-font-weight-bold);
+      font-weight: var(--emsmc-font-weight-bold);
       overflow-wrap: anywhere;
     }
     .drawer__meta {
@@ -156,13 +156,13 @@ export interface SendToCseData {
       align-items: center;
       gap: 0.25rem;
       white-space: nowrap;
-      font-weight: var(--ems-font-weight-bold);
+      font-weight: var(--emsmc-font-weight-bold);
     }
     .drawer__days--soon {
-      color: var(--ems-text-warning-default);
+      color: var(--emsmc-text-warning-default);
     }
     .drawer__days--overdue {
-      color: var(--ems-text-error-default);
+      color: var(--emsmc-text-error-default);
     }
     .drawer__basis {
       margin: 0;
@@ -175,16 +175,16 @@ export interface SendToCseData {
     }
     .drawer__field label {
       font-size: 0.8125rem;
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     textarea {
       width: 100%;
       box-sizing: border-box;
       padding: 0.75rem;
-      border: 1px solid var(--ems-border-neutral-default, var(--ems-border-neutral-subtle));
-      border-radius: var(--ems-corner-md);
-      background: var(--ems-surface-neutral-default);
-      color: var(--ems-text-default);
+      border: 1px solid var(--emsmc-border-neutral-default, var(--emsmc-border-neutral-subtle));
+      border-radius: var(--emsmc-corner-md);
+      background: var(--emsmc-surface-neutral-default);
+      color: var(--emsmc-text-default);
       font: inherit;
       resize: vertical;
     }
@@ -194,9 +194,9 @@ export interface SendToCseData {
       gap: 0.5rem;
       margin: 0;
       padding: 0.75rem;
-      border-radius: var(--ems-corner-md);
-      background: var(--ems-surface-neutral-subtle);
-      color: var(--ems-text-muted);
+      border-radius: var(--emsmc-corner-md);
+      background: var(--emsmc-surface-neutral-subtle);
+      color: var(--emsmc-text-muted);
       font-size: 0.8125rem;
       line-height: 1.4;
     }
@@ -207,7 +207,7 @@ export interface SendToCseData {
       justify-content: flex-end;
       gap: 0.5rem;
       padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom, 0px));
-      border-top: 1px solid var(--ems-border-neutral-subtle);
+      border-top: 1px solid var(--emsmc-border-neutral-subtle);
 
     }
     .drawer__footer button[aria-disabled='true'] {

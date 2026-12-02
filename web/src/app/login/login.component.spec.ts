@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
 import { BROWSER_NAVIGATE } from '../auth/browser-navigation';
 import { LoginComponent } from './login.component';
 
@@ -14,7 +14,7 @@ describe('LoginComponent', () => {
     navigate = vi.fn();
     TestBed.configureTestingModule({
       providers: [
-        provideEmsUi(),
+        provideEmsmcUi(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([{ path: 'login', component: LoginComponent }]),

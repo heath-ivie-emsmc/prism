@@ -35,11 +35,11 @@ test.describe('needs attention', () => {
 
     await page.getByRole('checkbox', { name: 'Select claim FW-2610418' }).check();
     await expect(send(page)).toBeEnabled();
-    await expect(page.locator('.send__badge')).toHaveText('1');
+    await expect(page.locator('.send__badge emsmc-badge [aria-hidden="true"]')).toHaveText('1');
     await expect(send(page)).toHaveAccessibleName('Send to CSE, 1 claim selected');
 
     await page.getByRole('checkbox', { name: 'Select claim FW-2610457' }).check();
-    await expect(page.locator('.send__badge')).toHaveText('2');
+    await expect(page.locator('.send__badge emsmc-badge [aria-hidden="true"]')).toHaveText('2');
     await expect(send(page)).toHaveAccessibleName('Send to CSE, 2 claims selected');
   });
 
@@ -82,7 +82,7 @@ test.describe('needs attention', () => {
     await page.getByRole('radio', { name: 'All (8)' }).click();
     await expect(rows(page)).toHaveCount(8);
     await expect(page.getByRole('checkbox', { name: 'Select claim FW-2610418' })).toBeChecked();
-    await expect(page.locator('.send__badge')).toHaveText('1');
+    await expect(page.locator('.send__badge emsmc-badge [aria-hidden="true"]')).toHaveText('1');
   });
 
   test('the download button names the tab, asks for that tab, and saves the file the server named', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogClose, MatDialogRef } from '@angular/material/dialog';
-import { EmsButtonDirective, EmsDialogActionsDirective, EmsDialogComponent, EmsMessageComponent } from '@ems-management-consultants/ui';
+import { EmsmcButtonDirective, EmsmcDialogActionsDirective, EmsmcDialogComponent, EmsmcMessageComponent } from '@ems-management-consultants/ui';
 import { MAX_VIEW_NAME } from './layout.model';
 
 export interface NameDialogData {
@@ -14,23 +14,23 @@ export interface NameDialogData {
 /** Asks for a view's name. Up to 80 characters, never empty. Returns the trimmed name, or nothing when cancelled. */
 @Component({
   selector: 'app-name-dialog',
-  imports: [EmsButtonDirective, EmsDialogActionsDirective, EmsDialogComponent, EmsMessageComponent, MatDialogClose],
+  imports: [EmsmcButtonDirective, EmsmcDialogActionsDirective, EmsmcDialogComponent, EmsmcMessageComponent, MatDialogClose],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ems-dialog [heading]="data.heading">
+    <emsmc-dialog [heading]="data.heading">
       <form (submit)="$event.preventDefault(); submit()">
         <label for="view-name">View name</label>
         <input id="view-name" #field type="text" autocomplete="off" [maxLength]="max" [value]="name()" [attr.aria-invalid]="error() ? 'true' : null" [attr.aria-describedby]="'view-name-hint' + (error() ? ' view-name-error' : '')" (input)="name.set($any($event.target).value); error.set('')" />
         <p id="view-name-hint" class="hint">Up to {{ max }} characters.</p>
         @if (error()) {
-          <ems-message id="view-name-error" state="error">{{ error() }}</ems-message>
+          <emsmc-message id="view-name-error" state="error">{{ error() }}</emsmc-message>
         }
       </form>
-      <div emsDialogActions>
-        <button emsButton="flat" type="button" mat-dialog-close>Cancel</button>
-        <button emsButton="filled" type="button" (click)="submit()">{{ data.confirmLabel }}</button>
+      <div emsmcDialogActions>
+        <button emsmcButton="flat" type="button" mat-dialog-close>Cancel</button>
+        <button emsmcButton="filled" type="button" (click)="submit()">{{ data.confirmLabel }}</button>
       </div>
-    </ems-dialog>
+    </emsmc-dialog>
   `,
   styles: `
     label {
@@ -44,15 +44,15 @@ export interface NameDialogData {
       min-height: 2.5rem;
       padding: 0 0.75rem;
       font: inherit;
-      color: var(--ems-text-default);
-      background: var(--ems-surface-neutral-default);
-      border: 1px solid var(--ems-border-neutral-strong, currentColor);
+      color: var(--emsmc-text-default);
+      background: var(--emsmc-surface-neutral-default);
+      border: 1px solid var(--emsmc-border-neutral-strong, currentColor);
       border-radius: 4px;
     }
     .hint {
       margin: 0.25rem 0 0;
-      font-size: var(--ems-font-size-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      color: var(--emsmc-text-muted);
     }
   `,
 })
@@ -78,17 +78,17 @@ export type ConflictChoice = 'copy' | 'reload' | 'keep';
 /** The view was saved by someone else while this one was open. Nothing is overwritten: the safe choice is first and the default. */
 @Component({
   selector: 'app-conflict-dialog',
-  imports: [EmsButtonDirective, EmsDialogActionsDirective, EmsDialogComponent, MatDialogClose],
+  imports: [EmsmcButtonDirective, EmsmcDialogActionsDirective, EmsmcDialogComponent, MatDialogClose],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ems-dialog heading="This view changed while you were editing">
+    <emsmc-dialog heading="This view changed while you were editing">
       <p>Someone saved changes to this view after you opened it. Your changes haven't been saved.</p>
-      <div emsDialogActions>
-        <button emsButton="filled" type="button" class="conflict-default" [mat-dialog-close]="'copy'">Save as a copy</button>
-        <button emsButton="raised" type="button" [mat-dialog-close]="'keep'">Keep editing</button>
-        <button emsButton="flat" type="button" [mat-dialog-close]="'reload'">Load their version</button>
+      <div emsmcDialogActions>
+        <button emsmcButton="filled" type="button" class="conflict-default" [mat-dialog-close]="'copy'">Save as a copy</button>
+        <button emsmcButton="raised" type="button" [mat-dialog-close]="'keep'">Keep editing</button>
+        <button emsmcButton="flat" type="button" [mat-dialog-close]="'reload'">Load their version</button>
       </div>
-    </ems-dialog>
+    </emsmc-dialog>
   `,
 })
 export class ConflictDialogComponent {}

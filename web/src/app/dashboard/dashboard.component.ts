@@ -3,9 +3,12 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import {
-  EmsBreadcrumbsComponent,
-  EmsButtonDirective,
-  EmsBreadcrumb,
+  EmsmcBreadcrumbsComponent,
+  EmsmcButtonDirective,
+  EmsmcBreadcrumb,
+  EmsmcMessageActionDirective,
+  EmsmcMessageComponent,
+  EmsmcTableDirective,
 } from '@ems-management-consultants/ui';
 import { ContextBadgeComponent } from '../shared/context-badge.component';
 import { FreshnessStampComponent } from '../shared/freshness-stamp.component';
@@ -25,16 +28,16 @@ import { SkeletonComponent } from '../shared/skeleton.component';
 import { CLEAN_CLAIM_GOAL, toCleanClaimCard } from './clean-claims';
 import { MileUnit, toMilesCard, toTransportsCard } from './transport-volume';
 
-const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
+const CRUMBS: EmsmcBreadcrumb[] = [{ label: 'Dashboard' }];
 
 /** The top of the dashboard: Provider, Data Through, and the filters. The metrics below it arrive with the first Metric Catalog slice. */
 @Component({
   selector: 'app-dashboard',
-  imports: [ContextBadgeComponent, FreshnessStampComponent, EmsBreadcrumbsComponent, EmsButtonDirective, FilterBarComponent, KpiCardComponent, NetCashPanelComponent, ProjectionPanelComponent, SegmentedControlComponent, SkeletonComponent],
+  imports: [ContextBadgeComponent, FreshnessStampComponent, EmsmcBreadcrumbsComponent, EmsmcButtonDirective, FilterBarComponent, KpiCardComponent, NetCashPanelComponent, ProjectionPanelComponent, SegmentedControlComponent, SkeletonComponent, EmsmcMessageActionDirective, EmsmcMessageComponent, EmsmcTableDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="dashboard">
-      <ems-breadcrumbs class="dashboard__crumbs" [items]="crumbs" />
+      <emsmc-breadcrumbs class="dashboard__crumbs" [items]="crumbs" />
 
       <header class="dashboard__header">
         <div class="dashboard__title">
@@ -62,10 +65,10 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
           @if (volumeLoading()) {
             <app-skeleton height="4.75rem" />
           } @else if (volumeFailed()) {
-            <p class="card-problem" role="status">
+            <emsmc-message>
               We can't load this right now.
-              <button emsButton="flat" type="button" (click)="retryVolume()">Try again</button>
-            </p>
+              <button emsmcButton="flat" emsmcMessageAction type="button" (click)="retryVolume()">Try again</button>
+            </emsmc-message>
           } @else if (transportsCard().bars.length) {
             <div class="bars" role="img" [attr.aria-label]="transportsCard().description">
               @for (height of transportsCard().bars; track $index) {
@@ -78,25 +81,25 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
           }
           @if (transportsCard().split.length) {
             <div kpiExpanded class="split" role="region" tabindex="0" aria-label="Transports by aircraft type or level of service">
-              <table>
+              <table emsmcTable density="compact">
                 <caption>Transports by aircraft type or level of service, {{ transportsCard().splitLatestName }}, next to {{ transportsCard().splitPriorName }}</caption>
                 <thead>
                   <tr>
                     <th scope="col">Aircraft type or level of service</th>
-                    <th scope="col">{{ transportsCard().splitLatestName }}</th>
-                    <th scope="col">{{ transportsCard().splitPriorName }}</th>
-                    <th scope="col">Change</th>
-                    <th scope="col">Change %</th>
+                    <th scope="col" data-align="end">{{ transportsCard().splitLatestName }}</th>
+                    <th scope="col" data-align="end">{{ transportsCard().splitPriorName }}</th>
+                    <th scope="col" data-align="end">Change</th>
+                    <th scope="col" data-align="end">Change %</th>
                   </tr>
                 </thead>
                 <tbody>
                   @for (row of transportsCard().split; track row.key) {
                     <tr>
                       <th scope="row">{{ row.name }}</th>
-                      <td>{{ row.latest }}</td>
-                      <td>{{ row.prior }}</td>
-                      <td>{{ row.change }}</td>
-                      <td>{{ row.changePercent }}</td>
+                      <td data-align="end">{{ row.latest }}</td>
+                      <td data-align="end">{{ row.prior }}</td>
+                      <td data-align="end">{{ row.change }}</td>
+                      <td data-align="end">{{ row.changePercent }}</td>
                     </tr>
                   }
                 </tbody>
@@ -109,10 +112,10 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
           @if (volumeLoading()) {
             <app-skeleton height="4.75rem" />
           } @else if (volumeFailed()) {
-            <p class="card-problem" role="status">
+            <emsmc-message>
               We can't load this right now.
-              <button emsButton="flat" type="button" (click)="retryVolume()">Try again</button>
-            </p>
+              <button emsmcButton="flat" emsmcMessageAction type="button" (click)="retryVolume()">Try again</button>
+            </emsmc-message>
           } @else if (milesCard().line) {
             <div class="spark" role="img" [attr.aria-label]="milesCard().description">
               <svg class="spark__line" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
@@ -132,10 +135,10 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
           @if (cleanLoading()) {
             <app-skeleton height="1.5rem" />
           } @else if (cleanFailed()) {
-            <p class="card-problem" role="status">
+            <emsmc-message>
               We can't load this right now.
-              <button emsButton="flat" type="button" (click)="retryClean()">Try again</button>
-            </p>
+              <button emsmcButton="flat" emsmcMessageAction type="button" (click)="retryClean()">Try again</button>
+            </emsmc-message>
           } @else if (cleanCard().percent !== null) {
             <div class="goal" role="img" [attr.aria-label]="cleanCard().description">
               <div class="goal__track"><span class="goal__fill" [style.width.%]="cleanCard().percent"></span><span class="goal__mark" [style.left.%]="goal"></span></div>
@@ -190,21 +193,21 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
     }
     .dashboard__title h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .dashboard__subtitle {
       margin: 0.25rem 0 0;
-      line-height: var(--ems-line-height-body);
-      color: var(--ems-text-muted);
+      line-height: var(--emsmc-line-height-body);
+      color: var(--emsmc-text-muted);
     }
     /* Net cash on the left, the four tiles on the right. The tiles take the height they need and the net cash panel stretches to match, so the spare height goes to its chart. */
     .dashboard__no-access {
       margin: 0;
       padding: 1rem;
-      border: 1px solid var(--ems-border, currentColor);
-      border-radius: var(--ems-radius-md, 0.5rem);
+      border: 1px solid var(--emsmc-border-neutral-default);
+      border-radius: var(--emsmc-corner-md);
     }
     .dashboard__overview {
       display: flex;
@@ -253,23 +256,23 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
       align-items: flex-end;
     }
     .chart-label {
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-small);
+      color: var(--emsmc-text-muted);
       text-align: center;
       white-space: nowrap;
     }
     .chart-label--current {
-      color: var(--ems-text-default);
+      color: var(--emsmc-text-default);
       font-weight: 600;
     }
     .bars__bar {
       width: 100%;
       border-radius: 2px;
-      background: var(--ems-surface-neutral-strong);
+      background: var(--emsmc-surface-neutral-strong);
     }
     .bars__bar--current {
-      background: var(--ems-surface-accent-emerald);
+      background: var(--emsmc-surface-accent-emerald);
     }
     /* The latest-month split, in full screen only. It scrolls on its own if a narrow screen cannot hold it, and is a keyboard-reachable region when it does. */
     .split {
@@ -279,36 +282,18 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
       margin-block: 0.5rem;
     }
     .split table {
-      border-collapse: collapse;
-      font-size: var(--ems-font-size-small);
-      font-variant-numeric: tabular-nums;
+      --emsmc-table-width: auto;
+      --emsmc-table-font-size: var(--emsmc-font-size-small);
     }
     .split caption {
       text-align: start;
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
       padding-block-end: 0.25rem;
-    }
-    .split th,
-    .split td {
-      padding: 0.25rem 0.75rem 0.25rem 0;
-      text-align: end;
-    }
-    .split th:first-child {
-      text-align: start;
-    }
-    .card-problem {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.25rem 0.75rem;
-      margin: 0;
-      color: var(--ems-text-muted);
-      line-height: var(--ems-line-height-body);
     }
     .spark {
       position: relative;
       height: var(--chart-height);
-      color: var(--ems-surface-accent-emerald);
+      color: var(--emsmc-surface-accent-emerald);
     }
     /* The line sits below a strip kept for the figures. The box is stretched, so the figures are plain text laid over it at the same percentages. */
     .spark__line {
@@ -322,34 +307,34 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
       top: calc(1.25rem + var(--y) / 30 * (100% - 1.5rem));
       transform: translate(-50%, -100%);
       /* A halo in the card colour keeps the line from running through the figure. */
-      text-shadow: 0 0 3px var(--ems-surface-neutral-elevated), 0 0 3px var(--ems-surface-neutral-elevated), 0 0 2px var(--ems-surface-neutral-elevated);
+      text-shadow: 0 0 3px var(--emsmc-surface-neutral-elevated), 0 0 3px var(--emsmc-surface-neutral-elevated), 0 0 2px var(--emsmc-surface-neutral-elevated);
     }
     .goal__track {
       position: relative;
       height: 0.5rem;
       border-radius: 999px;
-      background: var(--ems-surface-neutral-strong);
+      background: var(--emsmc-surface-neutral-strong);
     }
     .goal__fill {
       display: block;
       height: 100%;
       border-radius: 999px;
-      background: var(--ems-surface-accent-emerald);
+      background: var(--emsmc-surface-accent-emerald);
     }
     .goal__mark {
       position: absolute;
       top: -0.25rem;
       width: 2px;
       height: 1rem;
-      background: var(--ems-text-default);
+      background: var(--emsmc-text-default);
     }
     .goal__scale {
       display: flex;
       justify-content: space-between;
       margin-top: 0.25rem;
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-small);
+      color: var(--emsmc-text-muted);
     }
     .dots {
       display: flex;
@@ -360,10 +345,10 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
       width: 1rem;
       height: 1rem;
       border-radius: 4px;
-      background: var(--ems-surface-neutral-strong);
+      background: var(--emsmc-surface-neutral-strong);
     }
     .dots__dot--closing {
-      background: var(--ems-surface-accent-citrus);
+      background: var(--emsmc-surface-accent-citrus);
     }
   `,
 })

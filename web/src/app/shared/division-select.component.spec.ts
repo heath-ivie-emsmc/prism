@@ -1,9 +1,11 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
+import { EmsmcSelectHarness } from '@ems-management-consultants/ui/testing';
 import { describe, expect, it } from 'vitest';
 import { AuthService } from '../auth/auth.service';
 import { axeViolations } from '../axe';
@@ -25,7 +27,7 @@ class HostComponent {
 
 describe('DivisionSelectComponent', () => {
   function create(answer: 'ok' | 'error' | 'empty' | 'hold' = 'ok'): { fixture: ComponentFixture<HostComponent>; root: HTMLElement; http: HttpTestingController } {
-    TestBed.configureTestingModule({ providers: [provideEmsUi(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [provideEmsmcUi(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
     const http = TestBed.inject(HttpTestingController);
     TestBed.inject(AuthService).refreshMe().subscribe();
     http.expectOne('/api/v1/me').flush({ userName: 'j', displayName: 'J', providers: [{ id: '526', name: 'P', facilityCount: 0 }], permissions: [] });
@@ -47,13 +49,14 @@ describe('DivisionSelectComponent', () => {
     fixture.detectChanges();
   }
   /** The text the select shows for its value: the library puts it in the input, so it can only ever be text. */
-  const shown = (root: HTMLElement): string => root.querySelector<HTMLInputElement>('ems-select input')?.value ?? '';
+  const shown = async (fixture: ComponentFixture<HostComponent>): Promise<string> =>
+    (await TestbedHarnessEnvironment.loader(fixture).getHarness(EmsmcSelectHarness)).getValueText();
   const note = (root: HTMLElement): string => root.querySelector('#division-reason')?.textContent?.trim() ?? '';
 
   it('is a live select with no note when the list is here and nothing ignores it', async () => {
     const { fixture, root } = create();
     await show(fixture);
-    expect(root.querySelectorAll('ems-select')).toHaveLength(1);
+    expect(root.querySelectorAll('emsmc-select')).toHaveLength(1);
     expect(note(root)).toBe('');
   });
 
@@ -61,7 +64,7 @@ describe('DivisionSelectComponent', () => {
     const { fixture, root } = create('hold');
     fixture.detectChanges();
     expect(note(root)).toContain('Loading');
-    expect(root.querySelector('ems-select')!.getAttribute('aria-describedby')).toBe('division-reason');
+    expect(root.querySelector('emsmc-select')!.getAttribute('aria-describedby')).toBe('division-reason');
   });
 
   it('says the list could not be loaded and offers to try again', async () => {
@@ -102,23 +105,23 @@ describe('DivisionSelectComponent', () => {
     fixture.componentInstance.line.set('ground');
     await show(fixture);
     expect(note(root)).toBe(FOLLOWS_DASHBOARD);
-    expect(shown(root)).toBe('Summit Base');
+    expect(await shown(fixture)).toBe('Summit Base');
     expect(root.textContent).toContain('Reporting division');
   });
 
   it('follows a key the list does not hold as "Chosen on the dashboard"', async () => {
-    const { fixture, root } = create();
+    const { fixture } = create();
     fixture.componentInstance.mode.set('follow');
     fixture.componentInstance.key.set('gone');
     await show(fixture);
-    expect(shown(root)).toBe(CHOSEN_ON_DASHBOARD);
+    expect(await shown(fixture)).toBe(CHOSEN_ON_DASHBOARD);
   });
 
   it('follows no key as all divisions', async () => {
-    const { fixture, root } = create();
+    const { fixture } = create();
     fixture.componentInstance.mode.set('follow');
     await show(fixture);
-    expect(shown(root)).toBe('All bases');
+    expect(await shown(fixture)).toBe('All bases');
   });
 
   it('shows a hostile division name as text, never as markup', async () => {
@@ -126,7 +129,7 @@ describe('DivisionSelectComponent', () => {
     fixture.componentInstance.mode.set('follow');
     fixture.componentInstance.key.set('x-img');
     await show(fixture);
-    expect(shown(root)).toBe('<img src=x onerror=alert(1)> Base');
+    expect(await shown(fixture)).toBe('<img src=x onerror=alert(1)> Base');
     expect(root.querySelector('img')).toBeNull();
   });
 
@@ -144,7 +147,7 @@ describe('DivisionSelectComponent', () => {
     await show(fixture);
 
     expect(filters.division.value).toBe('summit');
-    expect(shown(root)).toBe('Summit Base (no ground transports)');
+    expect(await shown(fixture)).toBe('Summit Base (no ground transports)');
     const message = 'Summit Base has no ground transports, so its figures are empty. Choose all reporting divisions to see ground.';
     expect(note(root)).toBe(message);
     expect(root.querySelector('[role="status"]')?.textContent).toBe(message);

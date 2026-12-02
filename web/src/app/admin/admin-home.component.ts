@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { EmsBreadcrumb, EmsBreadcrumbsComponent } from '@ems-management-consultants/ui';
+import { EmsmcBreadcrumb, EmsmcBreadcrumbsComponent } from '@ems-management-consultants/ui';
 import { AuthService } from '../auth/auth.service';
 
-const CRUMBS: EmsBreadcrumb[] = [{ label: 'Admin' }];
+const CRUMBS: EmsmcBreadcrumb[] = [{ label: 'Admin' }];
 
 /** What each admin tier lets an Internal User do. Plain words, in the order they are shown. */
 const TIERS: readonly {
@@ -41,11 +41,11 @@ interface TierRow {
 /** The front door of the internal admin area. It lists what the signed-in Internal User may do; the tools arrive in later slices. */
 @Component({
   selector: 'app-admin-home',
-  imports: [EmsBreadcrumbsComponent, RouterLink],
+  imports: [EmsmcBreadcrumbsComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="admin" id="main-content">
-      <ems-breadcrumbs [items]="crumbs" />
+      <emsmc-breadcrumbs [items]="crumbs" />
       <h1 tabindex="-1">Admin</h1>
       @if (canTemplates()) {
         <p><a routerLink="/admin/templates">View Templates</a></p>
@@ -86,13 +86,13 @@ interface TierRow {
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     h2 {
       margin: 0 0 0.5rem;
-      font-size: var(--ems-font-size-subheading);
+      font-size: var(--emsmc-font-size-subheading);
     }
     .admin__list {
       list-style: none;

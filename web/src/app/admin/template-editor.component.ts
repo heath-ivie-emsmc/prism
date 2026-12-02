@@ -65,14 +65,14 @@ import { templateViewStore } from './template-view-store';
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .hint {
       margin: 0.25rem 0;
-      font-size: var(--ems-font-size-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      color: var(--emsmc-text-muted);
     }
     .banner {
       margin: 0;
@@ -81,7 +81,7 @@ import { templateViewStore } from './template-view-store';
       flex-wrap: wrap;
       align-items: center;
       gap: 0.5rem;
-      background: var(--ems-surface-neutral-elevated);
+      background: var(--emsmc-surface-neutral-elevated);
       overflow-wrap: anywhere;
     }
   `,

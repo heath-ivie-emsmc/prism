@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
 import { axeViolations } from '../axe';
 import { ChartColors } from './chart.component';
 import { ChartComponent } from './chart.component';
@@ -23,7 +23,7 @@ class HostComponent {
 
 describe('ChartComponent', () => {
   async function render() {
-    TestBed.configureTestingModule({ providers: [provideEmsUi()] });
+    TestBed.configureTestingModule({ providers: [provideEmsmcUi()] });
     const fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
     await fixture.whenStable();

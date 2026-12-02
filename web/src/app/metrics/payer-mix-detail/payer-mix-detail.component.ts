@@ -4,7 +4,7 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map, of } from 'rxjs';
-import { EmsBreadcrumb, EmsBreadcrumbsComponent, EmsMessageComponent, EmsPickerOption, EmsSelectComponent } from '@ems-management-consultants/ui';
+import { EmsmcBreadcrumb, EmsmcBreadcrumbsComponent, EmsmcTableDirective, EmsmcMessageComponent, EmsmcPickerOption, EmsmcSelectComponent } from '@ems-management-consultants/ui';
 import { AuthService } from '../../auth/auth.service';
 import { ChartComponent } from '../../charts/chart.component';
 import { apPeriodEnd, apPeriodLabel } from '../../dashboard/dashboard-format';
@@ -64,11 +64,11 @@ const words = (key: string): string => {
  */
 @Component({
   selector: 'app-payer-mix-detail',
-  imports: [DivisionSelectComponent, RouterLink, ContextBadgeComponent, FreshnessStampComponent, MetricHelpComponent, DataFrameComponent, SkeletonComponent, LoadProblemComponent, PayerDonutsComponent, PayerLegendComponent, ChartComponent, EmsBreadcrumbsComponent, EmsMessageComponent, EmsSelectComponent, ReactiveFormsModule, SegmentedControlComponent],
+  imports: [DivisionSelectComponent, RouterLink, ContextBadgeComponent, FreshnessStampComponent, MetricHelpComponent, DataFrameComponent, SkeletonComponent, LoadProblemComponent, PayerDonutsComponent, PayerLegendComponent, ChartComponent, EmsmcBreadcrumbsComponent, EmsmcMessageComponent, EmsmcSelectComponent, ReactiveFormsModule, SegmentedControlComponent, EmsmcTableDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page">
-      <ems-breadcrumbs class="page__crumbs" [items]="crumbs()" />
+      <emsmc-breadcrumbs class="page__crumbs" [items]="crumbs()" />
 
       <header class="page__header">
         <div class="page__title">
@@ -78,7 +78,7 @@ const words = (key: string): string => {
           <app-context-badge [serviceLine]="line()" [divisionApplied]="divisionApplied()" [divisionKey]="division()" />
         </div>
         <form class="page__filters" aria-label="Payer breakdown filters" (submit)="$event.preventDefault()">
-          <ems-select class="page__select" label="Period" [options]="periods()" [formControl]="period" [clearable]="false" />
+          <emsmc-select class="page__select" label="Period" [options]="periods()" [formControl]="period" [clearable]="false" />
           <app-division-select class="page__select" mode="follow" [selectedKey]="division()" [line]="line()" />
         </form>
       </header>
@@ -100,7 +100,7 @@ const words = (key: string): string => {
               <app-skeleton height="16rem" />
             </div>
           } @else if (empty()) {
-            <ems-message state="neutral">{{ emptyText() }}</ems-message>
+            <emsmc-message state="neutral">{{ emptyText() }}</emsmc-message>
           } @else if (loaded()) {
             <p class="mix__summary">{{ summary() }}</p>
             @if (view() === 'bar') {
@@ -114,27 +114,27 @@ const words = (key: string): string => {
               <app-payer-legend [shares]="shares()" [currentName]="currentName()" [priorName]="priorName()" />
             } @else {
               <div class="table-wrap" role="region" [attr.aria-label]="payerGroupName() + ' payers'" tabindex="0">
-                <table class="table">
+                <table emsmcTable class="table">
                   <caption class="cdk-visually-hidden">{{ groupName() }} {{ payerGroupName() }} transports by payer, {{ priorName() }} and {{ currentName() }}</caption>
                   <thead>
                     <tr>
                       <th scope="col">Payer</th>
-                      <th scope="col" class="num">{{ priorName() }} transports</th>
-                      <th scope="col" class="num">{{ priorName() }} share</th>
-                      <th scope="col" class="num">{{ currentName() }} transports</th>
-                      <th scope="col" class="num">{{ currentName() }} share</th>
-                      <th scope="col" class="num">Change</th>
+                      <th scope="col" data-align="end">{{ priorName() }} transports</th>
+                      <th scope="col" data-align="end">{{ priorName() }} share</th>
+                      <th scope="col" data-align="end">{{ currentName() }} transports</th>
+                      <th scope="col" data-align="end">{{ currentName() }} share</th>
+                      <th scope="col" data-align="end">Change</th>
                     </tr>
                   </thead>
                   <tbody>
                     @for (row of rows(); track row.key) {
                       <tr>
                         <th scope="row">{{ row.name }}</th>
-                        <td class="num">{{ row.priorCount }}</td>
-                        <td class="num">{{ row.priorShare }}</td>
-                        <td class="num">{{ row.count }}</td>
-                        <td class="num">{{ row.share }}</td>
-                        <td class="num">{{ row.change }}</td>
+                        <td data-align="end">{{ row.priorCount }}</td>
+                        <td data-align="end">{{ row.priorShare }}</td>
+                        <td data-align="end">{{ row.count }}</td>
+                        <td data-align="end">{{ row.share }}</td>
+                        <td data-align="end">{{ row.change }}</td>
                       </tr>
                     }
                   </tbody>
@@ -174,9 +174,9 @@ const words = (key: string): string => {
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     /* Focus moves here when the page opens. It is not a control, so no ring is drawn. */
     h1:focus {
@@ -184,8 +184,8 @@ const words = (key: string): string => {
     }
     .page__subtitle {
       margin: 0.25rem 0 0;
-      color: var(--ems-text-muted);
-      line-height: var(--ems-line-height-body);
+      color: var(--emsmc-text-muted);
+      line-height: var(--emsmc-line-height-body);
     }
     .page__back {
       margin: 0;
@@ -193,7 +193,7 @@ const words = (key: string): string => {
     .page__back a {
       display: inline-block;
       min-height: 1.5rem;
-      color: var(--ems-text-link, inherit);
+      color: var(--emsmc-text-link-default);
     }
     .page__filters {
       min-inline-size: 0;
@@ -228,8 +228,8 @@ const words = (key: string): string => {
       }
     }
     .mix__unit {
-      color: var(--ems-text-muted);
-      font-size: var(--ems-font-size-small);
+      color: var(--emsmc-text-muted);
+      font-size: var(--emsmc-font-size-small);
     }
     .mix__skeleton {
       display: flex;
@@ -242,7 +242,7 @@ const words = (key: string): string => {
       margin: 0;
       padding: 0;
       list-style: none;
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     .legend li {
       display: inline-flex;
@@ -255,42 +255,20 @@ const words = (key: string): string => {
       border-radius: 3px;
     }
     .legend__swatch--prior {
-      background: var(--ems-surface-neutral-strong);
+      background: var(--emsmc-surface-neutral-strong);
     }
     .legend__swatch--current {
-      background: var(--ems-surface-accent-emerald);
+      background: var(--emsmc-surface-accent-emerald);
     }
     .mix__summary {
       margin: 0;
-      line-height: var(--ems-line-height-body);
+      line-height: var(--emsmc-line-height-body);
     }
     .table-wrap {
       overflow-x: auto;
     }
-    .table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    .table th,
-    .table td {
-      padding: 0.75rem 1rem;
-      text-align: left;
-      border-bottom: 1px solid var(--ems-border-neutral-subtle);
-      line-height: var(--ems-line-height-body);
-    }
-    .table thead th {
-      font-weight: var(--ems-font-weight-bold);
-    }
     .table tbody th {
-      font-weight: var(--ems-font-weight-regular, normal);
-    }
-    .table tr:last-child th,
-    .table tr:last-child td {
-      border-bottom: 0;
-    }
-    .table .num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
+      font-weight: var(--emsmc-font-weight-regular, normal);
     }
   `,
 })
@@ -332,7 +310,7 @@ export class PayerMixDetailComponent {
     stream: ({ params }) => (params ? this.netCollections.periods(params.providerId) : of(null)),
   });
   private readonly periodsValue = computed(() => (this.periodsResource.hasValue() ? this.periodsResource.value() : undefined));
-  protected readonly periods = computed<EmsPickerOption<string>[]>(() => (this.periodsValue()?.periods ?? []).map((p) => ({ value: p.period, label: apPeriodLabel(p.period) })));
+  protected readonly periods = computed<EmsmcPickerOption<string>[]>(() => (this.periodsValue()?.periods ?? []).map((p) => ({ value: p.period, label: apPeriodLabel(p.period) })));
 
   protected readonly month = computed(() => (/^\d{6}$/.test(this.query().period) ? this.query().period : (this.periodsValue()?.periods[0]?.period ?? '')));
   protected readonly periodLabel = computed(() => apPeriodLabel(this.month()));
@@ -407,7 +385,7 @@ export class PayerMixDetailComponent {
   protected readonly backLink = computed(() => ['/dashboard/net-cash', this.group()]);
   protected readonly backParams = computed<Record<string, string>>(() => ({ period: this.month(), line: this.line(), ...(this.division() ? { division: this.division()! } : {}) }));
 
-  protected readonly crumbs = computed<EmsBreadcrumb[]>(() => {
+  protected readonly crumbs = computed<EmsmcBreadcrumb[]>(() => {
     // The library's crumb link is a router link; a UrlTree carries the month, Service Line and Division back to the page this one came from.
     const net = this.router.createUrlTree(['/dashboard/net-cash'], { queryParams: { period: this.month() || null, line: this.line(), division: this.division() ?? null } });
     const mix = this.router.createUrlTree(['/dashboard/net-cash', this.group()], { queryParams: { period: this.month() || null, line: this.line(), division: this.division() ?? null } });

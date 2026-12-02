@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
 import { axeViolations } from '../axe';
 import { SegmentedControlComponent } from './segmented-control.component';
 
@@ -19,7 +19,7 @@ class HostComponent {
 
 describe('SegmentedControlComponent', () => {
   function create() {
-    TestBed.configureTestingModule({ providers: [provideEmsUi()] });
+    TestBed.configureTestingModule({ providers: [provideEmsmcUi()] });
     const fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;

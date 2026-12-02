@@ -3,9 +3,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MAT_DIALOG_DATA, MatDialogClose } from '@angular/material/dialog';
 import {
-  EmsButtonDirective,
-  EmsDialogActionsDirective,
-  EmsDialogComponent,
+  EmsmcButtonDirective,
+  EmsmcDialogActionsDirective,
+  EmsmcDialogComponent,
 } from '@ems-management-consultants/ui';
 import { formatDate } from '../dashboard/dashboard-format';
 import { describeProblem } from '../shared/load-problem';
@@ -56,16 +56,16 @@ function toRow(assignment: AssignmentDto): PushRow {
 @Component({
   selector: 'app-template-push-dialog',
   imports: [
-    EmsButtonDirective,
-    EmsDialogActionsDirective,
-    EmsDialogComponent,
+    EmsmcButtonDirective,
+    EmsmcDialogActionsDirective,
+    EmsmcDialogComponent,
     LoadProblemComponent,
     MatDialogClose,
     ProviderPickerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ems-dialog [heading]="'Push ' + data.templateName" wide>
+    <emsmc-dialog [heading]="'Push ' + data.templateName" wide>
       <form (submit)="$event.preventDefault(); review()">
         <fieldset>
           <legend>Who receives it</legend>
@@ -100,7 +100,7 @@ function toRow(assignment: AssignmentDto): PushRow {
         <p id="push-error" class="error" [attr.role]="problem() ? 'alert' : null">
           {{ problem() }}
         </p>
-        <button emsButton="raised" type="submit" [attr.aria-disabled]="busy() ? 'true' : null">
+        <button emsmcButton="raised" type="submit" [attr.aria-disabled]="busy() ? 'true' : null">
           Review
         </button>
       </form>
@@ -114,7 +114,7 @@ function toRow(assignment: AssignmentDto): PushRow {
             delivered are not replaced, and stopping a push does not remove copies.
           </p>
           <button
-            emsButton="filled"
+            emsmcButton="filled"
             type="button"
             [attr.aria-disabled]="busy() ? 'true' : null"
             (click)="confirm(p)"
@@ -143,7 +143,7 @@ function toRow(assignment: AssignmentDto): PushRow {
                 >
                 @if (!row.revoked) {
                   <button
-                    emsButton="flat"
+                    emsmcButton="flat"
                     type="button"
                     [attr.aria-label]="'Stop the push to ' + row.audience"
                     (click)="stop(row)"
@@ -157,10 +157,10 @@ function toRow(assignment: AssignmentDto): PushRow {
         }
       }
 
-      <div emsDialogActions>
-        <button emsButton="filled" type="button" mat-dialog-close>Done</button>
+      <div emsmcDialogActions>
+        <button emsmcButton="filled" type="button" mat-dialog-close>Done</button>
       </div>
-    </ems-dialog>
+    </emsmc-dialog>
   `,
   styles: `
     fieldset {
@@ -189,24 +189,24 @@ function toRow(assignment: AssignmentDto): PushRow {
       max-width: 14rem;
       padding: 0.5rem 0.75rem;
       font: inherit;
-      color: var(--ems-text-default);
-      background: var(--ems-surface-neutral-default);
-      border: 1px solid var(--ems-border-neutral-strong, currentColor);
+      color: var(--emsmc-text-default);
+      background: var(--emsmc-surface-neutral-default);
+      border: 1px solid var(--emsmc-border-neutral-strong, currentColor);
       border-radius: 4px;
     }
     .hint {
       margin: 0.25rem 0;
-      font-size: var(--ems-font-size-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      color: var(--emsmc-text-muted);
     }
     .error {
       margin: 0.25rem 0;
       min-height: 1.25rem;
-      color: var(--ems-text-error-default);
+      color: var(--emsmc-text-error-default);
     }
     h3 {
       margin: 1rem 0 0.25rem;
-      font-size: var(--ems-font-size-body);
+      font-size: var(--emsmc-font-size-body);
     }
     ul {
       list-style: none;

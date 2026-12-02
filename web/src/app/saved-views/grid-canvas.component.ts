@@ -1,6 +1,6 @@
 import { CdkDrag, CdkDragDrop, CdkDragMove, CdkDropList } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, output, signal, viewChild } from '@angular/core';
-import { EmsButtonDirective } from '@ems-management-consultants/ui';
+import { EmsmcButtonDirective } from '@ems-management-consultants/ui';
 import { cellFromPoint, presetOf, readingOrder } from './grid-layout';
 import { CatalogMetricDto, Density, LayoutWidget, SizePreset } from './layout.model';
 import { WidgetAction, WidgetHostComponent } from './widget-host.component';
@@ -28,7 +28,7 @@ function isMetric(data: unknown): data is CatalogMetricDto {
  */
 @Component({
   selector: 'app-grid-canvas',
-  imports: [CdkDrag, CdkDropList, EmsButtonDirective, WidgetHostComponent],
+  imports: [CdkDrag, CdkDropList, EmsmcButtonDirective, WidgetHostComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="wrap" #wrap>
@@ -37,7 +37,7 @@ function isMetric(data: unknown): data is CatalogMetricDto {
           <h3>This view is empty</h3>
           @if (editing()) {
             <p>Add a metric from the palette to get started.@if (gridMode()) { You can also drag one onto the page. }</p>
-            <button emsButton="filled" type="button" id="empty-add" (click)="addRequested.emit()">Add a metric</button>
+            <button emsmcButton="filled" type="button" id="empty-add" (click)="addRequested.emit()">Add a metric</button>
           } @else {
             <p>There are no metrics on this view yet.</p>
           }
@@ -89,7 +89,7 @@ function isMetric(data: unknown): data is CatalogMetricDto {
             <li class="item" [style.--x]="widget.x" [style.--y]="widget.y" [style.--w]="widget.w" [style.--h]="widget.h">
               <div class="gone">
                 <strong>Metric no longer available</strong>
-                <p>This metric isn't available any more.@if (editing()) { <button emsButton="flat" type="button" (click)="action.emit({ id: widget.id, action: { kind: 'remove' } })">Remove it from this view</button> }</p>
+                <p>This metric isn't available any more.@if (editing()) { <button emsmcButton="flat" type="button" (click)="action.emit({ id: widget.id, action: { kind: 'remove' } })">Remove it from this view</button> }</p>
               </div>
             </li>
           }
@@ -135,16 +135,16 @@ function isMetric(data: unknown): data is CatalogMetricDto {
       min-width: 0;
     }
     .item--moving {
-      outline: 3px solid var(--ems-border-focus-default);
+      outline: 3px solid var(--emsmc-border-focus-default);
       outline-offset: 2px;
     }
     .ghost {
       position: relative;
       pointer-events: none;
       z-index: 1;
-      border: 2px dashed var(--ems-border-focus-default);
+      border: 2px dashed var(--emsmc-border-focus-default);
       border-radius: 8px;
-      background: color-mix(in srgb, var(--ems-border-focus-default) 10%, transparent);
+      background: color-mix(in srgb, var(--emsmc-border-focus-default) 10%, transparent);
     }
     .ghost span {
       position: absolute;
@@ -153,16 +153,16 @@ function isMetric(data: unknown): data is CatalogMetricDto {
       max-width: calc(100% - 1rem);
       padding: 0.125rem 0.5rem;
       border-radius: 999px;
-      background: var(--ems-surface-neutral-elevated, Canvas);
-      border: 1px solid var(--ems-border-focus-default);
-      color: var(--ems-text-default);
-      font-size: var(--ems-font-size-small);
+      background: var(--emsmc-surface-neutral-elevated, Canvas);
+      border: 1px solid var(--emsmc-border-focus-default);
+      color: var(--emsmc-text-default);
+      font-size: var(--emsmc-font-size-small);
       font-weight: 600;
     }
     .empty {
       padding: 2rem 1rem;
       text-align: center;
-      border: 2px dashed var(--ems-border-neutral-strong, currentColor);
+      border: 2px dashed var(--emsmc-border-neutral-strong, currentColor);
       border-radius: 8px;
     }
     .empty h3 {
@@ -170,7 +170,7 @@ function isMetric(data: unknown): data is CatalogMetricDto {
     }
     .empty p {
       margin: 0 0 1rem;
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     .gone {
       padding: 1rem;
@@ -179,7 +179,7 @@ function isMetric(data: unknown): data is CatalogMetricDto {
     }
     .gone p {
       margin: 0.25rem 0 0;
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     .cdk-drag-preview {
       border-radius: 6px;

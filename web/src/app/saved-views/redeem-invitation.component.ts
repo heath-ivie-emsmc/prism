@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { EmsButtonDirective } from '@ems-management-consultants/ui';
+import { EmsmcButtonDirective } from '@ems-management-consultants/ui';
 import { InvitationTokenShape } from './invitation-token';
 import { SavedViewsService } from './saved-views.service';
 
@@ -10,14 +10,14 @@ import { SavedViewsService } from './saved-views.service';
  */
 @Component({
   selector: 'app-redeem-invitation',
-  imports: [EmsButtonDirective],
+  imports: [EmsmcButtonDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="redeem" id="main-content">
       @if (failed()) {
         <h1 tabindex="-1">This invitation is no longer valid</h1>
         <p>Ask the sender for a new one.</p>
-        <button emsButton="filled" type="button" (click)="toViews()">Go to saved views</button>
+        <button emsmcButton="filled" type="button" (click)="toViews()">Go to saved views</button>
       } @else {
         <h1 tabindex="-1">Opening the shared view</h1>
         <p role="status">One moment…</p>
@@ -34,13 +34,13 @@ import { SavedViewsService } from './saved-views.service';
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     p {
       margin: 0;
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
   `,
 })

@@ -42,7 +42,7 @@ describe('GridCanvasComponent', () => {
   it('lists widgets in reading order, whatever order they were stored in', async () => {
     const { root } = await create([widget('b', 6, 0, { metricKey: 'clean_claim_rate', presentation: 'tile', w: 3, h: 2 }), widget('a', 0, 0)], false);
 
-    const names = [...root.querySelectorAll('li.item ems-card h2, li.item app-widget-host h2')].map((h) => h.textContent!.trim());
+    const names = [...root.querySelectorAll('li.item emsmc-card h2, li.item app-widget-host h2')].map((h) => h.textContent!.trim());
 
     expect(names.length).toBeGreaterThanOrEqual(2);
     expect(names[0]).toContain('Net cash collected');

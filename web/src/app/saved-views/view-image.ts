@@ -38,11 +38,11 @@ export function captionLines(caption: SnapshotCaption): string[] {
 
 /** Draws a page region to a PNG. Controls marked with {@link SNAPSHOT_SKIP} are left out, and the background is the page's own, so dark mode comes out dark. */
 export async function renderSnapshot(node: HTMLElement): Promise<Blob> {
-  const background = getComputedStyle(node.closest('.ems-ui') ?? document.body).backgroundColor;
+  const background = getComputedStyle(document.documentElement).getPropertyValue('--emsmc-surface-page').trim();
   const blob = await toBlob(node, {
     pixelRatio: 2,
     cacheBust: false,
-    backgroundColor: background && background !== 'rgba(0, 0, 0, 0)' ? background : '#ffffff',
+    backgroundColor: background || '#ffffff',
     filter: (element) => !(element instanceof HTMLElement && element.hasAttribute(SNAPSHOT_SKIP)),
   });
   if (!blob) {

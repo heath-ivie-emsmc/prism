@@ -7,8 +7,7 @@ import { ChangeDetectionStrategy, Component, HostListener, computed, effect, inj
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MatMenuModule } from '@angular/material/menu';
-import { EmsBreadcrumb, EmsBreadcrumbsComponent, EmsButtonDirective, EmsChipComponent, EmsDialog, EmsIconComponent, EmsMessageComponent } from '@ems-management-consultants/ui';
+import { EmsmcBreadcrumb, EmsmcBreadcrumbsComponent, EmsmcButtonDirective, EmsmcChipComponent, EmsmcDialog, EmsmcIconComponent, EmsmcMessageComponent, EmsmcMenuComponent, EmsmcMenuItemDirective, EmsmcMenuTriggerDirective } from '@ems-management-consultants/ui';
 import { Observable, map, of } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { DashboardFilterContext } from '../dashboard/dashboard-filter-context';
@@ -64,15 +63,17 @@ interface Step {
 @Component({
   selector: 'app-view-builder',
   imports: [
-    EmsBreadcrumbsComponent,
-    EmsButtonDirective,
-    EmsChipComponent,
-    EmsIconComponent,
-    EmsMessageComponent,
+    EmsmcBreadcrumbsComponent,
+    EmsmcButtonDirective,
+    EmsmcChipComponent,
+    EmsmcIconComponent,
+    EmsmcMessageComponent,
     FilterBarComponent,
     GridCanvasComponent,
     LoadProblemComponent,
-    MatMenuModule,
+    EmsmcMenuComponent,
+    EmsmcMenuItemDirective,
+    EmsmcMenuTriggerDirective,
     MetricPaletteComponent,
     SegmentedControlComponent,
     WidgetSettingsComponent,
@@ -84,13 +85,13 @@ interface Step {
       @if (editing()) {
         <a class="skip" href="#builder-pane" (click)="skipTo($event, 'builder-pane')">Skip to metric palette</a>
       }
-      <ems-breadcrumbs class="builder__crumbs" [items]="crumbs()" />
+      <emsmc-breadcrumbs class="builder__crumbs" [items]="crumbs()" />
 
       @if (notFound()) {
         <section class="builder__problem">
           <h1 #pageHeading tabindex="-1">We couldn't find this {{ api.noun }} for your account</h1>
           <p>It may have been deleted{{ api.canShare ? ", or it's no longer shared with you" : '' }}.</p>
-          <button emsButton="filled" type="button" (click)="back()">Back to {{ api.sectionLabel.toLowerCase() }}</button>
+          <button emsmcButton="filled" type="button" (click)="back()">Back to {{ api.sectionLabel.toLowerCase() }}</button>
         </section>
       } @else if (loadError() !== undefined) {
         <section class="builder__problem">
@@ -105,40 +106,40 @@ interface Step {
               @if (filters.dataThrough()) { Data through {{ filters.dataThrough() }} } @else { &nbsp; }
             </p>
             <p class="builder__chips">
-              @if (dirty()) { <ems-chip state="warn" icon="edit">Unsaved changes</ems-chip> }
-              @if (!isOwner() && ownerName()) { <ems-chip state="info" icon="share">Shared by {{ ownerName() }}</ems-chip> }
+              @if (dirty()) { <emsmc-chip state="warn" icon="edit">Unsaved changes</emsmc-chip> }
+              @if (!isOwner() && ownerName()) { <emsmc-chip state="info" icon="share">Shared by {{ ownerName() }}</emsmc-chip> }
             </p>
           </div>
           <div class="builder__actions">
             @if (editing()) {
-              <button emsButton="filled" type="button" [attr.aria-disabled]="saving() ? 'true' : null" (click)="save()">Save</button>
-              <button emsButton="raised" type="button" [attr.aria-disabled]="widgets().length < 2 ? 'true' : null" (click)="arrange()">Auto arrange</button>
-              <button emsButton="raised" type="button" [attr.aria-label]="'Undo' + (past().length ? ': ' + past()[past().length - 1]!.label : '')" [attr.aria-disabled]="past().length === 0 ? 'true' : null" (click)="undo()">Undo</button>
-              <button emsButton="raised" type="button" [attr.aria-disabled]="future().length === 0 ? 'true' : null" (click)="redo()">Redo</button>
-              <button emsButton="flat" type="button" (click)="done()">Done</button>
-              <button emsButton="flat" type="button" (click)="discard()">Discard</button>
+              <button emsmcButton="filled" type="button" [attr.aria-disabled]="saving() ? 'true' : null" (click)="save()">Save</button>
+              <button emsmcButton="raised" type="button" [attr.aria-disabled]="widgets().length < 2 ? 'true' : null" (click)="arrange()">Auto arrange</button>
+              <button emsmcButton="raised" type="button" [attr.aria-label]="'Undo' + (past().length ? ': ' + past()[past().length - 1]!.label : '')" [attr.aria-disabled]="past().length === 0 ? 'true' : null" (click)="undo()">Undo</button>
+              <button emsmcButton="raised" type="button" [attr.aria-disabled]="future().length === 0 ? 'true' : null" (click)="redo()">Redo</button>
+              <button emsmcButton="flat" type="button" (click)="done()">Done</button>
+              <button emsmcButton="flat" type="button" (click)="discard()">Discard</button>
             } @else if (isOwner() && canManage()) {
-              <button emsButton="filled" type="button" (click)="edit()">Edit</button>
-              @if (api.canShare) { <button emsButton="raised" type="button" (click)="share()">Share</button> }
-              <button emsButton="flat" fab color="neutral" type="button" aria-label="More actions" [matMenuTriggerFor]="more"><ems-icon name="more_vert" /></button>
-              <mat-menu #more="matMenu">
-                <button mat-menu-item type="button" (click)="saveCopy()">Save a copy</button>
-                <button mat-menu-item type="button" (click)="remove()">Delete {{ api.noun }}</button>
-              </mat-menu>
+              <button emsmcButton="filled" type="button" (click)="edit()">Edit</button>
+              @if (api.canShare) { <button emsmcButton="raised" type="button" (click)="share()">Share</button> }
+              <button emsmcButton="flat" fab color="neutral" type="button" aria-label="More actions" [emsmcMenuTriggerFor]="more"><emsmc-icon name="more_vert" /></button>
+              <emsmc-menu #more>
+                <button emsmcMenuItem type="button" (click)="saveCopy()">Save a copy</button>
+                <button emsmcMenuItem type="button" (click)="remove()">Delete {{ api.noun }}</button>
+              </emsmc-menu>
             } @else if (canManage()) {
-              <button emsButton="raised" type="button" (click)="saveCopy()">Save a copy</button>
+              <button emsmcButton="raised" type="button" (click)="saveCopy()">Save a copy</button>
             }
             @if (!editing() && widgets().length > 0) {
-              <button emsButton="raised" type="button" id="download-image" [attr.aria-disabled]="capturing() ? 'true' : null" (click)="downloadImage()">Download image</button>
+              <button emsmcButton="raised" type="button" id="download-image" [attr.aria-disabled]="capturing() ? 'true' : null" (click)="downloadImage()">Download image</button>
             }
           </div>
         </header>
 
         @if (saveError()) {
-          <ems-message state="error">{{ saveError() }}</ems-message>
+          <emsmc-message state="error">{{ saveError() }}</emsmc-message>
         }
         @if (!isOwner() && !editing()) {
-          <ems-message state="neutral">Shared by {{ ownerName() ?? 'a colleague' }}. You can view it or save your own copy. Figures show the data you have access to.</ems-message>
+          <emsmc-message state="neutral">Shared by {{ ownerName() ?? 'a colleague' }}. You can view it or save your own copy. Figures show the data you have access to.</emsmc-message>
         }
 
         <app-filter-bar label="View filters" [divisionUnavailable]="!anyDivisionSupport()" [divisionIgnoredBy]="divisionIgnoredBy()" />
@@ -173,7 +174,7 @@ interface Step {
                 <h2>Metric palette</h2>
                 <app-metric-palette [catalog]="catalog" [canAdd]="canAddMore()" [dragEnabled]="gridMode()" [serviceLine]="filters.serviceLine()" [placed]="placedCounts()" (add)="addMetric($event)" (blocked)="blocked($event)" (searched)="searched($event)" (dragMoved)="ghostFor($event)" (dragEnded)="canvasRef()?.hideGhost()" />
               } @else {
-                <button emsButton="filled" type="button" id="open-palette" (click)="openPalette()">Add metrics</button>
+                <button emsmcButton="filled" type="button" id="open-palette" (click)="openPalette()">Add metrics</button>
               }
             </aside>
           }
@@ -250,15 +251,15 @@ interface Step {
     .builder__title h1,
     .builder__problem h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
       overflow-wrap: anywhere;
     }
     .builder__subtitle {
       margin: 0.25rem 0 0;
-      color: var(--ems-text-muted);
-      line-height: var(--ems-line-height-body);
+      color: var(--emsmc-text-muted);
+      line-height: var(--emsmc-line-height-body);
     }
     .builder__chips {
       margin: 0.25rem 0 0;
@@ -275,8 +276,8 @@ interface Step {
     .builder__hint,
     .hint {
       margin: 0;
-      font-size: var(--ems-font-size-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      color: var(--emsmc-text-muted);
     }
     .builder__settings {
       display: grid;
@@ -295,15 +296,15 @@ interface Step {
       min-height: 2.5rem;
       padding: 0 0.75rem;
       font: inherit;
-      color: var(--ems-text-default);
-      background: var(--ems-surface-neutral-default);
-      border: 1px solid var(--ems-border-neutral-strong, currentColor);
+      color: var(--emsmc-text-default);
+      background: var(--emsmc-surface-neutral-default);
+      border: 1px solid var(--emsmc-border-neutral-strong, currentColor);
       border-radius: 4px;
     }
     .error {
       margin: 0.25rem 0 0;
       min-height: 1.25rem;
-      color: var(--ems-text-error-default);
+      color: var(--emsmc-text-error-default);
     }
     .builder__body {
       display: grid;
@@ -318,7 +319,7 @@ interface Step {
     }
     .builder__pane h2 {
       margin: 0 0 0.5rem;
-      font-size: var(--ems-font-size-subheading);
+      font-size: var(--emsmc-font-size-subheading);
     }
     .builder__canvas {
       min-width: 0;
@@ -329,22 +330,22 @@ interface Step {
     .snapshot-caption {
       margin-block-end: 1rem;
       padding: 0.5rem 0;
-      border-block-end: 1px solid var(--ems-border-neutral-default, currentColor);
+      border-block-end: 1px solid var(--emsmc-border-neutral-default, currentColor);
     }
     .snapshot-caption p {
       margin: 0 0 0.125rem;
-      color: var(--ems-text-muted);
-      font-size: var(--ems-font-size-small);
+      color: var(--emsmc-text-muted);
+      font-size: var(--emsmc-font-size-small);
     }
     .snapshot-caption .snapshot-caption__title {
-      color: var(--ems-text-default);
-      font-size: var(--ems-font-size-subheading);
-      font-weight: var(--ems-font-weight-heavy);
+      color: var(--emsmc-text-default);
+      font-size: var(--emsmc-font-size-subheading);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .builder__inlinesettings {
       margin-block-end: 1rem;
       padding: 1rem;
-      background: var(--ems-surface-neutral-elevated);
+      background: var(--emsmc-surface-neutral-elevated);
       border-radius: 8px;
     }
     @media (forced-colors: active) {
@@ -360,7 +361,7 @@ export class ViewBuilderComponent {
   private readonly api = inject(VIEW_STORE);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly dialogs = inject(EmsDialog);
+  private readonly dialogs = inject(EmsmcDialog);
   private readonly announcer = inject(LiveAnnouncer);
   private readonly titleService = inject(Title);
   private readonly heading$ = viewChild<ElementRef<HTMLElement>>('pageHeading');
@@ -447,7 +448,7 @@ export class ViewBuilderComponent {
   protected readonly canAddMore = computed(() => this.widgets().length < MAX_WIDGETS);
   protected readonly heading = computed(() => (this.editing() ? this.name().trim() || `New ${this.api.noun}` : this.name() || (this.api.noun === 'view' ? 'Saved view' : 'Template')));
   protected readonly settingsWidget = computed(() => this.widgets().find((w) => w.id === this.selectedId() && this.editing()) ?? null);
-  protected readonly crumbs = computed<EmsBreadcrumb[]>(() => [{ label: this.api.sectionLabel, link: this.api.basePath }, { label: this.heading() }]);
+  protected readonly crumbs = computed<EmsmcBreadcrumb[]>(() => [{ label: this.api.sectionLabel, link: this.api.basePath }, { label: this.heading() }]);
 
   // One announcement for a filter change, not one per widget.
   private readonly statuses = signal<ReadonlyMap<string, WidgetStatus>>(new Map());

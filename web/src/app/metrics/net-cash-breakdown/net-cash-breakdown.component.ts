@@ -4,7 +4,7 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map, of } from 'rxjs';
-import { EmsBreadcrumb, EmsBreadcrumbsComponent, EmsChipComponent, EmsIconComponent, EmsMessageComponent, EmsPickerOption, EmsSelectComponent } from '@ems-management-consultants/ui';
+import { EmsmcBreadcrumb, EmsmcBreadcrumbsComponent, EmsmcChipComponent, EmsmcIconComponent, EmsmcTableDirective, EmsmcMessageComponent, EmsmcPickerOption, EmsmcSelectComponent } from '@ems-management-consultants/ui';
 import { DataFreshnessService } from '../../shared/data-freshness.service';
 import { AuthService } from '../../auth/auth.service';
 import { MetricHelpComponent } from '../../shared/metric-help.component';
@@ -70,11 +70,11 @@ const percent = (value: number | null): string => (value === null ? '' : `${Math
  */
 @Component({
   selector: 'app-net-cash-breakdown',
-  imports: [DivisionSelectComponent, MetricHelpComponent, SkeletonComponent, LoadProblemComponent, EmsBreadcrumbsComponent, EmsChipComponent, EmsIconComponent, EmsMessageComponent, EmsSelectComponent, ReactiveFormsModule, RouterLink],
+  imports: [DivisionSelectComponent, MetricHelpComponent, SkeletonComponent, LoadProblemComponent, EmsmcBreadcrumbsComponent, EmsmcChipComponent, EmsmcIconComponent, EmsmcTableDirective, EmsmcMessageComponent, EmsmcSelectComponent, ReactiveFormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page">
-      <ems-breadcrumbs class="page__crumbs" [items]="crumbs()" />
+      <emsmc-breadcrumbs class="page__crumbs" [items]="crumbs()" />
 
       <header class="page__header">
         <div class="page__title">
@@ -82,7 +82,7 @@ const percent = (value: number | null): string => (value === null ? '' : `${Math
           <p class="page__subtitle">Revenue overview@if (dataThrough()) { · Data through {{ dataThrough() }} }</p>
         </div>
         <form class="page__filters" aria-label="Breakdown filters" (submit)="$event.preventDefault()">
-          <ems-select class="page__select" label="Period" [options]="periods()" [formControl]="period" [clearable]="false" />
+          <emsmc-select class="page__select" label="Period" [options]="periods()" [formControl]="period" [clearable]="false" />
           <app-division-select class="page__select" mode="follow" [selectedKey]="division()" [line]="line()" />
         </form>
       </header>
@@ -104,12 +104,12 @@ const percent = (value: number | null): string => (value === null ? '' : `${Math
             }
           </div>
         } @else if (empty()) {
-          <ems-message state="neutral">{{ emptyText() }}</ems-message>
+          <emsmc-message state="neutral">{{ emptyText() }}</emsmc-message>
         }
         @if (data().stillPosting && loadError() === undefined && !empty()) {
-          <ems-message state="warn">
+          <emsmc-message state="warn">
             {{ periodLabel() }} is still open, so cash is still posting. These figures are not final, and the change from {{ priorName() }} will shrink as it fills in.
-          </ems-message>
+          </emsmc-message>
         }
         <p class="page__summary">{{ summary() }}</p>
         <div class="groups">
@@ -117,10 +117,10 @@ const percent = (value: number | null): string => (value === null ? '' : `${Math
             <article class="group" [attr.aria-labelledby]="group.key + '-name'">
               <header class="group__header">
                 <h3 class="group__name" [id]="group.key + '-name'">
-                  <ems-icon [name]="group.icon" />
+                  <emsmc-icon [name]="group.icon" />
                   {{ group.name }}
                 </h3>
-                <ems-chip [state]="group.changeState" [icon]="group.changeIcon">{{ group.change }} vs {{ priorName() }}</ems-chip>
+                <emsmc-chip [state]="group.changeState" [icon]="group.changeIcon">{{ group.change }} vs {{ priorName() }}</emsmc-chip>
               </header>
               <dl class="bars">
                 <div class="bars__row">
@@ -151,7 +151,7 @@ const percent = (value: number | null): string => (value === null ? '' : `${Math
               @if (group.drill; as drill) {
                 <a class="group__link" [routerLink]="drill.commands" [queryParams]="drill.queryParams">
                   See {{ group.name.toLowerCase() }} detail
-                  <ems-icon name="arrow_forward" size="sm" />
+                  <emsmc-icon name="arrow_forward" size="sm" />
                 </a>
               }
             </article>
@@ -162,34 +162,34 @@ const percent = (value: number | null): string => (value === null ? '' : `${Math
       <section class="app-panel" aria-labelledby="rows-title">
         <h2 id="rows-title">{{ tableTitle() }}, {{ periodLabel() }}</h2>
         <div class="table-wrap" role="region" [attr.aria-labelledby]="'rows-title'" tabindex="0">
-          <table class="table">
+          <table emsmcTable class="table">
             <thead>
               <tr>
                 <th scope="col">{{ data().terms.idHeading }}</th>
                 <th scope="col">{{ data().terms.groupHeading }}</th>
                 <th scope="col">{{ locationLabel() }}</th>
-                <th scope="col" class="num">Transports</th>
-                <th scope="col" class="num">Change vs {{ priorName() }}</th>
-                <th scope="col" class="num">Loaded miles</th>
-                <th scope="col" class="num">Net cash</th>
-                <th scope="col" class="num">Cash vs {{ priorName() }}</th>
+                <th scope="col" data-align="end">Transports</th>
+                <th scope="col" data-align="end">Change vs {{ priorName() }}</th>
+                <th scope="col" data-align="end">Loaded miles</th>
+                <th scope="col" data-align="end">Net cash</th>
+                <th scope="col" data-align="end">Cash vs {{ priorName() }}</th>
               </tr>
             </thead>
             <tbody>
               @for (row of rows(); track row.key) {
                 <tr>
                   <th scope="row">
-                    <span class="table__id"><ems-icon [name]="row.icon" size="sm" />{{ row.id }}</span>
+                    <span class="table__id"><emsmc-icon [name]="row.icon" size="sm" />{{ row.id }}</span>
                   </th>
                   <td>{{ row.groupName }}</td>
                   <td>{{ row.location }}</td>
-                  <td class="num">{{ row.transports }}</td>
-                  <td class="num">{{ row.transportsChange }}</td>
-                  <td class="num">{{ row.miles }}</td>
-                  <td class="num">{{ row.cash }}</td>
-                  <td class="num" [class.bad]="row.cashBad">
+                  <td data-align="end">{{ row.transports }}</td>
+                  <td data-align="end">{{ row.transportsChange }}</td>
+                  <td data-align="end">{{ row.miles }}</td>
+                  <td data-align="end">{{ row.cash }}</td>
+                  <td data-align="end" [class.bad]="row.cashBad">
                     @if (row.cashDirection) {
-                      <ems-icon [name]="row.cashDirection === 'up' ? 'arrow_upward' : 'arrow_downward'" size="sm" />
+                      <emsmc-icon [name]="row.cashDirection === 'up' ? 'arrow_upward' : 'arrow_downward'" size="sm" />
                     }
                     {{ row.cashChange }}
                   </td>
@@ -233,24 +233,24 @@ const percent = (value: number | null): string => (value === null ? '' : `${Math
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     h2 {
       margin: 0;
-      font-size: var(--ems-font-size-heading);
-      line-height: var(--ems-line-height-heading);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-heading);
+      line-height: var(--emsmc-line-height-heading);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .page__subtitle {
       margin: 0.25rem 0 0;
-      color: var(--ems-text-muted);
-      line-height: var(--ems-line-height-body);
+      color: var(--emsmc-text-muted);
+      line-height: var(--emsmc-line-height-body);
     }
     .page__summary {
       margin: 0;
-      line-height: var(--ems-line-height-body);
+      line-height: var(--emsmc-line-height-body);
     }
     .page__filters {
       min-inline-size: 0;
@@ -272,11 +272,11 @@ const percent = (value: number | null): string => (value === null ? '' : `${Math
       flex-direction: column;
       gap: 1rem;
       padding: 1.25rem;
-      border-radius: var(--ems-corner-md);
-      background: var(--ems-surface-neutral-default);
+      border-radius: var(--emsmc-corner-md);
+      background: var(--emsmc-surface-neutral-default);
       box-shadow:
-        inset 0 0 0 var(--ems-border-width-default) var(--ems-border-neutral-default),
-        var(--ems-fx-neutral-default-frosted-raised-glowing);
+        inset 0 0 0 var(--emsmc-border-width-default) var(--emsmc-border-neutral-default),
+        var(--emsmc-fx-neutral-default-frosted-raised-glowing);
     }
     .group--loading {
       display: flex;
@@ -297,7 +297,7 @@ const percent = (value: number | null): string => (value === null ? '' : `${Math
       margin: 0;
       font-size: 1.125rem;
       line-height: 1.5rem;
-      font-weight: var(--ems-font-weight-heavy);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .bars {
       display: flex;
@@ -312,7 +312,7 @@ const percent = (value: number | null): string => (value === null ? '' : `${Math
       gap: 0.75rem;
     }
     .bars__row dt {
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     .bars__row dd {
       margin: 0;
@@ -320,20 +320,20 @@ const percent = (value: number | null): string => (value === null ? '' : `${Math
     .bars__track {
       height: 1rem;
       border-radius: 999px;
-      background: var(--ems-surface-neutral-subtle);
+      background: var(--emsmc-surface-neutral-subtle);
       overflow: hidden;
     }
     .bars__fill {
       display: block;
       height: 100%;
       border-radius: 999px;
-      background: var(--ems-surface-neutral-strong);
+      background: var(--emsmc-surface-neutral-strong);
     }
     .bars__fill--current {
-      background: var(--ems-surface-accent-emerald);
+      background: var(--emsmc-surface-accent-emerald);
     }
     .bars__fill--bad {
-      background: var(--ems-surface-error-stronger);
+      background: var(--emsmc-surface-error-stronger);
     }
     .bars__value {
       min-width: 6.5rem;
@@ -347,9 +347,9 @@ const percent = (value: number | null): string => (value === null ? '' : `${Math
       margin: 0;
     }
     .stats dt {
-      color: var(--ems-text-muted);
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
+      color: var(--emsmc-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-small);
     }
     .stats dd {
       margin: 0.125rem 0 0;
@@ -363,39 +363,19 @@ const percent = (value: number | null): string => (value === null ? '' : `${Math
       padding: 0;
       border: 0;
       background: none;
-      color: var(--ems-text-primary);
+      color: var(--emsmc-text-primary);
       font: inherit;
-      font-weight: var(--ems-font-weight-bold);
+      font-weight: var(--emsmc-font-weight-bold);
       text-decoration: none;
     }
     .table-wrap {
       overflow-x: auto;
     }
-    .table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    .table th,
-    .table td {
-      padding: 0.75rem 1rem;
-      text-align: left;
-      vertical-align: middle;
-      border-bottom: 1px solid var(--ems-border-neutral-subtle);
-      line-height: var(--ems-line-height-body);
-    }
     .table thead th {
-      font-weight: var(--ems-font-weight-bold);
+      --emsmc-table-cell-white-space: normal;
     }
     .table tbody th {
-      font-weight: var(--ems-font-weight-regular, normal);
-    }
-    .table tr:last-child th,
-    .table tr:last-child td {
-      border-bottom: 0;
-    }
-    .table .num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
+      font-weight: var(--emsmc-font-weight-regular, normal);
     }
     .table__id {
       white-space: nowrap;
@@ -404,7 +384,7 @@ const percent = (value: number | null): string => (value === null ? '' : `${Math
       gap: 0.75rem;
     }
     .bad {
-      color: var(--ems-text-error, #a01f1f);
+      color: var(--emsmc-text-error-default);
     }
   `,
 })
@@ -437,7 +417,7 @@ export class NetCashBreakdownComponent {
     params: () => this.providerId(),
     stream: ({ params }) => (params ? this.netCollections.periods(params) : of(null)),
   });
-  protected readonly periods = computed<EmsPickerOption<string>[]>(() =>
+  protected readonly periods = computed<EmsmcPickerOption<string>[]>(() =>
     ((this.periodsResource.hasValue() ? this.periodsResource.value() : undefined)?.periods ?? []).map((p) => ({ value: p.period, label: apPeriodLabel(p.period) })),
   );
   protected readonly dataThrough = computed(() => {
@@ -489,7 +469,7 @@ export class NetCashBreakdownComponent {
   protected readonly tableTitle = computed(() => breakdownTableTitle(this.line(), this.locationLabel()));
   protected readonly summary = computed(() => summarizeBreakdown(this.data().groups));
 
-  protected readonly crumbs = computed<EmsBreadcrumb[]>(() => [
+  protected readonly crumbs = computed<EmsmcBreadcrumb[]>(() => [
     { label: 'Dashboard', link: '/dashboard', icon: 'home' },
     { label: `${this.line() === 'air' ? 'Air' : 'Ground'} net cash${this.periodLabel() ? ', ' + this.periodLabel() : ''}` },
   ]);

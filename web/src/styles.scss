@@ -1,61 +1,14 @@
 /* You can add global styles to this file, and also import other style files */
 
-/*
- * The shared nav bar does not shrink: its tab strip keeps the width of every tab, so on a phone the whole page scrolls sideways.
- * Below 900px the strip drops to its own full-width row (it scrolls inside itself if still too wide) and the profile keeps only its avatar.
- */
+/* Below 900px the nav bar wraps its tabs to their own row; that row keeps the page's side padding, so the logo, the menu and the account button line up with the content. */
 @media (max-width: 899.98px) {
-  .ems-ui .ems-nav-bar {
-    flex-wrap: wrap;
-    /* The same side padding as the page, so the logo, the menu and the account button line up with the content. */
-    padding-inline: 1.5rem;
-  }
-  .ems-ui .ems-nav-bar > .ems-app-nav {
-    order: 3;
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-  .ems-ui .ems-nav-bar__trailing {
-    padding-inline: 0;
-  }
-  .ems-ui .ems-profile__name {
-    display: none;
+  emsmc-nav-bar {
+    --emsmc-nav-bar-padding: var(--emsmc-padding-md) 1.5rem;
+    --emsmc-nav-bar-logo-inset: 0;
   }
 }
-
-/*
- * The page background belongs to the themed scope div, not the body. The browser's default 8px body margin showed the body's own
- * white around the dark page, so remove it and let the scope fill the window.
- */
-body {
-  margin: 0;
-}
-.ems-ui.ems-ui--page {
-  min-height: 100dvh;
-}
-
-/*
- * The library's nav bar has no side padding and a 36px logo. The mockup keeps the logo small and in line with the page content,
- * so inset it by the page padding and size it down.
- */
-.ems-ui .ems-nav-bar__logo {
-  padding-inline-start: 1.5rem;
-}
-@media (max-width: 899.98px) {
-  /* The bar already has the page's side padding here, so the logo adds none. */
-  .ems-ui .ems-nav-bar__logo {
-    padding-inline-start: 0;
-  }
-}
-
-/* The "Powered by" mark in the shell footer is small and quiet. */
-.ems-ui .shell__footer .ems-logo--emsmc svg {
-  height: 16px;
-}
-
-/* The sticky footer must never hide the control that has keyboard focus (WCAG 2.4.11). */
-html {
-  scroll-padding-bottom: 4rem;
+emsmc-nav-bar {
+  --emsmc-nav-bar-wrapped-trailing-padding-inline: 0;
 }
 
 /* A panel of the dashboard: the library card's surface, ring and shadow around free-form content. */
@@ -64,13 +17,13 @@ html {
   flex-direction: column;
   gap: 1rem;
   padding: 1.25rem;
-  border-radius: var(--ems-corner-md);
-  background: var(--ems-surface-neutral-default);
+  border-radius: var(--emsmc-corner-md);
+  background: var(--emsmc-surface-neutral-default);
   box-shadow:
-    inset 0 0 0 var(--ems-border-width-default) var(--ems-border-neutral-default),
-    var(--ems-fx-neutral-default-frosted-raised-glowing);
-  -webkit-backdrop-filter: var(--ems-fx-frosted);
-  backdrop-filter: var(--ems-fx-frosted);
+    inset 0 0 0 var(--emsmc-border-width-default) var(--emsmc-border-neutral-default),
+    var(--emsmc-fx-neutral-default-frosted-raised-glowing);
+  -webkit-backdrop-filter: var(--emsmc-fx-frosted);
+  backdrop-filter: var(--emsmc-fx-frosted);
 }
 
 /* Text for screen readers only. The Angular CDK class name is used across the app and the layout checks know it. */
@@ -86,26 +39,12 @@ html {
   white-space: nowrap;
 }
 
-/*
- * The Send to CSE drawer: a dialog pinned to the right edge, full height. It is in the overlay layer, so it sits above the page and any floating button.
- * Square on the page side, rounded on the open side.
- */
-/* The library makes every dialog surface transparent with !important, because <ems-dialog> paints its own card. The drawer paints its own surface here. */
-.ems-ui .ems-dialog-panel.cse-drawer-panel .mat-mdc-dialog-surface,
-.ems-ui .ems-dialog-panel.cse-drawer-panel .mdc-dialog__surface {
-  border-radius: 1rem 0 0 1rem !important;
-  height: 100%;
-  overflow: hidden !important;
-  background: var(--ems-surface-neutral-elevated) !important;
-  color: var(--ems-text-default);
-  box-shadow: var(--ems-fx-neutral-default-frosted-raised-glowing, 0 0 24px rgb(0 0 0 / 0.2)) !important;
-}
-.ems-ui .cse-drawer-panel .mat-mdc-dialog-container {
-  height: 100%;
+/* The Send to CSE drawer is 28rem wide, and square on a phone, where it takes the whole width. */
+.cse-drawer-panel {
+  --emsmc-drawer-width: 28rem;
 }
 @media (max-width: 599.98px) {
-  .ems-ui .ems-dialog-panel.cse-drawer-panel .mat-mdc-dialog-surface,
-  .ems-ui .ems-dialog-panel.cse-drawer-panel .mdc-dialog__surface {
-    border-radius: 0 !important;
+  .cse-drawer-panel {
+    --emsmc-dialog-radius: 0;
   }
 }

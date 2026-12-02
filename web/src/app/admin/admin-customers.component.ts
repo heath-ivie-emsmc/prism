@@ -3,9 +3,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import {
-  EmsBreadcrumb,
-  EmsBreadcrumbsComponent,
-  EmsButtonDirective,
+  EmsmcBreadcrumb,
+  EmsmcBreadcrumbsComponent,
+  EmsmcButtonDirective,
 } from '@ems-management-consultants/ui';
 import { Observable, forkJoin, map, of } from 'rxjs';
 import { CustomerRolesService } from '../customers/customer-roles.service';
@@ -14,7 +14,7 @@ import { RoleChange, UserRolesTableComponent } from '../customers/user-roles-tab
 import { LoadProblemComponent } from '../shared/load-problem.component';
 import { SkeletonComponent } from '../shared/skeleton.component';
 
-const CRUMBS: EmsBreadcrumb[] = [{ label: 'Admin', link: '/admin' }, { label: 'Customer users' }];
+const CRUMBS: EmsmcBreadcrumb[] = [{ label: 'Admin', link: '/admin' }, { label: 'Customer users' }];
 const PROVIDER_NUMBER = /^[1-9]\d{0,8}$/u;
 
 interface Loaded {
@@ -37,8 +37,8 @@ function problemText(error: unknown, fallback: string): string {
 @Component({
   selector: 'app-admin-customers',
   imports: [
-    EmsBreadcrumbsComponent,
-    EmsButtonDirective,
+    EmsmcBreadcrumbsComponent,
+    EmsmcButtonDirective,
     LoadProblemComponent,
     SkeletonComponent,
     UserRolesTableComponent,
@@ -46,7 +46,7 @@ function problemText(error: unknown, fallback: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="customers" id="main-content">
-      <ems-breadcrumbs [items]="crumbs" />
+      <emsmc-breadcrumbs [items]="crumbs" />
       <h1 tabindex="-1">Customer users</h1>
       <form class="customers__chooser" (submit)="$event.preventDefault(); open()">
         <label for="customer-provider">Provider number</label>
@@ -59,7 +59,7 @@ function problemText(error: unknown, fallback: string): string {
           [value]="text()"
           (input)="text.set($any($event.target).value); error.set('')"
         />
-        <button emsButton="raised" type="submit">Open Provider</button>
+        <button emsmcButton="raised" type="submit">Open Provider</button>
       </form>
       <p id="customer-provider-help" class="customers__meta">
         Digits only, for example 526. Only users who have signed in appear.
@@ -104,7 +104,7 @@ function problemText(error: unknown, fallback: string): string {
                 Let this Provider's admins give roles with claims or PHI access
               </label>
               <button
-                emsButton="raised"
+                emsmcButton="raised"
                 type="submit"
                 [attr.aria-disabled]="busy() ? 'true' : null"
               >
@@ -141,13 +141,13 @@ function problemText(error: unknown, fallback: string): string {
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     h2 {
       margin: 0 0 0.5rem;
-      font-size: var(--ems-font-size-subheading);
+      font-size: var(--emsmc-font-size-subheading);
     }
     .customers__chooser,
     .customers__settings {
@@ -166,13 +166,13 @@ function problemText(error: unknown, fallback: string): string {
     .customers__meta,
     .customers__problem {
       margin: 0;
-      font-size: var(--ems-font-size-small);
+      font-size: var(--emsmc-font-size-small);
     }
     .customers__meta {
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     .customers__problem {
-      color: var(--ems-text-error);
+      color: var(--emsmc-text-error-default);
     }
     .customers__problem:empty {
       display: none;

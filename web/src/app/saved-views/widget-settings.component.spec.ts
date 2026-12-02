@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
 import { describe, expect, it } from 'vitest';
 import { axeViolations } from '../axe';
 import { LayoutWidget } from './layout.model';
@@ -7,7 +7,7 @@ import { NET_CASH, widget } from './saved-views.testing';
 import { SettingsChange, WidgetSettingsComponent } from './widget-settings.component';
 
 function create(w: LayoutWidget = widget('w1', 2, 3), metric = NET_CASH) {
-  TestBed.configureTestingModule({ providers: [provideEmsUi()] });
+  TestBed.configureTestingModule({ providers: [provideEmsmcUi()] });
   const fixture: ComponentFixture<WidgetSettingsComponent> = TestBed.createComponent(WidgetSettingsComponent);
   fixture.componentRef.setInput('widget', w);
   fixture.componentRef.setInput('metric', metric);

@@ -3,11 +3,11 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
-  EmsBreadcrumb,
-  EmsBreadcrumbsComponent,
-  EmsButtonDirective,
-  EmsChipComponent,
-  EmsDialog,
+  EmsmcBreadcrumb,
+  EmsmcBreadcrumbsComponent,
+  EmsmcButtonDirective,
+  EmsmcChipComponent,
+  EmsmcDialog,
 } from '@ems-management-consultants/ui';
 import { AuthService } from '../auth/auth.service';
 import { formatDate } from '../dashboard/dashboard-format';
@@ -31,7 +31,7 @@ interface Row {
   readonly updated: string;
 }
 
-const CRUMBS: EmsBreadcrumb[] = [{ label: 'Admin', link: '/admin' }, { label: 'View Templates' }];
+const CRUMBS: EmsmcBreadcrumb[] = [{ label: 'Admin', link: '/admin' }, { label: 'View Templates' }];
 
 function toRow(template: ViewTemplateSummaryDto): Row {
   return {
@@ -48,9 +48,9 @@ function toRow(template: ViewTemplateSummaryDto): Row {
 @Component({
   selector: 'app-admin-templates',
   imports: [
-    EmsBreadcrumbsComponent,
-    EmsButtonDirective,
-    EmsChipComponent,
+    EmsmcBreadcrumbsComponent,
+    EmsmcButtonDirective,
+    EmsmcChipComponent,
     LoadProblemComponent,
     RouterLink,
     SkeletonComponent,
@@ -58,11 +58,11 @@ function toRow(template: ViewTemplateSummaryDto): Row {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="templates" id="main-content">
-      <ems-breadcrumbs [items]="crumbs" />
+      <emsmc-breadcrumbs [items]="crumbs" />
       <header class="templates__header">
         <h1 tabindex="-1">View Templates</h1>
         @if (canAuthor()) {
-          <a emsButton="filled" routerLink="/admin/templates/new">Create a template</a>
+          <a emsmcButton="filled" routerLink="/admin/templates/new">Create a template</a>
         }
       </header>
 
@@ -89,9 +89,9 @@ function toRow(template: ViewTemplateSummaryDto): Row {
             <li>
               <a [routerLink]="['/admin/templates', row.id]">{{ row.name }}</a>
               @if (row.published) {
-                <ems-chip state="success" size="sm" icon="check">Published</ems-chip>
+                <emsmc-chip state="success" size="sm" icon="check">Published</emsmc-chip>
               } @else {
-                <ems-chip state="neutral" size="sm" icon="edit">Draft</ems-chip>
+                <emsmc-chip state="neutral" size="sm" icon="edit">Draft</emsmc-chip>
               }
               <span class="templates__meta">{{ row.widgets }} · {{ row.updated }}</span>
               @if (row.description) {
@@ -101,7 +101,7 @@ function toRow(template: ViewTemplateSummaryDto): Row {
                 <span class="templates__actions">
                   @if (row.published) {
                     <button
-                      emsButton="raised"
+                      emsmcButton="raised"
                       type="button"
                       [attr.aria-label]="'Push ' + row.name"
                       (click)="push(row)"
@@ -109,7 +109,7 @@ function toRow(template: ViewTemplateSummaryDto): Row {
                       Push
                     </button>
                     <button
-                      emsButton="flat"
+                      emsmcButton="flat"
                       type="button"
                       [attr.aria-label]="'Unpublish ' + row.name"
                       (click)="unpublish(row)"
@@ -118,7 +118,7 @@ function toRow(template: ViewTemplateSummaryDto): Row {
                     </button>
                   } @else {
                     <button
-                      emsButton="raised"
+                      emsmcButton="raised"
                       type="button"
                       [attr.aria-label]="'Publish ' + row.name"
                       (click)="publish(row)"
@@ -150,13 +150,13 @@ function toRow(template: ViewTemplateSummaryDto): Row {
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     h2 {
       margin: 0 0 0.5rem;
-      font-size: var(--ems-font-size-subheading);
+      font-size: var(--emsmc-font-size-subheading);
     }
     .templates__list {
       list-style: none;
@@ -174,8 +174,8 @@ function toRow(template: ViewTemplateSummaryDto): Row {
     }
     .templates__meta,
     .templates__desc {
-      font-size: var(--ems-font-size-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      color: var(--emsmc-text-muted);
     }
     .templates__desc {
       flex-basis: 100%;
@@ -190,7 +190,7 @@ function toRow(template: ViewTemplateSummaryDto): Row {
 export class AdminTemplatesComponent {
   private readonly auth = inject(AuthService);
   private readonly api = inject(AdminTemplatesService);
-  private readonly dialogs = inject(EmsDialog);
+  private readonly dialogs = inject(EmsmcDialog);
   private readonly announcer = inject(LiveAnnouncer);
 
   protected readonly crumbs = CRUMBS;

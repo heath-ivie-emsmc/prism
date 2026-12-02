@@ -90,8 +90,8 @@ interface NavItem {
       font: inherit;
       color: inherit;
       background: transparent;
-      border: 1px solid var(--ems-border-neutral-strong, currentColor);
-      border-radius: var(--ems-corner-sm, 0.5rem);
+      border: 1px solid var(--emsmc-border-neutral-strong, currentColor);
+      border-radius: var(--emsmc-corner-sm, 0.5rem);
       cursor: pointer;
     }
     .adminshell__body {
@@ -111,15 +111,15 @@ interface NavItem {
       inline-size: min(16rem, calc(100% - 3rem));
       box-sizing: border-box;
       padding: 0.75rem;
-      background: var(--ems-surface-neutral-elevated, Canvas);
-      color: var(--ems-text-default, CanvasText);
-      border: 1px solid var(--ems-border-neutral-strong, currentColor);
-      border-radius: var(--ems-corner-sm, 0.5rem);
+      background: var(--emsmc-surface-neutral-elevated, Canvas);
+      color: var(--emsmc-text-default, CanvasText);
+      border: 1px solid var(--emsmc-border-neutral-strong, currentColor);
+      border-radius: var(--emsmc-corner-sm, 0.5rem);
       box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 20%);
     }
     .adminshell__title {
       margin: 0 0 0.5rem;
-      font-size: var(--ems-font-size-subheading);
+      font-size: var(--emsmc-font-size-subheading);
     }
     .adminshell__list {
       list-style: none;
@@ -134,25 +134,25 @@ interface NavItem {
       min-block-size: 2.75rem;
       padding: 0.625rem 0.75rem;
       box-sizing: border-box;
-      border-radius: var(--ems-corner-sm, 0.5rem);
+      border-radius: var(--emsmc-corner-sm, 0.5rem);
       color: inherit;
       text-decoration: none;
       overflow-wrap: anywhere;
     }
     .adminshell__link--off {
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
       cursor: not-allowed;
     }
     .adminshell__needs {
       display: block;
-      font-size: var(--ems-font-size-small);
+      font-size: var(--emsmc-font-size-small);
     }
     .adminshell__link:not(.adminshell__link--off):hover {
       text-decoration: underline;
     }
     .adminshell__link--active {
-      font-weight: var(--ems-font-weight-heavy);
-      background: var(--ems-surface-subtle, rgb(0 0 0 / 6%));
+      font-weight: var(--emsmc-font-weight-heavy);
+      background: var(--emsmc-surface-neutral-default);
     }
     .adminshell__page {
       min-inline-size: 0;

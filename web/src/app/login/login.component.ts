@@ -3,10 +3,10 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 import {
-  EmsButtonDirective,
-  EmsCardComponent,
-  EmsLogoComponent,
-  EmsMessageComponent,
+  EmsmcButtonDirective,
+  EmsmcCardComponent,
+  EmsmcLogoComponent,
+  EmsmcMessageComponent,
 } from '@ems-management-consultants/ui';
 import { AuthService } from '../auth/auth.service';
 import {
@@ -27,23 +27,23 @@ const GENERIC_ERROR = 'We could not sign you in. Please try again.';
 
 @Component({
   selector: 'app-login',
-  imports: [EmsButtonDirective, EmsCardComponent, EmsLogoComponent, EmsMessageComponent],
+  imports: [EmsmcButtonDirective, EmsmcCardComponent, EmsmcLogoComponent, EmsmcMessageComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="login">
-      <ems-card class="login__card">
-        <ems-logo variant="emsmc" />
+      <emsmc-card class="login__card">
+        <emsmc-logo variant="emsmc" />
         <h1 class="login__title">Sign in to Prism</h1>
         <p class="login__copy">Use your EMSolutions Account Portal sign-in to continue.</p>
 
         @if (notice(); as notice) {
-          <ems-message [state]="notice.state" role="status">{{ notice.text }}</ems-message>
+          <emsmc-message [state]="notice.state" role="status">{{ notice.text }}</emsmc-message>
         }
 
-        <button emsButton type="button" variant="filled" color="primary" block (click)="signIn()">
+        <button emsmcButton type="button" variant="filled" color="primary" block (click)="signIn()">
           Continue to sign in
         </button>
-      </ems-card>
+      </emsmc-card>
     </main>
   `,
   styles: `

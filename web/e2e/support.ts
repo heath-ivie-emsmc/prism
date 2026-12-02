@@ -21,7 +21,7 @@ export const REPORT_DIR = 'e2e-report';
 export const WCAG_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 /**
- * Known problem in the shared library, not in Prism: label-content-name-mismatch on .ems-profile (its fixed aria-label "Account: Name"
+ * Known problem in the shared library, not in Prism: label-content-name-mismatch on .emsmc-profile (its fixed aria-label "Account: Name"
  * does not contain the visible initials). Fix it in shared-ui-component-library, then delete this exclusion.
  */
 const KNOWN_LIBRARY_RULES = { 'label-content-name-mismatch': { enabled: false } };

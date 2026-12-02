@@ -31,7 +31,7 @@ and in `web/src/app/saved-views/*.spec.ts`.
 - Canvas: a list in reading order, not `role="grid"` (irregular spans would clash with the arrow keys in Move mode).
 - Widget toolbar (edit mode): `role="toolbar"`, one Tab stop, Left, Right, Home and End move along it. Move, Size (S, M, L menu), Settings and Remove are each
   named with the widget's title; two widgets of one Metric are "(1 of 2)" and "(2 of 2)".
-- Dialogs use `EmsDialog` (focus trap, Escape, focus returns to the trigger). The conflict dialog starts on "Save as a copy".
+- Dialogs use `EmsmcDialog` (focus trap, Escape, focus returns to the trigger). The conflict dialog starts on "Save as a copy".
 
 ## Announcements
 

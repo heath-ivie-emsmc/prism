@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { RouterLink } from '@angular/router';
-import { EmsBreadcrumb, EmsBreadcrumbsComponent } from '@ems-management-consultants/ui';
+import { EmsmcBreadcrumb, EmsmcBreadcrumbsComponent } from '@ems-management-consultants/ui';
 import { AuthService } from '../auth/auth.service';
 import { LoadProblemComponent } from '../shared/load-problem.component';
 import { SkeletonComponent } from '../shared/skeleton.component';
@@ -12,7 +12,7 @@ import { CustomerRolesService } from './customer-roles.service';
 import { ProviderUsersDto, USERS_MANAGE } from './customers.model';
 import { RoleChange, UserRolesTableComponent } from './user-roles-table.component';
 
-const CRUMBS: EmsBreadcrumb[] = [{ label: 'Settings', link: '/settings' }, { label: 'Users' }];
+const CRUMBS: EmsmcBreadcrumb[] = [{ label: 'Settings', link: '/settings' }, { label: 'Users' }];
 
 function problemText(error: unknown, fallback: string): string {
   const title = error instanceof HttpErrorResponse && error.status === 409 ? (error.error as { title?: unknown } | null)?.title : undefined;
@@ -22,11 +22,11 @@ function problemText(error: unknown, fallback: string): string {
 /** A Provider admin choosing what each colleague in their Provider may do. Only the Provider the user is looking at, and only users who have signed in. */
 @Component({
   selector: 'app-provider-users',
-  imports: [EmsBreadcrumbsComponent, LoadProblemComponent, RouterLink, SkeletonComponent, UserRolesTableComponent],
+  imports: [EmsmcBreadcrumbsComponent, LoadProblemComponent, RouterLink, SkeletonComponent, UserRolesTableComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="users" id="main-content">
-      <ems-breadcrumbs [items]="crumbs" />
+      <emsmc-breadcrumbs [items]="crumbs" />
       <h1 tabindex="-1">Users</h1>
       @if (!allowed()) {
         <p>You can't manage users here. Ask an administrator for this Provider to give you the Provider admin role. <a routerLink="/settings">Back to settings</a></p>
@@ -56,16 +56,16 @@ function problemText(error: unknown, fallback: string): string {
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .users__lead {
       margin: 0;
     }
     .users__problem {
       margin: 0;
-      color: var(--ems-text-error);
+      color: var(--emsmc-text-error-default);
     }
   `,
 })

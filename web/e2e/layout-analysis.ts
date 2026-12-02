@@ -55,6 +55,18 @@ export function analyzeLayout(): LayoutIssue[] {
     rect: DOMRect;
   }
   const boxes: TextBox[] = [];
+  const insideClippedBox = (el: Element): boolean => {
+    for (let node: Element | null = el; node && node !== document.body; node = node.parentElement) {
+      const box = node.getBoundingClientRect();
+      if (box.width <= 1 && box.height <= 1 && getComputedStyle(node).overflow !== 'visible') return true;
+    }
+    return false;
+  };
+  const floatedFieldLabel = (el: Element, top: number): boolean => {
+    if (!el.matches('label')) return false;
+    const control = el.closest('emsmc-select, emsmc-checklist-select')?.querySelector('[role="combobox"]');
+    return !!control && top < control.getBoundingClientRect().top;
+  };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -63,11 +75,11 @@ export function analyzeLayout(): LayoutIssue[] {
     if (!text || !el || ['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(el.tagName)) continue;
     const style = getComputedStyle(el);
     if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
-    // Closed <details> content and anything collapsed to a clip rectangle is not on screen (.ems-select__live is the library's 1px clipped live region, whose single long line is not drawn).
+    // Closed <details> content and anything collapsed to a clip rectangle is not on screen (a 1px clipped live region's single long line is not drawn).
     if (el.closest('details:not([open])') && !el.closest('summary')) continue;
-    if (el.closest('.cdk-visually-hidden, .ems-visually-hidden, .panel__sr, .ems-select__live')) continue;
+    if (el.closest('.cdk-visually-hidden, .emsmc-sr-only, .panel__sr') || insideClippedBox(el)) continue;
     // Icon fonts: the text node is a ligature name ("light_mode") that draws as one glyph, so its text box is not what is on screen.
-    if (el.closest('.material-symbols-rounded, [class*="material-symbols"], ems-icon')) continue;
+    if (el.closest('.material-symbols-rounded, [class*="material-symbols"], emsmc-icon')) continue;
     range.selectNodeContents(node);
     // A text rectangle is the font's full box, which is taller than the line box when line-height is tight.
     // Shrink it to the line box, centered, so only what is really drawn on top of other text counts.
@@ -80,8 +92,8 @@ export function analyzeLayout(): LayoutIssue[] {
       if (raw.bottom <= 0 || raw.right <= 0) continue;
       // Material's outline draws a second copy of the label inside the notch only to measure the gap it cuts in the border: the one that is read is drawn elsewhere in the field.
       if (el.closest('.mdc-notched-outline__notch')) continue;
-      // A floated select label sits on the field border by design.
-      if (el.closest('.ems-select__anchor--floated') && el.matches('label')) continue;
+      // A floated select label sits on the field border, above its combobox, by design.
+      if (floatedFieldLabel(el, top)) continue;
       boxes.push({ el, text, rect: new DOMRect(raw.left, top, raw.width, height) });
     }
   }

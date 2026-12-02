@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { EmsButtonDirective, EmsPickerOption, EmsSelectComponent } from '@ems-management-consultants/ui';
+import { EmsmcButtonDirective, EmsmcPickerOption, EmsmcSelectComponent } from '@ems-management-consultants/ui';
 import { ALL_DIVISIONS, DashboardFilterContext } from '../dashboard/dashboard-filter-context';
 import { ServiceLineSelection, defaultLabels } from '../dashboard/service-line';
 
@@ -16,12 +16,12 @@ export const FOLLOWS_DASHBOARD = 'Set on the dashboard. This page follows that c
  */
 @Component({
   selector: 'app-division-select',
-  imports: [EmsSelectComponent, EmsButtonDirective, ReactiveFormsModule],
+  imports: [EmsmcSelectComponent, EmsmcButtonDirective, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="division">
       @if (mode() === 'edit' && !blocked()) {
-        <ems-select
+        <emsmc-select
           class="division__select"
           [style.inline-size]="width()"
           [label]="labels().reportingDivision"
@@ -31,7 +31,7 @@ export const FOLLOWS_DASHBOARD = 'Set on the dashboard. This page follows that c
           [attr.aria-describedby]="note() ? 'division-reason' : null"
         />
       } @else {
-        <ems-select class="division__select" [style.inline-size]="width()" [label]="labels().reportingDivision" [options]="shownOptions()" [formControl]="idle" [clearable]="false" aria-describedby="division-reason" />
+        <emsmc-select class="division__select" [style.inline-size]="width()" [label]="labels().reportingDivision" [options]="shownOptions()" [formControl]="idle" [clearable]="false" aria-describedby="division-reason" />
       }
       <!-- A persistent live region: a Service Line change that leaves the chosen division with no Transport is announced, not just drawn. -->
       <span class="cdk-visually-hidden" role="status">{{ outsideNote() }}</span>
@@ -39,7 +39,7 @@ export const FOLLOWS_DASHBOARD = 'Set on the dashboard. This page follows that c
         <p id="division-reason" class="division__reason">
           {{ text }}
           @if (problem() === 'error') {
-            <button emsButton="flat" type="button" class="division__retry" (click)="filters.retryDivisions()">Try again</button>
+            <button emsmcButton="flat" type="button" class="division__retry" (click)="filters.retryDivisions()">Try again</button>
           }
         </p>
       }
@@ -64,8 +64,8 @@ export const FOLLOWS_DASHBOARD = 'Set on the dashboard. This page follows that c
       margin: 0;
       max-width: min(18rem, 100%);
       overflow-wrap: anywhere;
-      font-size: var(--ems-font-size-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      color: var(--emsmc-text-muted);
     }
   `,
 })
@@ -89,12 +89,12 @@ export class DivisionSelectComponent {
   protected readonly blocked = computed(() => this.unavailable() || this.problem() !== '' || this.noDivisions());
 
   /** The followed key as an option, or "Chosen on the dashboard" when the list does not hold it (yet). */
-  private readonly followedOption = computed<EmsPickerOption<string>>(() => {
+  private readonly followedOption = computed<EmsmcPickerOption<string>>(() => {
     const key = this.selectedKey();
     if (!key) return { value: ALL_DIVISIONS, label: this.labels().allReportingDivisions };
     return { value: key, label: this.filters.divisionName(key) ?? CHOSEN_ON_DASHBOARD };
   });
-  protected readonly shownOptions = computed<EmsPickerOption<string>[]>(() => {
+  protected readonly shownOptions = computed<EmsmcPickerOption<string>[]>(() => {
     if (this.mode() === 'follow') return [this.followedOption()];
     return [{ value: ALL_DIVISIONS, label: this.labels().allReportingDivisions }];
   });

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { EmsButtonDirective, EmsIconComponent } from '@ems-management-consultants/ui';
+import { EmsmcButtonDirective, EmsmcIconComponent } from '@ems-management-consultants/ui';
 import { describeProblem } from './load-problem';
 
 /**
@@ -8,11 +8,11 @@ import { describeProblem } from './load-problem';
  */
 @Component({
   selector: 'app-load-problem',
-  imports: [EmsButtonDirective, EmsIconComponent],
+  imports: [EmsmcButtonDirective, EmsmcIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="problem" role="status">
-      <ems-icon class="problem__icon" name="cloud_off" />
+      <emsmc-icon class="problem__icon" name="cloud_off" />
       <div class="problem__text">
         <p class="problem__title">{{ problem().title }}</p>
         <p class="problem__detail">{{ problem().detail }}</p>
@@ -21,7 +21,7 @@ import { describeProblem } from './load-problem';
         }
       </div>
       @if (problem().retryable) {
-        <button emsButton="flat" type="button" class="problem__retry" (click)="retry.emit()">Try again</button>
+        <button emsmcButton="flat" type="button" class="problem__retry" (click)="retry.emit()">Try again</button>
       }
     </div>
   `,
@@ -35,12 +35,12 @@ import { describeProblem } from './load-problem';
       align-items: center;
       gap: 0.75rem 1rem;
       padding: 1rem 1.25rem;
-      border-radius: var(--ems-corner-md);
-      background: var(--ems-surface-neutral-subtle);
-      box-shadow: inset 0 0 0 var(--ems-border-width-default) var(--ems-border-neutral-default);
+      border-radius: var(--emsmc-corner-md);
+      background: var(--emsmc-surface-neutral-subtle);
+      box-shadow: inset 0 0 0 var(--emsmc-border-width-default) var(--emsmc-border-neutral-default);
     }
     .problem__icon {
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     .problem__text {
       flex: 1 1 16rem;
@@ -48,18 +48,18 @@ import { describeProblem } from './load-problem';
     }
     .problem__text p {
       margin: 0;
-      line-height: var(--ems-line-height-body);
+      line-height: var(--emsmc-line-height-body);
     }
     .problem__title {
-      font-weight: var(--ems-font-weight-bold);
+      font-weight: var(--emsmc-font-weight-bold);
     }
     .problem__detail,
     .problem__reference {
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     .problem__reference {
       margin-top: 0.25rem;
-      font-size: var(--ems-font-size-small);
+      font-size: var(--emsmc-font-size-small);
       overflow-wrap: anywhere;
     }
   `,

@@ -47,7 +47,7 @@ describe('NeedsAttentionComponent', () => {
 
     expect(root.querySelector('#claims-title')?.textContent).toContain('Air claims, October 2026');
     expect([...root.querySelectorAll('[role="radio"]')].map((r) => r.textContent?.trim())).toEqual(['Denied (2)', 'Needs attention (4)', 'All (8)']);
-    expect(root.querySelector('ems-chip')?.textContent).toContain('2 of 8');
+    expect(root.querySelector('emsmc-chip')?.textContent).toContain('2 of 8');
     const cells = [...root.querySelectorAll('.claims tbody tr')[0]!.querySelectorAll('th, td')].map((c) => c.textContent?.replace(/\s+/g, ' ').trim());
     expect(cells.join('|')).toContain('FW-1Service date 09/28/2026');
     expect(cells.join('|')).toContain('DeniedMissing documentation');
@@ -70,12 +70,12 @@ describe('NeedsAttentionComponent', () => {
     boxes(root)[0]!.click();
     fixture.detectChanges();
     expect(send(root).disabled).toBe(false);
-    expect(root.querySelector('.send__badge ems-badge')?.textContent?.trim()).toBe('1');
+    expect(root.querySelector('.send__badge emsmc-badge [aria-hidden="true"]')?.textContent?.trim()).toBe('1');
     expect(send(root).getAttribute('aria-label')).toBe('Send to CSE, 1 claim selected');
 
     boxes(root)[1]!.click();
     fixture.detectChanges();
-    expect(root.querySelector('.send__badge ems-badge')?.textContent?.trim()).toBe('2');
+    expect(root.querySelector('.send__badge emsmc-badge [aria-hidden="true"]')?.textContent?.trim()).toBe('2');
     expect(send(root).getAttribute('aria-label')).toBe('Send to CSE, 2 claims selected');
     expect(root.querySelector('[role="status"]')?.textContent).toContain('2 claims selected');
   });

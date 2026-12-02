@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { EmsmcTableDirective } from '@ems-management-consultants/ui';
 import { CATEGORY_OVERLAP_NOTE, FILING_ESTIMATE_NOTE, SummaryView, toSummary } from './attention';
 import { AttentionCountsDto } from './attention.service';
 
@@ -9,6 +10,7 @@ import { AttentionCountsDto } from './attention.service';
  */
 @Component({
   selector: 'app-attention-summary',
+  imports: [EmsmcTableDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (summary(); as s) {
@@ -30,20 +32,20 @@ import { AttentionCountsDto } from './attention.service';
           <div class="summary__block">
             <h3 id="reasons-title">Top denial reasons</h3>
             @if (s.reasons.length) {
-              <table class="summary__table" aria-labelledby="reasons-title">
+              <table emsmcTable density="compact" class="summary__table" aria-labelledby="reasons-title">
                 <thead>
                   <tr>
                     <th scope="col">Reason</th>
-                    <th scope="col" class="num">Claims</th>
-                    <th scope="col" class="num">Balance due</th>
+                    <th scope="col" data-align="end">Claims</th>
+                    <th scope="col" data-align="end">Balance due</th>
                   </tr>
                 </thead>
                 <tbody>
                   @for (row of s.reasons; track row.key) {
                     <tr>
                       <th scope="row">{{ row.name }}</th>
-                      <td class="num">{{ row.count }}</td>
-                      <td class="num">{{ row.balance }}</td>
+                      <td data-align="end">{{ row.count }}</td>
+                      <td data-align="end">{{ row.balance }}</td>
                     </tr>
                   }
                 </tbody>
@@ -55,20 +57,20 @@ import { AttentionCountsDto } from './attention.service';
 
           <div class="summary__block">
             <h3 id="categories-title">Claim categories</h3>
-            <table class="summary__table" aria-labelledby="categories-title">
+            <table emsmcTable density="compact" class="summary__table" aria-labelledby="categories-title">
               <thead>
                 <tr>
                   <th scope="col">Category</th>
-                  <th scope="col" class="num">Claims</th>
-                  <th scope="col" class="num">Balance due</th>
+                  <th scope="col" data-align="end">Claims</th>
+                  <th scope="col" data-align="end">Balance due</th>
                 </tr>
               </thead>
               <tbody>
                 @for (row of s.categories; track row.key) {
                   <tr>
                     <th scope="row">{{ row.name }}</th>
-                    <td class="num">{{ row.count }}</td>
-                    <td class="num">{{ row.balance }}</td>
+                    <td data-align="end">{{ row.count }}</td>
+                    <td data-align="end">{{ row.balance }}</td>
                   </tr>
                 }
               </tbody>
@@ -78,20 +80,20 @@ import { AttentionCountsDto } from './attention.service';
 
           <div class="summary__block">
             <h3 id="bands-title">Filing deadlines (estimated)</h3>
-            <table class="summary__table" aria-labelledby="bands-title">
+            <table emsmcTable density="compact" class="summary__table" aria-labelledby="bands-title">
               <thead>
                 <tr>
                   <th scope="col">Time left to file</th>
-                  <th scope="col" class="num">Claims</th>
-                  <th scope="col" class="num">Balance due</th>
+                  <th scope="col" data-align="end">Claims</th>
+                  <th scope="col" data-align="end">Balance due</th>
                 </tr>
               </thead>
               <tbody>
                 @for (row of s.filingBands; track row.key) {
                   <tr>
                     <th scope="row">{{ row.name }}</th>
-                    <td class="num">{{ row.count }}</td>
-                    <td class="num">{{ row.balance }}</td>
+                    <td data-align="end">{{ row.count }}</td>
+                    <td data-align="end">{{ row.balance }}</td>
                   </tr>
                 }
               </tbody>
@@ -113,16 +115,16 @@ import { AttentionCountsDto } from './attention.service';
     }
     h2 {
       margin: 0;
-      font-size: var(--ems-font-size-heading);
-      line-height: var(--ems-line-height-heading);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-heading);
+      line-height: var(--emsmc-line-height-heading);
+      font-weight: var(--emsmc-font-weight-heavy);
       overflow-wrap: anywhere;
     }
     h3 {
       margin: 0 0 0.5rem;
-      font-size: var(--ems-font-size-body);
-      line-height: var(--ems-line-height-body);
-      font-weight: var(--ems-font-weight-bold);
+      font-size: var(--emsmc-font-size-body);
+      line-height: var(--emsmc-line-height-body);
+      font-weight: var(--emsmc-font-weight-bold);
     }
     .summary__grid {
       display: grid;
@@ -135,52 +137,43 @@ import { AttentionCountsDto } from './attention.service';
     }
     .summary__figure {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .summary__note {
       margin: 0.5rem 0 0;
-      color: var(--ems-text-muted);
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
+      color: var(--emsmc-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-small);
       overflow-wrap: anywhere;
     }
     .summary__rate .summary__note {
       margin-top: 0.25rem;
     }
     .summary__table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
+      --emsmc-table-cell-white-space: normal;
+      --emsmc-table-font-size: var(--emsmc-font-size-small);
+      --emsmc-table-cell-padding: var(--emsmc-padding-xs) var(--emsmc-padding-sm);
       font-variant-numeric: tabular-nums;
     }
     .summary__table th,
     .summary__table td {
-      padding: 0.375rem 0.5rem 0.375rem 0;
-      text-align: left;
       vertical-align: top;
-      border-bottom: 1px solid var(--ems-border-neutral-subtle);
     }
-    .summary__table thead th {
-      font-weight: var(--ems-font-weight-bold);
+    @media (max-width: 400px) {
+      .summary__table {
+        --emsmc-table-cell-padding: var(--emsmc-padding-xs);
+      }
     }
     /* The figure columns keep their heading on one line, so the text column gets the rest and its words wrap at spaces, not inside a word. */
-    .summary__table thead th.num {
-      white-space: nowrap;
+    .summary__table thead th[data-align='end'],
+    .summary__table td[data-align='end'] {
+      --emsmc-table-cell-white-space: nowrap;
     }
     .summary__table tbody th {
-      font-weight: var(--ems-font-weight-regular, normal);
+      font-weight: var(--emsmc-font-weight-regular, normal);
       overflow-wrap: anywhere;
-    }
-    .summary__table .num {
-      text-align: right;
-      padding-inline-end: 0;
-      padding-inline-start: 0.5rem;
-    }
-    .summary__table td.num {
-      white-space: nowrap;
     }
   `,
 })

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRend
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
-import { EmsBreadcrumb, EmsBreadcrumbsComponent } from '@ems-management-consultants/ui';
+import { EmsmcBreadcrumb, EmsmcBreadcrumbsComponent } from '@ems-management-consultants/ui';
 import { DashboardFilterContext } from '../../dashboard/dashboard-filter-context';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 import { MetricWidgetComponent } from '../../saved-views/metric-widget.component';
@@ -22,11 +22,11 @@ const KEY = /^[a-z0-9_]{1,64}$/;
  */
 @Component({
   selector: 'app-metric-view',
-  imports: [RouterLink, EmsBreadcrumbsComponent, MetricWidgetComponent, SkeletonComponent],
+  imports: [RouterLink, EmsmcBreadcrumbsComponent, MetricWidgetComponent, SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page">
-      <ems-breadcrumbs class="page__crumbs" [items]="crumbs()" />
+      <emsmc-breadcrumbs class="page__crumbs" [items]="crumbs()" />
       <header class="page__header">
         <h1 #heading tabindex="-1">{{ title() }}</h1>
       </header>
@@ -73,9 +73,9 @@ const KEY = /^[a-z0-9_]{1,64}$/;
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     /* Focus moves here when the page opens. It is not a control, so no ring is drawn. */
     h1:focus {
@@ -83,14 +83,14 @@ const KEY = /^[a-z0-9_]{1,64}$/;
     }
     h2 {
       margin: 0;
-      font-size: var(--ems-font-size-heading);
-      line-height: var(--ems-line-height-heading);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-heading);
+      line-height: var(--emsmc-line-height-heading);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .page__description {
       margin: 0 0 0.75rem;
-      color: var(--ems-text-muted);
-      line-height: var(--ems-line-height-body);
+      color: var(--emsmc-text-muted);
+      line-height: var(--emsmc-line-height-body);
     }
     .page__widget {
       display: flex;
@@ -139,7 +139,7 @@ export class MetricViewComponent {
   });
 
   protected readonly title = computed(() => (this.state() === 'notFound' ? 'View not found' : (this.metric()?.name ?? 'Loading')));
-  protected readonly crumbs = computed<EmsBreadcrumb[]>(() => [{ label: 'Dashboard', link: '/dashboard', icon: 'home' }, { label: this.title() }]);
+  protected readonly crumbs = computed<EmsmcBreadcrumb[]>(() => [{ label: 'Dashboard', link: '/dashboard', icon: 'home' }, { label: this.title() }]);
 
   constructor() {
     // A Metric with a page of its own is opened there, replacing this address.

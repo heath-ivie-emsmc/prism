@@ -1,6 +1,6 @@
 import { CdkDrag, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { EmsButtonDirective, EmsChipComponent, EmsIconComponent } from '@ems-management-consultants/ui';
+import { EmsmcButtonDirective, EmsmcChipComponent, EmsmcIconComponent } from '@ems-management-consultants/ui';
 import { AppliesTo, LineSelection, appliesToText, coverageReason, metricAppliesTo } from '../metrics/shared/applies-to';
 import { CatalogDto, CatalogMetricDto } from './layout.model';
 import { LOADABLE_METRICS } from './widget-data.service';
@@ -21,7 +21,7 @@ interface Group {
  */
 @Component({
   selector: 'app-metric-palette',
-  imports: [CdkDrag, CdkDragHandle, CdkDropList, EmsButtonDirective, EmsChipComponent, EmsIconComponent],
+  imports: [CdkDrag, CdkDragHandle, CdkDropList, EmsmcButtonDirective, EmsmcChipComponent, EmsmcIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div role="search" class="palette__search">
@@ -29,7 +29,7 @@ interface Group {
       <div class="palette__searchrow">
         <input id="palette-search" type="search" autocomplete="off" placeholder="Search by name" [maxLength]="maxQuery" [value]="query()" (input)="setQuery($any($event.target).value)" (keydown.escape)="setQuery('')" />
         @if (query()) {
-          <button emsButton="flat" type="button" aria-label="Clear search" (click)="setQuery('')"><ems-icon name="close" size="sm" /></button>
+          <button emsmcButton="flat" type="button" aria-label="Clear search" (click)="setQuery('')"><emsmc-icon name="close" size="sm" /></button>
         }
       </div>
     </div>
@@ -43,7 +43,7 @@ interface Group {
         <section class="palette__group">
           <h3>
             <button type="button" class="palette__toggle" [attr.aria-expanded]="isOpen(group.key)" [attr.aria-controls]="'palette-' + group.key" (click)="toggle(group.key)">
-              <ems-icon [name]="isOpen(group.key) ? 'expand_less' : 'expand_more'" size="sm" />
+              <emsmc-icon [name]="isOpen(group.key) ? 'keyboard_arrow_up' : 'keyboard_arrow_down'" size="sm" />
               {{ group.name }} <span class="palette__count">({{ group.metrics.length }})</span>
             </button>
           </h3>
@@ -52,16 +52,16 @@ interface Group {
               @for (metric of group.metrics; track metric.key) {
                 <li class="palette__item" [class.palette__item--planned]="!canPlace(metric) || !!lineReason(metric)" cdkDrag [cdkDragData]="metric" [cdkDragDisabled]="!dragEnabled() || !canPlace(metric) || !canAdd() || !!lineReason(metric)" cdkDragPreviewContainer="parent" (cdkDragMoved)="dragMoved.emit({ metric, point: $event.pointerPosition })" (cdkDragEnded)="dragEnded.emit()">
                   @if (dragEnabled() && canPlace(metric) && !lineReason(metric)) {
-                    <span class="palette__grip" cdkDragHandle aria-hidden="true"><ems-icon name="drag_indicator" size="sm" /></span>
+                    <span class="palette__grip" cdkDragHandle aria-hidden="true"><emsmc-icon name="drag_indicator" size="sm" /></span>
                   }
                   <div class="palette__text">
                     <span class="palette__name">{{ metric.name }}</span>
                     @if (placedText(metric); as placed) {
-                      <ems-chip class="palette__placed" state="success" size="sm" icon="check">{{ placed }}</ems-chip>
+                      <emsmc-chip class="palette__placed" state="success" size="sm" icon="check">{{ placed }}</emsmc-chip>
                     }
                     <span class="palette__desc">{{ metric.description }}</span>
                     @if (!canPlace(metric)) {
-                      <ems-chip state="secondary" size="sm" icon="schedule">Coming soon</ems-chip>
+                      <emsmc-chip state="secondary" size="sm" icon="schedule">Coming soon</emsmc-chip>
                     } @else {
                       <span class="palette__scope" [attr.data-applies-to]="appliesTo(metric)">{{ scopeText(metric) }}</span>
                       @if (lineReason(metric); as reason) {
@@ -70,7 +70,7 @@ interface Group {
                     }
                   </div>
                   <button
-                    emsButton="raised"
+                    emsmcButton="raised"
                     type="button"
                     class="palette__add"
                     [attr.aria-label]="'Add ' + metric.name + ' to view' + (placedText(metric) ? ' again. ' + placedText(metric) : '')"
@@ -95,8 +95,8 @@ interface Group {
     }
     .palette__search label {
       display: block;
-      font-size: var(--ems-font-size-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      color: var(--emsmc-text-muted);
       margin-block-end: 0.25rem;
     }
     .palette__searchrow {
@@ -110,14 +110,14 @@ interface Group {
       min-height: 2.5rem;
       padding: 0 0.75rem;
       font: inherit;
-      color: var(--ems-text-default);
-      background: var(--ems-surface-neutral-default);
-      border: 1px solid var(--ems-border-neutral-strong, currentColor);
+      color: var(--emsmc-text-default);
+      background: var(--emsmc-surface-neutral-default);
+      border: 1px solid var(--emsmc-border-neutral-strong, currentColor);
       border-radius: 4px;
     }
     h3 {
       margin: 1rem 0 0.25rem;
-      font-size: var(--ems-font-size-body);
+      font-size: var(--emsmc-font-size-body);
     }
     .palette__toggle {
       display: flex;
@@ -136,7 +136,7 @@ interface Group {
     }
     .palette__count {
       font-weight: 400;
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     .palette__list {
       list-style: none;
@@ -150,8 +150,8 @@ interface Group {
       align-items: flex-start;
       gap: 0.5rem;
       padding: 0.5rem;
-      background: var(--ems-surface-neutral-elevated);
-      border: 1px solid var(--ems-border-neutral-default, transparent);
+      background: var(--emsmc-surface-neutral-elevated);
+      border: 1px solid var(--emsmc-border-neutral-default, transparent);
       border-radius: 6px;
     }
     .palette__item--planned {
@@ -163,7 +163,7 @@ interface Group {
       min-width: 1.5rem;
       min-height: 1.5rem;
       cursor: grab;
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     .palette__text {
       flex: 1;
@@ -177,18 +177,18 @@ interface Group {
     }
     .palette__scope,
     .palette__reason {
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-small);
+      color: var(--emsmc-text-muted);
     }
     .palette__reason {
       font-weight: 600;
-      color: var(--ems-text-default);
+      color: var(--emsmc-text-default);
     }
     .palette__desc {
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-small);
+      color: var(--emsmc-text-muted);
       overflow-wrap: anywhere;
     }
     .palette__add {
@@ -196,7 +196,7 @@ interface Group {
       min-height: 2rem;
     }
     .palette__add:focus-visible {
-      outline: 2px solid var(--ems-border-focus-default);
+      outline: 2px solid var(--emsmc-border-focus-default);
       outline-offset: 2px;
     }
     .palette__add[aria-disabled='true'] {
@@ -205,7 +205,7 @@ interface Group {
       border-style: dashed;
     }
     .palette__empty {
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     .cdk-drag-preview {
       box-shadow: 0 4px 12px rgb(0 0 0 / 0.3);

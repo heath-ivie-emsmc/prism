@@ -2,14 +2,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
 import { AuthService } from '../auth/auth.service';
 import { axeViolations } from '../axe';
 import { AdminLayoutComponent } from './admin-layout.component';
 
 function create(adminPermissions: string[]) {
   TestBed.configureTestingModule({
-    providers: [provideEmsUi(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    providers: [provideEmsmcUi(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
   });
   TestBed.inject(AuthService).refreshMe().subscribe();
   TestBed.inject(HttpTestingController).expectOne('/api/v1/me').flush({
@@ -104,7 +104,7 @@ describe('AdminLayoutComponent', () => {
   it('starts closed on a template editor, which needs the width, and opens on request', async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideEmsUi(),
+        provideEmsmcUi(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([{ path: '**', children: [] }]),
@@ -137,7 +137,7 @@ describe('AdminLayoutComponent', () => {
   it('closes a floating menu with Escape', async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideEmsUi(),
+        provideEmsmcUi(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([{ path: '**', children: [] }]),
@@ -171,7 +171,7 @@ describe('AdminLayoutComponent', () => {
   it('closes a floating menu when the page outside it is clicked, but not when the menu or its button is', async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideEmsUi(),
+        provideEmsmcUi(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([{ path: '**', children: [] }]),

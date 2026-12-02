@@ -1,8 +1,10 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
+import { EmsmcSelectHarness } from '@ems-management-consultants/ui/testing';
 import { AuthService } from '../auth/auth.service';
 import { MeDto } from '../auth/me.dto';
 import { DIVISIONS, flushDivisions } from '../shared/division.testing';
@@ -11,7 +13,7 @@ import { DashboardComponent } from './dashboard.component';
 
 describe('DashboardComponent header', () => {
   async function create(me: Partial<MeDto> = {}): Promise<{ fixture: ComponentFixture<DashboardComponent>; root: HTMLElement }> {
-    TestBed.configureTestingModule({ providers: [provideEmsUi(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [provideEmsmcUi(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
     TestBed.inject(AuthService).refreshMe().subscribe();
     TestBed.inject(HttpTestingController)
       .expectOne('/api/v1/me')
@@ -149,7 +151,8 @@ describe('DashboardComponent header', () => {
 
     const control = (fixture.componentInstance as unknown as { period: { value: string } }).period;
     expect(control.value).toBe('202610');
-    const shown = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input.ems-select__input')].map((i) => i.value);
+    const selects = await TestbedHarnessEnvironment.loader(fixture).getAllHarnesses(EmsmcSelectHarness);
+    const shown = await Promise.all(selects.map((select) => select.getValueText()));
     expect(shown).toContain('October 2026');
   });
 
@@ -457,7 +460,7 @@ describe('DashboardComponent header', () => {
     const { root } = await createWithData();
 
     expect(root.querySelector('app-net-cash-panel [aria-label="Call type"]')).toBeNull();
-    expect(root.querySelector('app-net-cash-panel ems-select')).toBeNull();
+    expect(root.querySelector('app-net-cash-panel emsmc-select')).toBeNull();
     expect(root.textContent).not.toContain('Not available for this data yet');
   });
 
@@ -476,10 +479,10 @@ describe('DashboardComponent header', () => {
   it('starts on Air only with the air label for the Reporting Division filter', async () => {
     const { root } = await create();
 
-    expect(radios(root).map((r) => [r.textContent?.trim(), r.getAttribute('aria-checked')])).toEqual([
-      ['flight Air only', 'true'],
-      ['Ground only', 'false'],
-      ['Air + ground', 'false'],
+    expect(radios(root).map((r) => [r.querySelector('emsmc-icon')?.getAttribute('data-emsmc-icon') ?? null, r.textContent?.trim(), r.getAttribute('aria-checked')])).toEqual([
+      ['flight', 'Air only', 'true'],
+      [null, 'Ground only', 'false'],
+      [null, 'Air + ground', 'false'],
     ]);
     expect(root.textContent).toContain('Base location');
     expect(root.textContent).toContain('Period');

@@ -40,15 +40,15 @@ let nextId = 0;
     }
     .help__summary {
       margin: 0 0 0.25rem;
-      color: var(--ems-text-muted);
-      line-height: var(--ems-line-height-body);
+      color: var(--emsmc-text-muted);
+      line-height: var(--emsmc-line-height-body);
     }
     .help__toggle {
       min-height: 2rem;
       padding: 0;
       border: 0;
       background: none;
-      color: var(--ems-text-link, inherit);
+      color: var(--emsmc-text-link-default);
       font: inherit;
       text-decoration: underline;
       cursor: pointer;
@@ -58,7 +58,7 @@ let nextId = 0;
     }
     dd {
       margin: 0 0 0.5rem;
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
   `,
 })

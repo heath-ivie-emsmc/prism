@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
-import { EmsIconComponent } from '@ems-management-consultants/ui';
+import { EmsmcIconComponent } from '@ems-management-consultants/ui';
 
 export interface SegmentOption<T extends string> {
   readonly value: T;
@@ -14,7 +14,7 @@ export interface SegmentOption<T extends string> {
  */
 @Component({
   selector: 'app-segmented-control',
-  imports: [EmsIconComponent],
+  imports: [EmsmcIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="segments" [class.segments--compact]="compact()" role="radiogroup" [attr.aria-label]="label()">
@@ -33,7 +33,7 @@ export interface SegmentOption<T extends string> {
           (keydown)="onKeydown($event)"
         >
           @if (option.icon && (iconOnly() || option.value === value())) {
-            <ems-icon [name]="option.icon" size="sm" />
+            <emsmc-icon [name]="option.icon" size="sm" />
           }
           @if (!iconOnly()) {
             {{ option.label }}
@@ -49,9 +49,9 @@ export interface SegmentOption<T extends string> {
       max-width: 100%;
       gap: 0.25rem;
       padding: 0.25rem;
-      border: 1px solid var(--ems-border-neutral-subtle);
+      border: 1px solid var(--emsmc-border-neutral-subtle);
       border-radius: 0.75rem;
-      background: var(--ems-surface-neutral-subtle);
+      background: var(--emsmc-surface-neutral-subtle);
     }
     /* Smaller, for a switch that sits beside a figure. Still over the 24px minimum target size. */
     .segments--compact {
@@ -60,8 +60,8 @@ export interface SegmentOption<T extends string> {
     }
     .segments--compact .segments__option {
       padding: 0.25rem 0.5rem;
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-small);
     }
     .segments__option {
       display: inline-flex;
@@ -71,15 +71,15 @@ export interface SegmentOption<T extends string> {
       border: 0;
       border-radius: 0.5rem;
       background: transparent;
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
       font: inherit;
-      font-weight: var(--ems-font-weight-bold);
+      font-weight: var(--emsmc-font-weight-bold);
       cursor: pointer;
       white-space: nowrap;
     }
     .segments__option--selected {
-      background: var(--ems-surface-neutral-elevated);
-      color: var(--ems-text-default);
+      background: var(--emsmc-surface-neutral-elevated);
+      color: var(--emsmc-text-default);
       box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
     }
     .segments__option:disabled {
@@ -87,7 +87,7 @@ export interface SegmentOption<T extends string> {
       opacity: 0.6;
     }
     .segments__option:focus-visible {
-      outline: 2px solid var(--ems-border-focus-default);
+      outline: 2px solid var(--emsmc-border-focus-default);
       outline-offset: 2px;
     }
   `,

@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { EnvironmentProviders, Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
 import { AuthService } from '../auth/auth.service';
 import { MeDto } from '../auth/me.dto';
 import { CatalogDto, CatalogMetricDto, LayoutWidget } from './layout.model';
@@ -122,7 +122,7 @@ export function viewDto(over: Record<string, unknown> = {}) {
 /** Configures TestBed, signs a user in, and returns the HTTP controller. Extra providers go last so a test can replace anything. */
 export function bootstrap(options: { me?: Partial<MeDto>; providers?: (Provider | EnvironmentProviders)[] } = {}): HttpTestingController {
   TestBed.configureTestingModule({
-    providers: [provideEmsUi(), provideHttpClient(), provideHttpClientTesting(), provideRouter([]), ...(options.providers ?? [])],
+    providers: [provideEmsmcUi(), provideHttpClient(), provideHttpClientTesting(), provideRouter([]), ...(options.providers ?? [])],
   });
   const http = TestBed.inject(HttpTestingController);
   TestBed.inject(AuthService).refreshMe().subscribe();
