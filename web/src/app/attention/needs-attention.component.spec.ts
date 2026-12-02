@@ -80,6 +80,16 @@ describe('NeedsAttentionComponent', () => {
     expect(root.querySelector('[role="status"]')?.textContent).toContain('2 claims selected');
   });
 
+  it('marks only the ticked row as selected, so the table keeps its fill on hover', async () => {
+    const { root, fixture } = await create();
+
+    boxes(root)[0]!.click();
+    fixture.detectChanges();
+
+    const rows = [...root.querySelectorAll('.claims tbody tr')];
+    expect(rows.map((row) => row.getAttribute('aria-selected'))).toEqual(['true', null]);
+  });
+
   it('ticks and clears every row on the page from the header checkbox, which is half-ticked for a partial choice', async () => {
     const { root, fixture } = await create();
     const header = root.querySelector<HTMLInputElement>('thead input[type="checkbox"]')!;

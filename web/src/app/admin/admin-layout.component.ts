@@ -152,7 +152,7 @@ interface NavItem {
     }
     .adminshell__link--active {
       font-weight: var(--emsmc-font-weight-heavy);
-      background: var(--emsmc-surface-neutral-default);
+      background: var(--emsmc-surface-primary-subtlest);
     }
     .adminshell__page {
       min-inline-size: 0;

@@ -124,7 +124,7 @@ interface ClaimsParams extends AttentionQuery {
               </thead>
               <tbody>
                 @for (row of rows(); track row.id) {
-                  <tr [class.row--selected]="selected().has(row.id)">
+                  <tr [class.row--selected]="selected().has(row.id)" [attr.aria-selected]="selected().has(row.id) ? 'true' : null">
                     <td class="col-check">
                       <emsmc-checkbox [checked]="selected().has(row.id)" [aria-label]="'Select claim ' + row.claimRef" (checkedChange)="toggle(row, $event)" />
                     </td>
@@ -292,9 +292,6 @@ interface ClaimsParams extends AttentionQuery {
     }
     .table [data-align='end'] {
       --emsmc-table-cell-white-space: nowrap;
-    }
-    .row--selected {
-      background: var(--emsmc-surface-primary-subtler);
     }
     .cell {
       min-width: 0;

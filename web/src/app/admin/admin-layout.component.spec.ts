@@ -9,7 +9,12 @@ import { AdminLayoutComponent } from './admin-layout.component';
 
 function create(adminPermissions: string[]) {
   TestBed.configureTestingModule({
-    providers: [provideEmsmcUi(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    providers: [
+      provideEmsmcUi(),
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      provideRouter([{ path: '**', children: [] }]),
+    ],
   });
   TestBed.inject(AuthService).refreshMe().subscribe();
   TestBed.inject(HttpTestingController).expectOne('/api/v1/me').flush({
@@ -80,6 +85,18 @@ describe('AdminLayoutComponent', () => {
       (fixture.nativeElement as HTMLElement).querySelector('nav')?.getAttribute('aria-label'),
     ).toBe('Admin');
     expect(await axeViolations(fixture.nativeElement)).toEqual([]);
+  });
+
+  it('fills the active link with the subtlest primary surface, which stays visible on the floating menu', async () => {
+    const fixture = create(['prism.admin.manage']);
+    const root = fixture.nativeElement as HTMLElement;
+    root.style.setProperty('--emsmc-surface-primary-subtlest', 'rgb(1, 2, 3)');
+    await TestBed.inject(Router).navigateByUrl('/admin');
+    fixture.detectChanges();
+
+    const active = root.querySelector('nav a.adminshell__link--active')!;
+    expect(active.textContent?.trim()).toBe('Overview');
+    expect(getComputedStyle(active).backgroundColor).toBe('rgb(1, 2, 3)');
   });
 
   it('has a button that hides and shows the menu and says whether it is open', () => {
