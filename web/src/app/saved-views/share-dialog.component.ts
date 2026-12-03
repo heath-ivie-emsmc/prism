@@ -2,7 +2,7 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MAT_DIALOG_DATA, MatDialogClose } from '@angular/material/dialog';
-import { EmsButtonDirective, EmsDialogActionsDirective, EmsDialogComponent } from '@ems-management-consultants/ui';
+import { EmsmcButtonDirective, EmsmcDialogActionsDirective, EmsmcDialogComponent } from '@ems-management-consultants/ui';
 import { announce } from './announcements';
 import { MAX_EMAILS_PER_INVITE, PendingInvitationDto, RecipientDto } from './layout.model';
 import { SavedViewsService } from './saved-views.service';
@@ -35,16 +35,16 @@ export function looksLikeEmail(value: string): boolean {
  */
 @Component({
   selector: 'app-share-dialog',
-  imports: [EmsButtonDirective, EmsDialogActionsDirective, EmsDialogComponent, LoadProblemComponent, MatDialogClose],
+  imports: [EmsmcButtonDirective, EmsmcDialogActionsDirective, EmsmcDialogComponent, LoadProblemComponent, MatDialogClose],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ems-dialog [heading]="'Share ' + data.viewName" wide>
+    <emsmc-dialog [heading]="'Share ' + data.viewName" wide>
       <form (submit)="$event.preventDefault(); send()">
         <label for="share-emails">Add people</label>
         <textarea id="share-emails" rows="2" maxlength="4000" autocomplete="off" aria-describedby="share-help share-error" [value]="text()" (input)="text.set($any($event.target).value); problem.set('')"></textarea>
         <p id="share-help" class="hint">Enter email addresses, separated by commas or spaces. Each person gets a link that works once and expires. They only see figures they're already allowed to see.</p>
         <p id="share-error" class="error" [attr.role]="problem() ? 'alert' : null">{{ problem() }}</p>
-        <button emsButton="filled" type="submit" [attr.aria-disabled]="busy() ? 'true' : null">Send invitation</button>
+        <button emsmcButton="filled" type="submit" [attr.aria-disabled]="busy() ? 'true' : null">Send invitation</button>
       </form>
 
       @if (sharing.error() !== undefined) {
@@ -58,7 +58,7 @@ export function looksLikeEmail(value: string): boolean {
             @for (person of recipients(); track person.shareId) {
               <li>
                 <span>{{ person.email ?? 'A colleague' }}</span>
-                <button emsButton="flat" type="button" [attr.aria-label]="'Remove access for ' + (person.email ?? 'a colleague')" (click)="removeShare(person)">Remove</button>
+                <button emsmcButton="flat" type="button" [attr.aria-label]="'Remove access for ' + (person.email ?? 'a colleague')" (click)="removeShare(person)">Remove</button>
               </li>
             }
           </ul>
@@ -71,17 +71,17 @@ export function looksLikeEmail(value: string): boolean {
             @for (item of pending(); track item.invitationId) {
               <li>
                 <span>{{ item.email }} <span class="hint">{{ item.isExpired ? 'expired' : 'expires ' + date(item.expiresAt) }}</span></span>
-                <button emsButton="flat" type="button" [attr.aria-label]="'Cancel the invitation to ' + item.email" (click)="cancel(item)">Cancel</button>
+                <button emsmcButton="flat" type="button" [attr.aria-label]="'Cancel the invitation to ' + item.email" (click)="cancel(item)">Cancel</button>
               </li>
             }
           </ul>
         }
       }
 
-      <div emsDialogActions>
-        <button emsButton="filled" type="button" mat-dialog-close>Done</button>
+      <div emsmcDialogActions>
+        <button emsmcButton="filled" type="button" mat-dialog-close>Done</button>
       </div>
-    </ems-dialog>
+    </emsmc-dialog>
   `,
   styles: `
     label {
@@ -94,24 +94,24 @@ export function looksLikeEmail(value: string): boolean {
       box-sizing: border-box;
       padding: 0.5rem 0.75rem;
       font: inherit;
-      color: var(--ems-text-default);
-      background: var(--ems-surface-neutral-default);
-      border: 1px solid var(--ems-border-neutral-strong, currentColor);
+      color: var(--emsmc-text-default);
+      background: var(--emsmc-surface-neutral-default);
+      border: 1px solid var(--emsmc-border-neutral-strong, currentColor);
       border-radius: 4px;
     }
     .hint {
       margin: 0.25rem 0;
-      font-size: var(--ems-font-size-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      color: var(--emsmc-text-muted);
     }
     .error {
       margin: 0.25rem 0;
       min-height: 1.25rem;
-      color: var(--ems-text-error-default);
+      color: var(--emsmc-text-error-default);
     }
     h3 {
       margin: 1rem 0 0.25rem;
-      font-size: var(--ems-font-size-body);
+      font-size: var(--emsmc-font-size-body);
     }
     ul {
       list-style: none;

@@ -114,7 +114,7 @@ test.describe('accessibility', () => {
 
   test('the account menu passes axe when open', async ({ page }) => {
     await openDashboard(page);
-    await page.locator('button.ems-profile').click();
+    await page.locator('button.emsmc-profile').click();
     await page.locator('[role="menu"]').waitFor();
 
     expect(await axeViolations(page)).toEqual([]);
@@ -249,7 +249,7 @@ test.describe('accessibility', () => {
   test('the Period drop-down lists accounting periods from the data, newest first', async ({ page }) => {
     await openDashboard(page);
 
-    await expect(page.locator('input.ems-select__input').first()).toHaveValue('October 2026');
+    await expect(page.getByRole('combobox', { name: 'Period' })).toHaveValue('October 2026');
   });
 
   test('every chart has a text alternative: a description and a table view', async ({ page }) => {
@@ -416,7 +416,7 @@ test.describe('accessibility', () => {
 
       await expect(page.getByRole('toolbar', { name: 'Net cash collected actions' })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Add Payer mix to view' })).toBeVisible();
-      const border = await page.locator('li.item').first().evaluate((el) => getComputedStyle(el.querySelector('ems-card') ?? el).borderTopWidth);
+      const border = await page.locator('li.item').first().evaluate((el) => getComputedStyle(el.querySelector('emsmc-card') ?? el).borderTopWidth);
       expect(border).not.toBe('');
       expect((await layoutErrors(page)).errors).toEqual([]);
       await page.screenshot({ path: 'e2e-report/saved-views-forced-colors.png', fullPage: true });

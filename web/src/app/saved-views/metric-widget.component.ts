@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { EmsmcTableDirective } from '@ems-management-consultants/ui';
 import { of } from 'rxjs';
 import { ChartColors, ChartComponent } from '../charts/chart.component';
 import { DashboardFilterContext } from '../dashboard/dashboard-filter-context';
@@ -33,7 +34,7 @@ const CHART_KINDS: ReadonlySet<string> = new Set(['line', 'column', 'stacked', '
  */
 @Component({
   selector: 'app-metric-widget',
-  imports: [NgTemplateOutlet, RouterLink, ChartComponent, LoadProblemComponent, MetricHelpComponent, ScopeFootComponent, SkeletonComponent],
+  imports: [NgTemplateOutlet, RouterLink, ChartComponent, EmsmcTableDirective, LoadProblemComponent, MetricHelpComponent, ScopeFootComponent, SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (unavailable()) {
@@ -63,7 +64,7 @@ const CHART_KINDS: ReadonlySet<string> = new Set(['line', 'column', 'stacked', '
         } @else {
           @if (widget().presentation === 'table') {
             <div class="widget__table" role="region" tabindex="0" [attr.aria-label]="data.table.caption">
-              <table>
+              <table emsmcTable density="compact">
                 <caption>{{ data.table.caption }}</caption>
                 <thead>
                   <tr>
@@ -95,7 +96,7 @@ const CHART_KINDS: ReadonlySet<string> = new Set(['line', 'column', 'stacked', '
             </div>
             @for (extra of extraTables(); track $index) {
               <div class="widget__table widget__table--extra" role="region" tabindex="0" [attr.aria-label]="extra.caption">
-                <table>
+                <table emsmcTable density="compact">
                   <caption>{{ extra.caption }}</caption>
                   <thead>
                     <tr>
@@ -160,15 +161,15 @@ const CHART_KINDS: ReadonlySet<string> = new Set(['line', 'column', 'stacked', '
     }
     .widget__value {
       margin: 0;
-      font-size: var(--ems-font-size-heading, 1.75rem);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-heading, 1.75rem);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .widget__note,
     .widget__foot {
       margin: 0.25rem 0 0;
-      color: var(--ems-text-muted);
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
+      color: var(--emsmc-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-small);
       overflow-wrap: anywhere;
     }
     .widget__drills {
@@ -178,13 +179,13 @@ const CHART_KINDS: ReadonlySet<string> = new Set(['line', 'column', 'stacked', '
       margin: 0.5rem 0 0;
       padding: 0;
       list-style: none;
-      font-size: var(--ems-font-size-small);
+      font-size: var(--emsmc-font-size-small);
     }
     .widget__drills a,
     th a {
       display: inline-block;
       min-height: 1.5rem;
-      color: var(--ems-text-link, inherit);
+      color: var(--emsmc-text-link-default);
     }
     .widget__toggle {
       display: flex;
@@ -192,7 +193,7 @@ const CHART_KINDS: ReadonlySet<string> = new Set(['line', 'column', 'stacked', '
       margin-block-end: 0.5rem;
     }
     .widget__toggle button[aria-pressed='true'] {
-      outline: 2px solid var(--ems-border-focus-default);
+      outline: 2px solid var(--emsmc-border-focus-default);
       outline-offset: -2px;
     }
     .widget__table {
@@ -209,8 +210,9 @@ const CHART_KINDS: ReadonlySet<string> = new Set(['line', 'column', 'stacked', '
       margin-block-start: 1rem;
     }
     table {
-      border-collapse: collapse;
-      font-size: var(--ems-font-size-small);
+      --emsmc-table-font-size: var(--emsmc-font-size-small);
+      --emsmc-table-row-height: auto;
+      --emsmc-table-cell-padding: var(--emsmc-padding-xs) var(--emsmc-padding-md);
       font-variant-numeric: tabular-nums;
     }
     /* A wide table scrolls sideways, but its caption stays as wide as the card and in view, so it is never cut off. */
@@ -220,19 +222,17 @@ const CHART_KINDS: ReadonlySet<string> = new Set(['line', 'column', 'stacked', '
       width: 100cqw;
       box-sizing: border-box;
       text-align: start;
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
       padding-block-end: 0.25rem;
     }
     th,
     td {
-      padding: 0.25rem 0.75rem 0.25rem 0;
       text-align: end;
-      white-space: nowrap;
     }
     th[scope='row'],
     th:first-child {
+      --emsmc-table-cell-white-space: normal;
       text-align: start;
-      white-space: normal;
     }
   `,
 })

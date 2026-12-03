@@ -148,7 +148,7 @@ test.describe('payer mix drill-down', () => {
   test('the Period control changes the month in the address and asks again', async ({ page }) => {
     await openPayerDetail(page);
 
-    await page.locator('input.ems-select__input').first().click();
+    await page.getByRole('combobox', { name: 'Period' }).click();
     await page.getByRole('option', { name: 'September 2026' }).click();
 
     await expect(page).toHaveURL(/period=202609/);

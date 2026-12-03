@@ -205,7 +205,7 @@ test.describe('saved views', () => {
       });
       await openView(page, 5);
       const box = await page.evaluate(() => {
-        const card = document.querySelector('app-grid-canvas ems-card')!.getBoundingClientRect();
+        const card = document.querySelector('app-grid-canvas emsmc-card')!.getBoundingClientRect();
         const foot = [...document.querySelectorAll('app-grid-canvas .widget__foot, app-grid-canvas app-freshness-stamp')].pop()!.getBoundingClientRect();
         return { chart: document.querySelector('app-grid-canvas app-chart')!.getBoundingClientRect().height, spare: card.bottom - foot.bottom };
       });

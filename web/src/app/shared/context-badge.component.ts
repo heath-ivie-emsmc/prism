@@ -14,9 +14,9 @@ import { AppliesTo, appliesToText } from '../metrics/shared/applies-to';
     }
     .badge {
       margin: 0;
-      color: var(--ems-text-muted);
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
+      color: var(--emsmc-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-small);
     }
   `,
 })

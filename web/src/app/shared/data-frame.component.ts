@@ -1,6 +1,6 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, input, output, signal } from '@angular/core';
-import { EmsButtonDirective, EmsCardComponent, EmsIconComponent } from '@ems-management-consultants/ui';
+import { EmsmcButtonDirective, EmsmcCardComponent, EmsmcIconComponent } from '@ems-management-consultants/ui';
 import { ScopeFootComponent } from './scope-foot.component';
 import { Labels } from '../dashboard/service-line';
 import { AppliesTo } from '../metrics/shared/applies-to';
@@ -16,23 +16,25 @@ import { EXITED_ANNOUNCEMENT, UNAVAILABLE_ANNOUNCEMENT, enteredAnnouncement, exp
  */
 @Component({
   selector: 'app-data-frame',
-  imports: [EmsButtonDirective, EmsCardComponent, EmsIconComponent, ScopeFootComponent],
+  imports: [EmsmcButtonDirective, EmsmcCardComponent, EmsmcIconComponent, ScopeFootComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:fullscreenchange)': 'sync()' },
   template: `
-    <ems-card [heading]="heading()">
+    <emsmc-card [heading]="heading()" fillHeight>
       @if (canExpand()) {
-        <button emsCardLeading emsButton="flat" fab color="neutral" type="button" class="frame__expand" data-snapshot-skip [attr.aria-label]="buttonName()" (click)="toggle()">
-          <ems-icon [name]="expanded() ? 'fullscreen_exit' : 'fullscreen'" />
+        <button emsmcCardLeading emsmcButton="flat" fab color="neutral" type="button" class="frame__expand" data-snapshot-skip [attr.aria-label]="buttonName()" (click)="toggle()">
+          <emsmc-icon [name]="expanded() ? 'fullscreen_exit' : 'fullscreen'" />
         </button>
       }
-      <div emsCardActions><ng-content select="[frameActions]" /></div>
-      @if (expanded() && context()) {
-        <p class="frame__context">{{ context() }}</p>
-      }
-      <ng-content />
-      <app-scope-foot [dataThrough]="dataThrough()" [serviceLine]="serviceLine()" [divisionApplied]="divisionApplied()" [labels]="labels()" [appliesTo]="appliesTo()" />
-    </ems-card>
+      <div emsmcCardActions><ng-content select="[frameActions]" /></div>
+      <div class="frame__body">
+        @if (expanded() && context()) {
+          <p class="frame__context">{{ context() }}</p>
+        }
+        <ng-content />
+        <app-scope-foot [dataThrough]="dataThrough()" [serviceLine]="serviceLine()" [divisionApplied]="divisionApplied()" [labels]="labels()" [appliesTo]="appliesTo()" />
+      </div>
+    </emsmc-card>
   `,
   styles: `
     :host {
@@ -40,31 +42,14 @@ import { EXITED_ANNOUNCEMENT, UNAVAILABLE_ANNOUNCEMENT, enteredAnnouncement, exp
       min-width: 0;
       height: 100%;
     }
-    /* The card fills what the frame was given, and its content area fills the card, so a taller frame really is taller. */
-    ems-card {
-      height: 100%;
-    }
-    :host ::ng-deep ems-card .ems-card__content {
+    /* Lays out the content as the card does, and stretches it to the bottom of the card so a taller frame really is taller. */
+    .frame__body {
       display: flex;
       flex-direction: column;
+      gap: var(--emsmc-gap-md);
       flex: 1 1 auto;
+      min-width: 0;
       min-height: 0;
-    }
-    /* Narrow phones: the actions (a subtitle, a view switcher) take their own full-width row under the title, so neither is squeezed into a sliver. */
-    @media (max-width: 400px) {
-      :host ::ng-deep ems-card .ems-card__header {
-        flex-wrap: wrap;
-        min-height: 0;
-      }
-      :host ::ng-deep ems-card .ems-card__title {
-        flex: 1 1 auto;
-        min-width: 0;
-      }
-      :host ::ng-deep ems-card .ems-card__actions {
-        flex: 1 1 100%;
-        flex-wrap: wrap;
-        min-width: 0;
-      }
     }
     .frame__expand {
       min-width: 2rem;
@@ -72,17 +57,17 @@ import { EXITED_ANNOUNCEMENT, UNAVAILABLE_ANNOUNCEMENT, enteredAnnouncement, exp
     }
     .frame__context {
       margin: 0 0 0.5rem;
-      color: var(--ems-text-muted);
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
+      color: var(--emsmc-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-small);
     }
     /* The browser paints a black backdrop behind a full screen element, so the frame brings its own opaque surface. */
     :host(:fullscreen) {
       box-sizing: border-box;
       padding: 0.5rem;
-      background: var(--ems-surface-neutral-elevated);
+      background: var(--emsmc-surface-neutral-elevated);
     }
-    :host(:fullscreen) ::ng-deep ems-card .ems-card__content {
+    :host(:fullscreen) .frame__body {
       overflow: auto;
     }
     @media (pointer: coarse) {

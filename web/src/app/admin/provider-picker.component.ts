@@ -2,9 +2,9 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
-  EmsPickerOption,
-  EmsPickerSearch,
-  EmsRecordPickerComponent,
+  EmsmcPickerOption,
+  EmsmcPickerSearch,
+  EmsmcRecordPickerComponent,
 } from '@ems-management-consultants/ui';
 import { catchError, map } from 'rxjs';
 
@@ -26,10 +26,10 @@ const MAX_QUERY = 100;
  */
 @Component({
   selector: 'app-provider-picker',
-  imports: [EmsRecordPickerComponent, FormsModule],
+  imports: [EmsmcRecordPickerComponent, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ems-record-picker
+    <emsmc-record-picker
       [label]="label()"
       [hint]="hint()"
       [search]="search"
@@ -47,17 +47,17 @@ export class ProviderPickerComponent {
   readonly hint = input('Type part of the name or the number.');
   readonly chosen = output<ProviderChoice | null>();
 
-  protected readonly selected = signal<EmsPickerOption[]>([]);
+  protected readonly selected = signal<EmsmcPickerOption[]>([]);
 
   /** The search the picker runs for the text typed. Public so it can be tested without driving the overlay. */
-  readonly search: EmsPickerSearch = (text) =>
+  readonly search: EmsmcPickerSearch = (text) =>
     this.http
       .get<ProviderSearchDto>('/api/v1/admin/providers', {
         params: new HttpParams().set('q', text.trim().slice(0, MAX_QUERY)),
       })
       .pipe(
         map((response) =>
-          response.providers.map((p): EmsPickerOption => ({
+          response.providers.map((p): EmsmcPickerOption => ({
             value: p.id,
             label: p.name,
             description: `Provider ${p.id}`,
@@ -68,7 +68,7 @@ export class ProviderPickerComponent {
         }),
       );
 
-  protected changed(options: EmsPickerOption[] | null): void {
+  protected changed(options: EmsmcPickerOption[] | null): void {
     this.selected.set(options ?? []);
     const first = options?.[0];
     this.chosen.emit(first ? { id: first.value, name: first.label } : null);

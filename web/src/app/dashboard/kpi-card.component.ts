@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
-import { EmsIconComponent } from '@ems-management-consultants/ui';
+import { EmsmcIconComponent } from '@ems-management-consultants/ui';
 import { Labels } from './service-line';
 import { DataFrameComponent } from '../shared/data-frame.component';
 import { MetricHelpComponent } from '../shared/metric-help.component';
@@ -13,7 +13,7 @@ export interface KpiDelta {
 /** Small Metric tile: title, big value with a unit, a visual slot, a change line and a footnote. Layout only: it knows nothing about any Metric. */
 @Component({
   selector: 'app-kpi-card',
-  imports: [DataFrameComponent, EmsIconComponent, MetricHelpComponent, SkeletonComponent],
+  imports: [DataFrameComponent, EmsmcIconComponent, MetricHelpComponent, SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-data-frame [heading]="title()" [expandable]="expandable()" [context]="context()" [dataThrough]="dataThrough()" [serviceLine]="serviceLine()" [divisionApplied]="divisionApplied()" [labels]="labels()" [attr.aria-busy]="loading()" (expandedChange)="expanded.set($event)">
@@ -42,7 +42,7 @@ export interface KpiDelta {
         @if (loading()) {
           <app-skeleton width="9rem" height="0.75rem" />
         } @else if (delta(); as delta) {
-          <ems-icon [name]="delta.direction === 'up' ? 'arrow_upward' : 'arrow_downward'" size="sm" />
+          <emsmc-icon [name]="delta.direction === 'up' ? 'arrow_upward' : 'arrow_downward'" size="sm" />
           {{ delta.text }}
         }
       </p>
@@ -87,15 +87,15 @@ export interface KpiDelta {
     }
     .kpi__value {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .kpi__unit {
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
-      font-weight: var(--ems-font-weight-regular, 400);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-small);
+      font-weight: var(--emsmc-font-weight-regular, 400);
+      color: var(--emsmc-text-muted);
     }
     /* Every picture fits in this height, so the change line and footnote below start at the same place in every tile of a row. */
     .kpi__unit--hidden {
@@ -117,7 +117,7 @@ export interface KpiDelta {
       margin-block: 1.5rem;
     }
     .kpi__delta {
-      min-height: var(--ems-line-height-small);
+      min-height: var(--emsmc-line-height-small);
     }
     .kpi__delta,
     .kpi__footnote {
@@ -125,9 +125,9 @@ export interface KpiDelta {
       align-items: center;
       gap: 0.25rem;
       margin: 0.25rem 0 0;
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-small);
+      color: var(--emsmc-text-muted);
     }
   `,
 })

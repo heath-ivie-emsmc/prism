@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { EmsChipComponent } from '@ems-management-consultants/ui';
+import { EmsmcChipComponent, EmsmcTableDirective } from '@ems-management-consultants/ui';
 import { of } from 'rxjs';
 import { NetCashProjectionDto } from '../metrics/net-cash-projection/net-cash-projection.dto';
 import {
@@ -35,7 +35,7 @@ interface ProjectionRequest {
  */
 @Component({
   selector: 'app-projection-panel',
-  imports: [DataFrameComponent, EmsChipComponent, LoadProblemComponent, MetricHelpComponent, SegmentedControlComponent, SkeletonComponent],
+  imports: [DataFrameComponent, EmsmcChipComponent, EmsmcTableDirective, LoadProblemComponent, MetricHelpComponent, SegmentedControlComponent, SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-data-frame heading="Net cash projection" [expandable]="!!view()" [context]="context()" [dataThrough]="dataThrough()" [serviceLine]="frameLine()" [labels]="labels()">
@@ -50,7 +50,7 @@ interface ProjectionRequest {
           <p class="panel__state" role="status">There is no forecast for the months after this period.</p>
         } @else if (view(); as v) {
           <div class="panel__intro">
-            <ems-chip state="info" icon="query_stats">Projected</ems-chip>
+            <emsmc-chip state="info" icon="query_stats">Projected</emsmc-chip>
             <span class="panel__sub">Next {{ v.horizonMonths === 1 ? 'month' : v.horizonMonths + ' months' }}. An estimate, not posted cash.</span>
           </div>
 
@@ -81,7 +81,7 @@ interface ProjectionRequest {
           <p class="panel__note">{{ componentsFootnote }}</p>
 
           <div class="panel__table-wrap" role="region" tabindex="0" aria-label="Projection by month">
-            <table class="panel__table">
+            <table emsmcTable class="panel__table">
               <caption class="panel__caption">Projected net cash by month, with the change from the month before, the running total and the two parts of the forecast</caption>
               <thead>
                 <tr>
@@ -183,9 +183,9 @@ interface ProjectionRequest {
     .panel__state,
     .panel__caption,
     .panel__cell-sub {
-      color: var(--ems-text-muted);
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
+      color: var(--emsmc-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-small);
     }
     dd {
       margin: 0;
@@ -194,10 +194,10 @@ interface ProjectionRequest {
     /* A dollar figure is never split across lines. It is a little smaller than a page title so the longest still fits a 320px phone. */
     .panel__stat {
       white-space: nowrap;
-      font-size: var(--ems-font-size-heading);
-      line-height: var(--ems-line-height-heading);
-      font-weight: var(--ems-font-weight-heavy);
-      color: var(--ems-text-default);
+      font-size: var(--emsmc-font-size-heading);
+      line-height: var(--emsmc-line-height-heading);
+      font-weight: var(--emsmc-font-weight-heavy);
+      color: var(--emsmc-text-default);
     }
     .panel__note,
     .panel__state {
@@ -208,9 +208,8 @@ interface ProjectionRequest {
       overflow-x: auto;
     }
     .panel__table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: var(--ems-font-size-small);
+      --emsmc-table-cell-white-space: normal;
+      --emsmc-table-font-size: var(--emsmc-font-size-small);
       font-variant-numeric: tabular-nums;
     }
     .panel__caption {
@@ -219,25 +218,20 @@ interface ProjectionRequest {
     }
     .panel__table th,
     .panel__table td {
-      padding: 0.5rem 0.75rem 0.5rem 0;
       vertical-align: top;
-      border-bottom: 1px solid var(--ems-border-neutral-subtle);
     }
     .panel__table th[scope='row'] {
       min-width: 7.5rem;
       max-width: 16rem;
       text-align: start;
-      font-weight: var(--ems-font-weight-regular, normal);
-    }
-    .panel__table thead th {
-      font-weight: var(--ems-font-weight-bold);
+      font-weight: var(--emsmc-font-weight-regular, normal);
     }
     .panel__num {
       text-align: end;
       min-width: 6.5rem;
     }
     thead .panel__num {
-      white-space: nowrap;
+      --emsmc-table-cell-white-space: nowrap;
     }
     .panel__cell-sub {
       display: block;

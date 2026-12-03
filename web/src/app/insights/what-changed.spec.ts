@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
 import { describe, expect, it } from 'vitest';
 import { axeViolations } from '../axe';
 import { WhatChangedDto } from './insights.service';
@@ -98,7 +98,7 @@ describe('what changed display', () => {
 
 describe('WhatChangedComponent', () => {
   function create(providerId: string | null = '526'): { fixture: ComponentFixture<WhatChangedComponent>; root: HTMLElement; http: HttpTestingController } {
-    TestBed.configureTestingModule({ providers: [provideEmsUi(), provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideEmsmcUi(), provideHttpClient(), provideHttpClientTesting()] });
     const fixture = TestBed.createComponent(WhatChangedComponent);
     fixture.componentRef.setInput('providerId', providerId);
     fixture.componentRef.setInput('period', '202610');

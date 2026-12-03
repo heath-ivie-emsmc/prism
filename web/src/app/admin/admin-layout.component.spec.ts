@@ -2,14 +2,19 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
 import { AuthService } from '../auth/auth.service';
 import { axeViolations } from '../axe';
 import { AdminLayoutComponent } from './admin-layout.component';
 
 function create(adminPermissions: string[]) {
   TestBed.configureTestingModule({
-    providers: [provideEmsUi(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    providers: [
+      provideEmsmcUi(),
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      provideRouter([{ path: '**', children: [] }]),
+    ],
   });
   TestBed.inject(AuthService).refreshMe().subscribe();
   TestBed.inject(HttpTestingController).expectOne('/api/v1/me').flush({
@@ -82,6 +87,18 @@ describe('AdminLayoutComponent', () => {
     expect(await axeViolations(fixture.nativeElement)).toEqual([]);
   });
 
+  it('fills the active link with the subtlest primary surface, which stays visible on the floating menu', async () => {
+    const fixture = create(['prism.admin.manage']);
+    const root = fixture.nativeElement as HTMLElement;
+    root.style.setProperty('--emsmc-surface-primary-subtlest', 'rgb(1, 2, 3)');
+    await TestBed.inject(Router).navigateByUrl('/admin');
+    fixture.detectChanges();
+
+    const active = root.querySelector('nav a.adminshell__link--active')!;
+    expect(active.textContent?.trim()).toBe('Overview');
+    expect(getComputedStyle(active).backgroundColor).toBe('rgb(1, 2, 3)');
+  });
+
   it('has a button that hides and shows the menu and says whether it is open', () => {
     const fixture = create(['prism.admin.manage']);
     const root = fixture.nativeElement as HTMLElement;
@@ -104,7 +121,7 @@ describe('AdminLayoutComponent', () => {
   it('starts closed on a template editor, which needs the width, and opens on request', async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideEmsUi(),
+        provideEmsmcUi(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([{ path: '**', children: [] }]),
@@ -137,7 +154,7 @@ describe('AdminLayoutComponent', () => {
   it('closes a floating menu with Escape', async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideEmsUi(),
+        provideEmsmcUi(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([{ path: '**', children: [] }]),
@@ -171,7 +188,7 @@ describe('AdminLayoutComponent', () => {
   it('closes a floating menu when the page outside it is clicked, but not when the menu or its button is', async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideEmsUi(),
+        provideEmsmcUi(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([{ path: '**', children: [] }]),

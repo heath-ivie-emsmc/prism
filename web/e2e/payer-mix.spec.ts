@@ -250,7 +250,7 @@ test.describe('payer mix', () => {
   test('changing the Period changes the month in the address', async ({ page }) => {
     await openPayerMix(page);
 
-    await page.locator('input.ems-select__input').first().click();
+    await page.getByRole('combobox', { name: 'Period' }).click();
     await page.getByRole('option', { name: 'September 2026' }).click();
 
     await expect(page).toHaveURL(/period=202609/);
@@ -283,7 +283,7 @@ test.describe('payer mix', () => {
     await openPayerMix(page);
     expect(asked).toContain('?period=202610&serviceLine=air&group=fixed-wing');
 
-    await page.locator('input.ems-select__input').first().click();
+    await page.getByRole('combobox', { name: 'Period' }).click();
     await page.getByRole('option', { name: 'September 2026' }).click();
 
     await expect.poll(() => asked.at(-1)).toBe('?period=202609&serviceLine=air&group=fixed-wing');

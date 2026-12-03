@@ -74,7 +74,7 @@ test.describe('net cash breakdown', () => {
   test('changing the Period changes the month in the address and the page', async ({ page }) => {
     await openBreakdown(page);
 
-    await page.locator('input.ems-select__input').first().click();
+    await page.getByRole('combobox', { name: 'Period' }).click();
     await page.getByRole('option', { name: 'September 2026' }).click();
 
     await expect(page).toHaveURL(/period=202609/);

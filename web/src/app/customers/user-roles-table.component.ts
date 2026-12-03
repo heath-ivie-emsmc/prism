@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { EmsButtonDirective, EmsChipComponent } from '@ems-management-consultants/ui';
+import { EmsmcButtonDirective, EmsmcChipComponent } from '@ems-management-consultants/ui';
 import { formatDate } from '../dashboard/dashboard-format';
 import { ProviderUserDto, RoleDto } from './customers.model';
 
@@ -23,7 +23,7 @@ interface Row {
  */
 @Component({
   selector: 'app-user-roles-table',
-  imports: [EmsButtonDirective, EmsChipComponent],
+  imports: [EmsmcButtonDirective, EmsmcChipComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (rows().length === 0) {
@@ -34,7 +34,7 @@ interface Row {
           <li>
             <span class="roles__name">
               {{ row.name }}
-              @if (row.isYou) { <ems-chip state="info" size="sm">You</ems-chip> }
+              @if (row.isYou) { <emsmc-chip state="info" size="sm">You</emsmc-chip> }
             </span>
             <span class="roles__meta">{{ row.lastSignIn }}</span>
             <label class="roles__field">
@@ -51,9 +51,9 @@ interface Row {
     }
     @if (page() > 0 || hasMore()) {
       <nav class="roles__pages" aria-label="Pages of users">
-        <button emsButton="flat" type="button" [attr.aria-disabled]="page() === 0 ? 'true' : null" (click)="page() > 0 && pageChange.emit(page() - 1)">Previous</button>
+        <button emsmcButton="flat" type="button" [attr.aria-disabled]="page() === 0 ? 'true' : null" (click)="page() > 0 && pageChange.emit(page() - 1)">Previous</button>
         <span>Page {{ page() + 1 }}</span>
-        <button emsButton="flat" type="button" [attr.aria-disabled]="hasMore() ? null : 'true'" (click)="hasMore() && pageChange.emit(page() + 1)">Next</button>
+        <button emsmcButton="flat" type="button" [attr.aria-disabled]="hasMore() ? null : 'true'" (click)="hasMore() && pageChange.emit(page() + 1)">Next</button>
       </nav>
     }
   `,
@@ -83,8 +83,8 @@ interface Row {
       font-weight: 600;
     }
     .roles__meta {
-      font-size: var(--ems-font-size-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      color: var(--emsmc-text-muted);
     }
     .roles__field select {
       box-sizing: border-box;

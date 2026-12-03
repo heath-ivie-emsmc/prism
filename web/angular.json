@@ -32,8 +32,9 @@
             ],
             "styles": [
               "node_modules/@fontsource-variable/dm-sans/index.css",
-              "node_modules/material-symbols/rounded.css",
-              "node_modules/@ems-management-consultants/ui/styles/ems-ui.css",
+              "@ems-management-consultants/ui/styles/emsmc.css",
+              "@ems-management-consultants/ui/styles/tokens-color-modes.css",
+              "@ems-management-consultants/ui/styles/base.css",
               "src/styles.scss"
             ]
           },
@@ -79,6 +80,7 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
+            "providersFile": "src/test-providers.ts",
             "coverageThresholds": {
               "statements": 80,
               "branches": 80,

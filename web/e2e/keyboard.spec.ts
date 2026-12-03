@@ -86,8 +86,8 @@ test.describe('keyboard', () => {
 
   for (const [name, open, start] of [
     ['the first-login questions', openWelcome, 'input[type="radio"]'],
-    ['the Persona admin page', openAdminPersonas, 'app-admin-personas ems-breadcrumbs a'],
-    ['the settings page', openSettings, 'app-settings ems-breadcrumbs span, app-settings h1'],
+    ['the Persona admin page', openAdminPersonas, 'app-admin-personas emsmc-breadcrumbs a'],
+    ['the settings page', openSettings, 'app-settings emsmc-breadcrumbs span, app-settings h1'],
     ['the Provider users page', openProviderUsers, 'app-provider-users h1'],
     ['the staff customer users page', openAdminCustomers, 'app-admin-customers #customer-provider'],
   ] as const) {
@@ -195,7 +195,7 @@ test.describe('keyboard', () => {
 
   test('the account menu opens with the keyboard, Escape closes it and focus returns to the button', async ({ page }) => {
     await openDashboard(page);
-    const trigger = page.locator('button.ems-profile');
+    const trigger = page.locator('button.emsmc-profile');
     await trigger.focus();
 
     await page.keyboard.press('Enter');

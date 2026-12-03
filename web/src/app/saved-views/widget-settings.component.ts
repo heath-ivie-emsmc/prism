@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { EmsButtonDirective, EmsIconComponent, EmsPickerOption, EmsSelectComponent } from '@ems-management-consultants/ui';
+import { EmsmcButtonDirective, EmsmcIconComponent, EmsmcToggleComponent, EmsmcPickerOption, EmsmcSelectComponent } from '@ems-management-consultants/ui';
 import { FormsModule } from '@angular/forms';
 import { SegmentOption, SegmentedControlComponent } from '../dashboard/segmented-control.component';
-import { SwitchComponent } from '../dashboard/switch.component';
 import { presetOf } from './grid-layout';
 import { CatalogMetricDto, CatalogOptionDto, GRID_COLUMNS, LayoutWidget, MAX_ROWS, SizePreset } from './layout.model';
 
@@ -21,7 +20,7 @@ export type SettingsChange =
  */
 @Component({
   selector: 'app-widget-settings',
-  imports: [EmsButtonDirective, EmsIconComponent, EmsSelectComponent, FormsModule, SegmentedControlComponent, SwitchComponent],
+  imports: [EmsmcButtonDirective, EmsmcIconComponent, EmsmcToggleComponent, EmsmcSelectComponent, FormsModule, SegmentedControlComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 #heading tabindex="-1" id="settings-heading">Settings: {{ title() }}</h2>
@@ -35,11 +34,11 @@ export type SettingsChange =
       <fieldset class="settings__group">
         <legend>{{ option.name }}</legend>
         @if (option.type === 'toggle') {
-          <app-switch [label]="option.name" [checked]="valueOf(option) === 'true'" (checkedChange)="settingsChange.emit({ kind: 'option', key: option.key, value: $event ? 'true' : 'false' })" />
+          <emsmc-toggle [checked]="valueOf(option) === 'true'" (checkedChange)="settingsChange.emit({ kind: 'option', key: option.key, value: $event ? 'true' : 'false' })">{{ option.name }}</emsmc-toggle>
         } @else if (option.choices.length <= 4) {
           <app-segmented-control [label]="option.name" [options]="choiceOptions(option)" [value]="valueOf(option)" (valueChange)="settingsChange.emit({ kind: 'option', key: option.key, value: $event })" />
         } @else {
-          <ems-select [label]="option.name" [options]="selectOptions(option)" [ngModel]="valueOf(option)" (ngModelChange)="settingsChange.emit({ kind: 'option', key: option.key, value: $event })" [clearable]="false" />
+          <emsmc-select [label]="option.name" [options]="selectOptions(option)" [ngModel]="valueOf(option)" (ngModelChange)="settingsChange.emit({ kind: 'option', key: option.key, value: $event })" [clearable]="false" />
         }
       </fieldset>
     }
@@ -52,22 +51,22 @@ export type SettingsChange =
           <div class="settings__stepper">
             <label [for]="field.id">{{ field.label }}</label>
             <div class="settings__stepperrow">
-              <button emsButton="raised" type="button" class="settings__step" [attr.aria-label]="'Decrease ' + field.label.toLowerCase()" (click)="step(field.id, -1)"><ems-icon name="remove" size="sm" /></button>
+              <button emsmcButton="raised" type="button" class="settings__step" [attr.aria-label]="'Decrease ' + field.label.toLowerCase()" (click)="step(field.id, -1)"><emsmc-icon name="remove" size="sm" /></button>
               <input [id]="field.id" type="number" inputmode="numeric" [min]="field.min" [max]="field.max" step="1" [value]="field.value" (change)="set(field.id, $any($event.target).valueAsNumber)" />
-              <button emsButton="raised" type="button" class="settings__step" [attr.aria-label]="'Increase ' + field.label.toLowerCase()" (click)="step(field.id, 1)"><ems-icon name="add" size="sm" /></button>
+              <button emsmcButton="raised" type="button" class="settings__step" [attr.aria-label]="'Increase ' + field.label.toLowerCase()" (click)="step(field.id, 1)"><emsmc-icon name="add" size="sm" /></button>
             </div>
           </div>
         }
       </div>
       <div class="settings__nudge" role="group" aria-label="Nudge position">
-        <button emsButton="raised" type="button" aria-label="Move up one row" (click)="nudge(0, -1)"><ems-icon name="arrow_upward" size="sm" /></button>
-        <button emsButton="raised" type="button" aria-label="Move left one column" (click)="nudge(-1, 0)"><ems-icon name="arrow_back" size="sm" /></button>
-        <button emsButton="raised" type="button" aria-label="Move right one column" (click)="nudge(1, 0)"><ems-icon name="arrow_forward" size="sm" /></button>
-        <button emsButton="raised" type="button" aria-label="Move down one row" (click)="nudge(0, 1)"><ems-icon name="arrow_downward" size="sm" /></button>
+        <button emsmcButton="raised" type="button" aria-label="Move up one row" (click)="nudge(0, -1)"><emsmc-icon name="arrow_upward" size="sm" /></button>
+        <button emsmcButton="raised" type="button" aria-label="Move left one column" (click)="nudge(-1, 0)"><emsmc-icon name="arrow_back" size="sm" /></button>
+        <button emsmcButton="raised" type="button" aria-label="Move right one column" (click)="nudge(1, 0)"><emsmc-icon name="arrow_forward" size="sm" /></button>
+        <button emsmcButton="raised" type="button" aria-label="Move down one row" (click)="nudge(0, 1)"><emsmc-icon name="arrow_downward" size="sm" /></button>
       </div>
     </fieldset>
 
-    <div class="settings__done"><button emsButton="filled" type="button" (click)="done.emit()">Done</button></div>
+    <div class="settings__done"><button emsmcButton="filled" type="button" (click)="done.emit()">Done</button></div>
   `,
   styles: `
     :host {
@@ -75,7 +74,7 @@ export type SettingsChange =
     }
     h2 {
       margin: 0 0 0.5rem;
-      font-size: var(--ems-font-size-subheading);
+      font-size: var(--emsmc-font-size-subheading);
       overflow-wrap: anywhere;
     }
     .settings__group {
@@ -96,8 +95,8 @@ export type SettingsChange =
     }
     .settings__stepper label {
       display: block;
-      font-size: var(--ems-font-size-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      color: var(--emsmc-text-muted);
     }
     .settings__stepperrow {
       display: flex;
@@ -113,9 +112,9 @@ export type SettingsChange =
       min-height: 2rem;
       text-align: center;
       font: inherit;
-      color: var(--ems-text-default);
-      background: var(--ems-surface-neutral-default);
-      border: 1px solid var(--ems-border-neutral-strong, currentColor);
+      color: var(--emsmc-text-default);
+      background: var(--emsmc-surface-neutral-default);
+      border: 1px solid var(--emsmc-border-neutral-strong, currentColor);
       border-radius: 4px;
     }
     .settings__nudge {
@@ -174,7 +173,7 @@ export class WidgetSettingsComponent {
     return option.choices.map((choice) => ({ value: choice, label: choice }));
   }
 
-  protected selectOptions(option: CatalogOptionDto): EmsPickerOption<string>[] {
+  protected selectOptions(option: CatalogOptionDto): EmsmcPickerOption<string>[] {
     return option.choices.map((choice) => ({ value: choice, label: choice }));
   }
 

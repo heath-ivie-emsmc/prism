@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
 import { AuthService } from './auth/auth.service';
 import { BROWSER_NAVIGATE } from './auth/browser-navigation';
 import { DashboardComponent } from './dashboard/dashboard.component';
@@ -25,7 +25,7 @@ describe('accessibility (axe, WCAG 2.1 A and AA)', () => {
   function configure(): void {
     TestBed.configureTestingModule({
       providers: [
-        provideEmsUi(),
+        provideEmsmcUi(),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: BROWSER_NAVIGATE, useValue: vi.fn() },

@@ -2,7 +2,7 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { EmsBreadcrumb, EmsBreadcrumbsComponent, EmsButtonDirective, EmsChipComponent } from '@ems-management-consultants/ui';
+import { EmsmcBreadcrumb, EmsmcBreadcrumbsComponent, EmsmcButtonDirective, EmsmcChipComponent } from '@ems-management-consultants/ui';
 import { Observable, catchError, of } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { HomePageDto, OnboardingDto } from '../personas/personas.model';
@@ -12,7 +12,7 @@ import { LoadProblemComponent } from '../shared/load-problem.component';
 import { SkeletonComponent } from '../shared/skeleton.component';
 import { SettingsService } from './settings.service';
 
-const CRUMBS: EmsBreadcrumb[] = [{ label: 'Settings' }];
+const CRUMBS: EmsmcBreadcrumb[] = [{ label: 'Settings' }];
 const STANDARD: HomePageDto = { source: 'default', layout: null, savedViewId: null };
 
 interface PushedRow {
@@ -27,11 +27,11 @@ interface PushedRow {
  */
 @Component({
   selector: 'app-settings',
-  imports: [EmsBreadcrumbsComponent, EmsButtonDirective, EmsChipComponent, LoadProblemComponent, RouterLink, SkeletonComponent],
+  imports: [EmsmcBreadcrumbsComponent, EmsmcButtonDirective, EmsmcChipComponent, LoadProblemComponent, RouterLink, SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="settings" id="main-content">
-      <ems-breadcrumbs [items]="crumbs" />
+      <emsmc-breadcrumbs [items]="crumbs" />
       <h1 tabindex="-1">Settings</h1>
       @if (problem()) {
         <p class="settings__problem" role="alert">{{ problem() }}</p>
@@ -46,11 +46,11 @@ interface PushedRow {
           @if (confirmingReset()) {
             <p role="alert">This deletes your copy and brings back the recommended page.</p>
             <div class="settings__actions">
-              <button emsButton="filled" type="button" #confirmReset [attr.aria-disabled]="busy() ? 'true' : null" (click)="reset()">Confirm reset</button>
-              <button emsButton="flat" type="button" (click)="cancelReset()">Cancel</button>
+              <button emsmcButton="filled" type="button" #confirmReset [attr.aria-disabled]="busy() ? 'true' : null" (click)="reset()">Confirm reset</button>
+              <button emsmcButton="flat" type="button" (click)="cancelReset()">Cancel</button>
             </div>
           } @else {
-            <button emsButton="raised" type="button" #startReset (click)="askToReset()">Reset to the recommended page</button>
+            <button emsmcButton="raised" type="button" #startReset (click)="askToReset()">Reset to the recommended page</button>
           }
         } @else if (source() === 'persona') {
           <p>Your home page is the one we recommend, and it keeps up with our changes. To make changes of your own, choose Customize this page on the dashboard.</p>
@@ -82,12 +82,12 @@ interface PushedRow {
             @for (row of rows(); track row.id) {
               <li>
                 <span>{{ row.name }}</span>
-                <ems-chip state="neutral" size="sm" icon="star">From EMS</ems-chip>
+                <emsmc-chip state="neutral" size="sm" icon="star">From EMS</emsmc-chip>
                 @if (row.hidden) {
-                  <ems-chip state="warn" size="sm" icon="visibility_off">Hidden</ems-chip>
-                  <button emsButton="raised" type="button" [id]="'pushed-' + row.id" [attr.aria-label]="'Restore ' + row.name" (click)="restore(row)">Restore</button>
+                  <emsmc-chip state="warn" size="sm" icon="visibility_off">Hidden</emsmc-chip>
+                  <button emsmcButton="raised" type="button" [id]="'pushed-' + row.id" [attr.aria-label]="'Restore ' + row.name" (click)="restore(row)">Restore</button>
                 } @else {
-                  <button emsButton="flat" type="button" [id]="'pushed-' + row.id" [attr.aria-label]="'Hide ' + row.name" (click)="hide(row)">Hide</button>
+                  <button emsmcButton="flat" type="button" [id]="'pushed-' + row.id" [attr.aria-label]="'Hide ' + row.name" (click)="hide(row)">Hide</button>
                 }
               </li>
             }
@@ -107,23 +107,23 @@ interface PushedRow {
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     h2 {
       margin: 0 0 0.5rem;
-      font-size: var(--ems-font-size-subheading);
+      font-size: var(--emsmc-font-size-subheading);
     }
     p {
       margin: 0 0 0.5rem;
     }
     .settings__problem {
-      color: var(--ems-text-error);
+      color: var(--emsmc-text-error-default);
     }
     .settings__note {
-      font-size: var(--ems-font-size-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      color: var(--emsmc-text-muted);
     }
     .settings__actions {
       display: flex;

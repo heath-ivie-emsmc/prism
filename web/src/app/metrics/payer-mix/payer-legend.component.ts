@@ -48,14 +48,14 @@ import { PayerShare, drillName, formatShare, shareColor } from './payer-mix';
       width: 0.875rem;
       height: 0.875rem;
       border-radius: 3px;
-      box-shadow: inset 0 0 0 1px var(--ems-border-neutral-default);
+      box-shadow: inset 0 0 0 1px var(--emsmc-border-neutral-default);
     }
     /* WCAG 2.2 target size: at least 24px tall, so neighbouring links never need spacing to pass. */
     .legend__link {
       display: inline-flex;
       align-items: center;
       min-height: 1.5rem;
-      color: var(--ems-text-link, inherit);
+      color: var(--emsmc-text-link-default);
       text-decoration: underline;
     }
     .legend__link:hover {
@@ -66,7 +66,7 @@ import { PayerShare, drillName, formatShare, shareColor } from './payer-mix';
       font-variant-numeric: tabular-nums;
     }
     .legend__prior {
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }

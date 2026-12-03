@@ -89,17 +89,17 @@ interface Donut {
       stroke-width: 20;
     }
     .donut__value {
-      fill: var(--ems-text-default);
+      fill: var(--emsmc-text-default);
       font-size: 22px;
       font-weight: 800;
     }
     .donut__name {
-      fill: var(--ems-text-default);
+      fill: var(--emsmc-text-default);
       font-size: 8.5px;
       font-weight: 600;
     }
     figcaption {
-      font-weight: var(--ems-font-weight-bold);
+      font-weight: var(--emsmc-font-weight-bold);
     }
   `,
 })

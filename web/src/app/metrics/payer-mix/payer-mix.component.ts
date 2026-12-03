@@ -4,7 +4,7 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map, of } from 'rxjs';
-import { EmsBreadcrumb, EmsBreadcrumbsComponent, EmsMessageComponent, EmsPickerOption, EmsSelectComponent } from '@ems-management-consultants/ui';
+import { EmsmcBreadcrumb, EmsmcBreadcrumbsComponent, EmsmcTableDirective, EmsmcMessageComponent, EmsmcPickerOption, EmsmcSelectComponent } from '@ems-management-consultants/ui';
 import { AuthService } from '../../auth/auth.service';
 import { DataFreshnessService } from '../../shared/data-freshness.service';
 import { DashboardFilterContext } from '../../dashboard/dashboard-filter-context';
@@ -64,11 +64,11 @@ interface TableRow {
  */
 @Component({
   selector: 'app-payer-mix',
-  imports: [DivisionSelectComponent, RouterLink, ContextBadgeComponent, FreshnessStampComponent, MetricHelpComponent, DataFrameComponent, WhatChangedComponent, SkeletonComponent, LoadProblemComponent, PayerDonutsComponent, PayerLegendComponent, PayerStackedComponent, ChartComponent, EmsBreadcrumbsComponent, EmsMessageComponent, EmsSelectComponent, ReactiveFormsModule, SegmentedControlComponent],
+  imports: [DivisionSelectComponent, RouterLink, ContextBadgeComponent, FreshnessStampComponent, MetricHelpComponent, DataFrameComponent, WhatChangedComponent, SkeletonComponent, LoadProblemComponent, PayerDonutsComponent, PayerLegendComponent, PayerStackedComponent, ChartComponent, EmsmcBreadcrumbsComponent, EmsmcMessageComponent, EmsmcSelectComponent, ReactiveFormsModule, SegmentedControlComponent, EmsmcTableDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page">
-      <ems-breadcrumbs class="page__crumbs" [items]="crumbs()" />
+      <emsmc-breadcrumbs class="page__crumbs" [items]="crumbs()" />
 
       <header class="page__header">
         <div class="page__title">
@@ -78,7 +78,7 @@ interface TableRow {
           <app-context-badge [serviceLine]="line()" [divisionApplied]="divisionApplied()" [divisionKey]="division()" />
         </div>
         <form class="page__filters" aria-label="Payer mix filters" (submit)="$event.preventDefault()">
-          <ems-select class="page__select" label="Period" [options]="periods()" [formControl]="period" [clearable]="false" />
+          <emsmc-select class="page__select" label="Period" [options]="periods()" [formControl]="period" [clearable]="false" />
           <app-division-select class="page__select" mode="follow" [selectedKey]="division()" [line]="line()" />
         </form>
       </header>
@@ -102,7 +102,7 @@ interface TableRow {
               <app-skeleton height="16rem" />
             </div>
           } @else if (empty()) {
-            <ems-message state="neutral">{{ emptyText() }}</ems-message>
+            <emsmc-message state="neutral">{{ emptyText() }}</emsmc-message>
           } @else if (loaded()) {
             <p class="mix__summary">{{ summary() }}</p>
             @if (view() === 'bar') {
@@ -127,16 +127,16 @@ interface TableRow {
               <app-payer-legend [shares]="shares()" [currentName]="currentName()" [priorName]="priorName()" [drillParams]="drillParams()" />
             } @else {
               <div class="table-wrap" role="region" [attr.aria-label]="groupName() + ' payer mix'" tabindex="0">
-                <table class="table">
+                <table emsmcTable class="table">
                   <caption class="cdk-visually-hidden">{{ groupName() }} transports by primary payer, {{ priorName() }} and {{ currentName() }}</caption>
                   <thead>
                     <tr>
                       <th scope="col">Payer group</th>
-                      <th scope="col" class="num">{{ priorName() }} transports</th>
-                      <th scope="col" class="num">{{ priorName() }} share</th>
-                      <th scope="col" class="num">{{ currentName() }} transports</th>
-                      <th scope="col" class="num">{{ currentName() }} share</th>
-                      <th scope="col" class="num">Change</th>
+                      <th scope="col" data-align="end">{{ priorName() }} transports</th>
+                      <th scope="col" data-align="end">{{ priorName() }} share</th>
+                      <th scope="col" data-align="end">{{ currentName() }} transports</th>
+                      <th scope="col" data-align="end">{{ currentName() }} share</th>
+                      <th scope="col" data-align="end">Change</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -149,11 +149,11 @@ interface TableRow {
                             {{ row.name }}
                           }
                         </th>
-                        <td class="num">{{ row.priorCount }}</td>
-                        <td class="num">{{ row.priorShare }}</td>
-                        <td class="num">{{ row.count }}</td>
-                        <td class="num">{{ row.share }}</td>
-                        <td class="num">{{ row.change }}</td>
+                        <td data-align="end">{{ row.priorCount }}</td>
+                        <td data-align="end">{{ row.priorShare }}</td>
+                        <td data-align="end">{{ row.count }}</td>
+                        <td data-align="end">{{ row.share }}</td>
+                        <td data-align="end">{{ row.change }}</td>
                       </tr>
                     }
                   </tbody>
@@ -161,7 +161,7 @@ interface TableRow {
               </div>
             }
             @if (riseNote()) {
-              <ems-message state="warn">{{ riseNote() }}</ems-message>
+              <emsmc-message state="warn">{{ riseNote() }}</emsmc-message>
             }
           }
           <app-metric-help metric="payer_mix" [serviceLine]="line()" />
@@ -200,15 +200,15 @@ interface TableRow {
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .page__subtitle,
     .page__note {
       margin: 0.25rem 0 0;
-      color: var(--ems-text-muted);
-      line-height: var(--ems-line-height-body);
+      color: var(--emsmc-text-muted);
+      line-height: var(--emsmc-line-height-body);
     }
     .page__filters {
       min-inline-size: 0;
@@ -254,8 +254,8 @@ interface TableRow {
       }
     }
     .mix__unit {
-      color: var(--ems-text-muted);
-      font-size: var(--ems-font-size-small);
+      color: var(--emsmc-text-muted);
+      font-size: var(--emsmc-font-size-small);
     }
     .mix__skeleton {
       display: flex;
@@ -268,7 +268,7 @@ interface TableRow {
       margin: 0;
       padding: 0;
       list-style: none;
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     .legend li {
       display: inline-flex;
@@ -281,10 +281,10 @@ interface TableRow {
       border-radius: 3px;
     }
     .legend__swatch--prior {
-      background: var(--ems-surface-neutral-strong);
+      background: var(--emsmc-surface-neutral-strong);
     }
     .legend__swatch--current {
-      background: var(--ems-surface-accent-emerald);
+      background: var(--emsmc-surface-accent-emerald);
     }
     .drill {
       display: flex;
@@ -298,39 +298,17 @@ interface TableRow {
     .table a {
       display: inline-block;
       min-height: 1.5rem;
-      color: var(--ems-text-link, inherit);
+      color: var(--emsmc-text-link-default);
     }
     .mix__summary {
       margin: 0;
-      line-height: var(--ems-line-height-body);
+      line-height: var(--emsmc-line-height-body);
     }
     .table-wrap {
       overflow-x: auto;
     }
-    .table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    .table th,
-    .table td {
-      padding: 0.75rem 1rem;
-      text-align: left;
-      border-bottom: 1px solid var(--ems-border-neutral-subtle);
-      line-height: var(--ems-line-height-body);
-    }
-    .table thead th {
-      font-weight: var(--ems-font-weight-bold);
-    }
     .table tbody th {
-      font-weight: var(--ems-font-weight-regular, normal);
-    }
-    .table tr:last-child th,
-    .table tr:last-child td {
-      border-bottom: 0;
-    }
-    .table .num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
+      font-weight: var(--emsmc-font-weight-regular, normal);
     }
   `,
 })
@@ -369,7 +347,7 @@ export class PayerMixComponent {
     },
     stream: ({ params }) => (params ? this.netCollections.periods(params.providerId) : of(null)),
   });
-  protected readonly periods = computed<EmsPickerOption<string>[]>(() =>
+  protected readonly periods = computed<EmsmcPickerOption<string>[]>(() =>
     ((this.periodsResource.hasValue() ? this.periodsResource.value() : undefined)?.periods ?? []).map((p) => ({ value: p.period, label: apPeriodLabel(p.period) })),
   );
   protected readonly dataThroughIso = computed(() => apPeriodEnd((this.periodsResource.hasValue() ? this.periodsResource.value() : undefined)?.periods[0]?.period ?? '') || null);
@@ -471,7 +449,7 @@ export class PayerMixComponent {
     if (drill) void this.router.navigate(['/dashboard/metrics/payer-mix', drill.group, drill.payerKey], { queryParams: this.drillParams() });
   }
 
-  protected readonly crumbs = computed<EmsBreadcrumb[]>(() => {
+  protected readonly crumbs = computed<EmsmcBreadcrumb[]>(() => {
     // The library's crumb link is a router link; a UrlTree carries the month and Service Line back to the page this one came from.
     const parent = this.router.createUrlTree(['/dashboard/net-cash'], { queryParams: { period: this.month() || null, line: this.line(), division: this.division() ?? null } });
     return [

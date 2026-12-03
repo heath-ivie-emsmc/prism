@@ -87,7 +87,7 @@ describe('MetricViewComponent', () => {
     expect(root.querySelector('app-freshness-stamp')).not.toBeNull();
     expect(root.querySelector('app-context-badge')).not.toBeNull();
     expect(root.querySelector('app-metric-help')).not.toBeNull();
-    expect(root.querySelector('ems-breadcrumbs')?.textContent).toContain('Dashboard');
+    expect(root.querySelector('emsmc-breadcrumbs')?.textContent).toContain('Dashboard');
     expect(await axeViolations(root)).toEqual([]);
     expect(BASE).toBeTruthy();
   });

@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { inject } from '@angular/core';
 import { of } from 'rxjs';
-import { EmsButtonDirective, EmsIconComponent } from '@ems-management-consultants/ui';
+import { EmsmcButtonDirective, EmsmcIconComponent } from '@ems-management-consultants/ui';
 import { AuthService } from '../auth/auth.service';
 import { AttentionCardView, attentionCard, reviewQuery } from '../attention/attention';
 import { AttentionCountsDto, AttentionQuery, AttentionService, CLAIMS_PERMISSION } from '../attention/attention.service';
@@ -29,12 +29,12 @@ interface Query {
  */
 @Component({
   selector: 'app-what-changed',
-  imports: [EmsButtonDirective, EmsIconComponent, LoadProblemComponent, RouterLink, SkeletonComponent],
+  imports: [EmsmcButtonDirective, EmsmcIconComponent, LoadProblemComponent, RouterLink, SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="app-panel insight" aria-labelledby="insight-title">
       <header class="insight__header">
-        <h2 id="insight-title"><ems-icon name="auto_awesome" />What changed in {{ groupLower() }}</h2>
+        <h2 id="insight-title"><emsmc-icon name="AI" />What changed in {{ groupLower() }}</h2>
       </header>
 
       @if (resource.error() !== undefined) {
@@ -52,7 +52,7 @@ interface Query {
           <ul class="insight__cards" aria-label="What explains the change">
             @for (card of cards(); track card.key) {
               <li class="card" [class]="'card card--' + card.label">
-                <ems-icon class="card__icon" [name]="card.icon" aria-hidden="true" />
+                <emsmc-icon class="card__icon" [name]="card.icon" aria-hidden="true" />
                 <div class="card__text">
                   <p class="card__title">{{ card.title }}</p>
                   <p class="card__body">{{ card.body }}</p>
@@ -66,11 +66,11 @@ interface Query {
             }
             @if (attentionView(); as attention) {
               <li class="card card--structural card--attention">
-                <ems-icon class="card__icon" name="error_outline" aria-hidden="true" />
+                <emsmc-icon class="card__icon" name="error" aria-hidden="true" />
                 <div class="card__text">
                   <p class="card__title">{{ attention.title }}</p>
                   <p class="card__body">{{ attention.body }}</p>
-                  <a emsButton="flat" class="card__action" [routerLink]="reviewPath" [queryParams]="reviewParams()"><ems-icon name="receipt_long" aria-hidden="true" />{{ attention.button }}</a>
+                  <a emsmcButton="flat" class="card__action" [routerLink]="reviewPath" [queryParams]="reviewParams()"><emsmc-icon name="receipt_long" aria-hidden="true" />{{ attention.button }}</a>
                 </div>
                 <div class="card__side">
                   <span class="card__label">Needs action</span>
@@ -96,7 +96,7 @@ interface Query {
     /* The AI surface: the panel's own ring is replaced by a soft blue-to-purple edge, as in the mockup. Forced colors falls back to a plain border. */
     .insight {
       position: relative;
-      box-shadow: var(--ems-fx-neutral-default-frosted-raised-glowing);
+      box-shadow: var(--emsmc-fx-neutral-default-frosted-raised-glowing);
     }
     .insight::before {
       content: '';
@@ -104,7 +104,7 @@ interface Query {
       inset: 0;
       padding: 1px;
       border-radius: inherit;
-      background: linear-gradient(135deg, var(--ems-border-ai-blue), var(--ems-border-ai-purple));
+      background: linear-gradient(135deg, var(--emsmc-border-ai-blue), var(--emsmc-border-ai-purple));
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
@@ -122,10 +122,10 @@ interface Query {
       margin: 0;
       font-size: 1rem;
       line-height: 1.5;
-      font-weight: var(--ems-font-weight-heavy);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
-    h2 ems-icon {
-      color: var(--ems-surface-accent-plum);
+    h2 emsmc-icon {
+      color: var(--emsmc-surface-accent-plum);
     }
     .insight__skeleton {
       display: flex;
@@ -137,7 +137,7 @@ interface Query {
       overflow-wrap: anywhere;
       font-size: 0.9375rem;
       line-height: 1.4;
-      font-weight: var(--ems-font-weight-bold);
+      font-weight: var(--emsmc-font-weight-bold);
     }
     .insight__cards {
       display: flex;
@@ -154,22 +154,22 @@ interface Query {
       align-items: start;
       padding: 0.875rem 0.75rem 0.875rem 0.875rem;
       font-size: 0.8125rem;
-      border: 1px solid var(--ems-border-neutral-subtle);
-      border-radius: var(--ems-corner-md);
-      background: var(--ems-surface-neutral-default);
+      border: 1px solid var(--emsmc-border-neutral-subtle);
+      border-radius: var(--emsmc-corner-md);
+      background: var(--emsmc-surface-neutral-default);
     }
     /* Only a finding that needs action gets a coloured edge, a soft red one. Watch and temporary stay neutral. */
     .card--structural {
-      border-color: var(--ems-border-error-subtle);
+      border-color: var(--emsmc-border-error-subtle);
     }
     .card__icon {
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
       font-size: 1.25rem;
       width: 1.25rem;
       height: 1.25rem;
     }
     .card--structural .card__icon {
-      color: var(--ems-text-error-default);
+      color: var(--emsmc-text-error-default);
     }
     .card__text {
       min-width: 0;
@@ -181,11 +181,11 @@ interface Query {
       overflow-wrap: anywhere;
     }
     .card__title {
-      font-weight: var(--ems-font-weight-bold);
+      font-weight: var(--emsmc-font-weight-bold);
     }
     .card__body {
       margin-top: 0.25rem;
-      color: var(--ems-text-default);
+      color: var(--emsmc-text-default);
     }
     .card__side {
       display: flex;
@@ -198,20 +198,20 @@ interface Query {
     .card__label {
       padding: 0.3125rem 0.875rem;
       border-radius: 0.375rem;
-      background: color-mix(in srgb, var(--ems-text-default) 8%, transparent);
-      color: var(--ems-text-default);
+      background: color-mix(in srgb, var(--emsmc-text-default) 8%, transparent);
+      color: var(--emsmc-text-default);
       font-size: 0.8125rem;
       font-weight: 500;
       line-height: 1.2;
       white-space: nowrap;
     }
     .card--watch .card__label {
-      background: var(--ems-surface-warning-subtle);
-      color: var(--ems-text-warning-default);
+      background: var(--emsmc-surface-warning-subtle);
+      color: var(--emsmc-text-warning-default);
     }
     .card--structural .card__label {
-      background: var(--ems-surface-error-subtle);
-      color: var(--ems-text-error-default);
+      background: var(--emsmc-surface-error-subtle);
+      color: var(--emsmc-text-error-default);
     }
     @media (forced-colors: active) {
       .card,
@@ -229,11 +229,11 @@ interface Query {
       overflow-wrap: anywhere;
     }
     .card__amount {
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
       font-variant-numeric: tabular-nums;
     }
     .card__note {
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
       font-size: 0.75rem;
     }
     @media (max-width: 599.98px) {
@@ -253,8 +253,8 @@ interface Query {
     .insight__basis,
     .insight__empty {
       margin: 0;
-      color: var(--ems-text-muted);
-      line-height: var(--ems-line-height-body);
+      color: var(--emsmc-text-muted);
+      line-height: var(--emsmc-line-height-body);
       overflow-wrap: anywhere;
     }
     .insight__remainder,

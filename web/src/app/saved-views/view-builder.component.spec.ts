@@ -3,7 +3,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { EmsDialog } from '@ems-management-consultants/ui';
+import { EmsmcDialog } from '@ems-management-consultants/ui';
 import { BehaviorSubject, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../axe';
@@ -33,7 +33,7 @@ async function open(options: { id?: string | null; permissions?: string[]; view?
     providers: [
       { provide: ActivatedRoute, useValue: { paramMap: params, snapshot: { paramMap: params.value, queryParamMap: convertToParamMap({}) } } },
       { provide: BreakpointObserver, useValue: { observe: () => of({ matches: options.docked ?? true, breakpoints: {} }) } },
-      { provide: EmsDialog, useValue: dialogs },
+      { provide: EmsmcDialog, useValue: dialogs },
     ],
   });
   const announced: string[] = [];
@@ -165,7 +165,7 @@ describe('ViewBuilderComponent: a new view', () => {
     h.http.expectOne({ method: 'POST', url: VIEWS }).flush({ title: 'SECRET', traceId: '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01' }, { status: 503, statusText: 'x' });
     h.fixture.detectChanges();
 
-    const message = h.root.querySelector('ems-message')?.textContent ?? '';
+    const message = h.root.querySelector('emsmc-message')?.textContent ?? '';
     expect(message).toContain('Your changes are still on this page. Try again.');
     expect(message).toContain('Reference: 0af7651916cd43dd8448eb211c80319c');
     expect(message).not.toContain('SECRET');
@@ -182,8 +182,8 @@ describe('ViewBuilderComponent: a new view', () => {
     h.http.expectOne({ method: 'POST', url: VIEWS }).flush({ errors: { layout: ['unknown_metric'] } }, { status: 400, statusText: 'x' });
     h.fixture.detectChanges();
 
-    expect(h.root.querySelector('ems-message')?.textContent).toContain('no longer available');
-    expect(h.root.querySelector('ems-message')?.textContent).not.toContain('unknown_metric');
+    expect(h.root.querySelector('emsmc-message')?.textContent).toContain('no longer available');
+    expect(h.root.querySelector('emsmc-message')?.textContent).not.toContain('unknown_metric');
   });
 });
 

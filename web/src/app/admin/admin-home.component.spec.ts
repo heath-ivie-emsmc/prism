@@ -2,14 +2,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
 import { AuthService } from '../auth/auth.service';
 import { axeViolations } from '../axe';
 import { AdminHomeComponent } from './admin-home.component';
 
 function create(me: object) {
   TestBed.configureTestingModule({
-    providers: [provideEmsUi(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    providers: [provideEmsmcUi(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
   });
   TestBed.inject(AuthService).refreshMe().subscribe();
   TestBed.inject(HttpTestingController)

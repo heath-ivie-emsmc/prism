@@ -32,5 +32,5 @@ Set `PRISM_WEB_URL` to test a host other than `http://localhost:4200`.
 
 ## Known exclusion
 
-axe's `label-content-name-mismatch` is switched off for the shared library's profile button (`.ems-profile`): the library fixes its accessible name to
+axe's `label-content-name-mismatch` is switched off for the shared library's profile button (`.emsmc-profile`): the library fixes its accessible name to
 "Account: Name", which omits the visible initials. Fix it in shared-ui-component-library and remove the exclusion in `e2e/support.ts`.

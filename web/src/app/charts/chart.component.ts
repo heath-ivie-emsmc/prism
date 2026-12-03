@@ -12,7 +12,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { EmsThemeService } from '@ems-management-consultants/ui';
+import { EmsmcThemeService } from '@ems-management-consultants/ui';
 import type { ECharts, EChartsCoreOption } from 'echarts/core';
 
 /** Colors read from the design tokens at draw time, so light, dark and high contrast follow the theme. */
@@ -84,7 +84,7 @@ export class ChartComponent {
   readonly elementActivate = output<ChartElementEvent>();
 
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
-  private readonly theme = inject(EmsThemeService);
+  private readonly theme = inject(EmsmcThemeService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly ready = signal(false);
   private chart: ECharts | undefined;
@@ -167,18 +167,18 @@ export class ChartComponent {
   private colors(): ChartColors {
     const style = getComputedStyle(this.host().nativeElement);
     return {
-      text: token(style, '--ems-text-default', '#1a1a1a'),
-      mutedText: token(style, '--ems-text-muted', '#5c5c5c'),
-      grid: token(style, '--ems-border-neutral-default', '#d9d9d9'),
-      actual: token(style, '--ems-surface-neutral-strong', '#606060'),
-      highlight: token(style, '--ems-surface-error-stronger', '#a01f1f'),
-      projected: token(style, '--ems-surface-accent-emerald', '#00704a'),
+      text: token(style, '--emsmc-text-default', '#1a1a1a'),
+      mutedText: token(style, '--emsmc-text-muted', '#5c5c5c'),
+      grid: token(style, '--emsmc-border-neutral-default', '#d9d9d9'),
+      actual: token(style, '--emsmc-surface-neutral-strong', '#606060'),
+      highlight: token(style, '--emsmc-surface-error-stronger', '#a01f1f'),
+      projected: token(style, '--emsmc-surface-accent-emerald', '#00704a'),
       categorical: [
-        token(style, '--ems-surface-primary-default', '#38469b'),
-        token(style, '--ems-surface-accent-emerald', '#00724c'),
-        token(style, '--ems-surface-accent-plum', '#752e58'),
-        token(style, '--ems-surface-warning-strong', '#784109'),
-        token(style, '--ems-surface-error-strong', '#a22020'),
+        token(style, '--emsmc-surface-primary-default', '#38469b'),
+        token(style, '--emsmc-surface-accent-emerald', '#00724c'),
+        token(style, '--emsmc-surface-accent-plum', '#752e58'),
+        token(style, '--emsmc-surface-warning-strong', '#784109'),
+        token(style, '--emsmc-surface-error-strong', '#a22020'),
       ],
       narrow: this.host().nativeElement.clientWidth < NARROW_CHART_PX,
     };

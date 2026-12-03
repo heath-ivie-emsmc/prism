@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
-import { EmsChipComponent, EmsIconComponent, EmsMessageComponent } from '@ems-management-consultants/ui';
+import { EmsmcChipComponent, EmsmcIconComponent, EmsmcTableDirective, EmsmcToggleComponent, EmsmcMessageComponent } from '@ems-management-consultants/ui';
 import { RouterLink } from '@angular/router';
 import { ChartComponent, ChartOptionBuilder } from '../charts/chart.component';
 import { NetCashMonth, boundedMonths, changeFromPrior, formatExact, formatLabel, summarizeNetCash } from '../charts/net-cash';
@@ -18,7 +18,6 @@ import { LoadProblemComponent } from '../shared/load-problem.component';
 import { MetricHelpComponent } from '../shared/metric-help.component';
 import { SkeletonComponent } from '../shared/skeleton.component';
 import { apPeriodLabel } from './dashboard-format';
-import { SwitchComponent } from './switch.component';
 import { buildNetCashOption } from '../charts/net-cash-chart.options';
 import { SegmentOption, SegmentedControlComponent } from './segmented-control.component';
 
@@ -46,7 +45,7 @@ interface TableRow {
 /** The large net cash panel: filters, the headline for the latest month, and the line, bar or table view of the months. */
 @Component({
   selector: 'app-net-cash-panel',
-  imports: [DataFrameComponent, SkeletonComponent, ChartComponent, LoadProblemComponent, EmsChipComponent, EmsIconComponent, EmsMessageComponent, MetricHelpComponent, RouterLink, SegmentedControlComponent, SwitchComponent],
+  imports: [DataFrameComponent, SkeletonComponent, ChartComponent, LoadProblemComponent, EmsmcChipComponent, EmsmcIconComponent, EmsmcMessageComponent, MetricHelpComponent, RouterLink, SegmentedControlComponent, EmsmcTableDirective, EmsmcToggleComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-data-frame heading="Net cash collected" [context]="context()" [dataThrough]="dataThrough()" [serviceLine]="frameLine()" [divisionApplied]="!!division()" [labels]="labels()">
@@ -54,11 +53,11 @@ interface TableRow {
       <div class="panel" [attr.aria-busy]="series.isLoading()">
       <div class="panel__filters">
         <app-segmented-control label="Date range" [options]="ranges" [(value)]="range" />
-        <app-switch class="panel__projection" label="Show 3-month projection" [(checked)]="showProjection" [disabled]="chartKind() === 'table'" />
+        <emsmc-toggle class="panel__projection" [(checked)]="showProjection" [disabled]="chartKind() === 'table'">Show 3-month projection</emsmc-toggle>
       </div>
 
       @if (projectionMissing()) {
-        <ems-message state="warn">{{ projectionMessage() }}</ems-message>
+        <emsmc-message state="warn">{{ projectionMessage() }}</emsmc-message>
       }
 
       @if (loadError() !== undefined) {
@@ -81,10 +80,10 @@ interface TableRow {
             <div class="panel__total">
               <a class="panel__amount panel__amount-link" routerLink="/dashboard/net-cash" [queryParams]="breakdownParams()" [attr.aria-label]="headline.amount + ', see what drove ' + breakdownLabel()">
                 {{ headline.amount }}
-                <ems-icon name="arrow_forward" size="sm" />
+                <emsmc-icon name="arrow_forward" size="sm" />
               </a>
               @if (headline.change) {
-                <ems-chip [state]="headline.up ? 'success' : 'error'" [icon]="headline.up ? 'trending_up' : 'trending_down'">{{ headline.change }}</ems-chip>
+                <emsmc-chip [state]="headline.up ? 'success' : 'error'" [icon]="headline.up ? 'trending_up' : 'trending_down'">{{ headline.change }}</emsmc-chip>
               }
               <span class="panel__detail">{{ headline.detail }}</span>
             </div>
@@ -99,25 +98,25 @@ interface TableRow {
 
         @if (chartKind() === 'table') {
           <div class="panel__table-wrap" role="region" aria-label="Net cash by month" tabindex="0">
-            <table class="panel__table">
+            <table emsmcTable class="panel__table">
               <caption class="panel__sr">Net cash collected by month</caption>
               <thead>
                 <tr>
                   <th scope="col">Month</th>
-                  <th scope="col" class="panel__num">Net cash</th>
-                  <th scope="col" class="panel__num">Change vs prior month</th>
+                  <th scope="col" data-align="end">Net cash</th>
+                  <th scope="col" data-align="end">Change vs prior month</th>
                 </tr>
               </thead>
               <tbody>
                 @for (row of rows(); track row.month) {
                   <tr>
                     <th scope="row">{{ row.month }}</th>
-                    <td class="panel__num">
+                    <td data-align="end">
                       <span [class.panel__strong]="row.latest">{{ row.value }}</span>
                     </td>
-                    <td class="panel__num">
+                    <td data-align="end">
                       @if (row.direction) {
-                        <ems-icon [name]="row.direction === 'up' ? 'arrow_upward' : 'arrow_downward'" size="sm" />
+                        <emsmc-icon [name]="row.direction === 'up' ? 'arrow_upward' : 'arrow_downward'" size="sm" />
                       }
                       {{ row.change }}
                     </td>
@@ -170,15 +169,15 @@ interface TableRow {
       display: flex;
       flex-direction: column;
       padding-left: 1rem;
-      border-left: 2px dotted var(--ems-border-neutral-default);
+      border-left: 2px dotted var(--emsmc-border-neutral-default);
     }
     .panel__expected--off {
       visibility: hidden;
     }
     .panel__expected-amount {
-      font-size: var(--ems-font-size-heading);
-      line-height: var(--ems-line-height-heading);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-heading);
+      line-height: var(--emsmc-line-height-heading);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .panel__headline {
       display: flex;
@@ -202,24 +201,24 @@ interface TableRow {
       text-decoration: none;
     }
     .panel__amount-link:hover .panel__amount-arrow,
-    .panel__amount-link:hover ems-icon {
-      color: var(--ems-text-primary);
+    .panel__amount-link:hover emsmc-icon {
+      color: var(--emsmc-text-primary);
     }
     .panel__amount-link:focus-visible {
-      outline: 2px solid var(--ems-border-focus-default, currentColor);
+      outline: 2px solid var(--emsmc-border-focus-default, currentColor);
       outline-offset: 2px;
-      border-radius: var(--ems-corner-sm, 0.5rem);
+      border-radius: var(--emsmc-corner-sm, 0.5rem);
     }
     .panel__amount {
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .panel__detail,
     .panel__note {
-      color: var(--ems-text-muted);
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
+      color: var(--emsmc-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-small);
     }
     .panel__note {
       margin: 0;
@@ -246,52 +245,36 @@ interface TableRow {
       align-items: center;
       gap: 1rem;
       padding: 2rem 0;
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     .panel__table-wrap {
       overflow-x: auto;
-      border: 1px solid var(--ems-border-neutral-default);
-      border-radius: var(--ems-corner-md, 0.5rem);
-      background: var(--ems-surface-neutral-elevated);
+      border: 1px solid var(--emsmc-border-neutral-default);
+      border-radius: var(--emsmc-corner-md, 0.5rem);
+      background: var(--emsmc-surface-neutral-elevated);
     }
     .panel__table {
-      width: 100%;
-      border-collapse: collapse;
+      --emsmc-table-cell-white-space: normal;
     }
     .panel__table th,
     .panel__table td {
-      padding: 0.75rem 1rem;
-      text-align: left;
       vertical-align: top;
-      border-bottom: 1px solid var(--ems-border-neutral-subtle);
-      line-height: var(--ems-line-height-body);
-    }
-    .panel__table thead th {
-      background: var(--ems-surface-neutral-subtle);
-      font-weight: var(--ems-font-weight-bold);
     }
     .panel__table tbody th {
-      color: var(--ems-text-primary);
-      font-weight: var(--ems-font-weight-bold);
-    }
-    .panel__table tr:last-child th,
-    .panel__table tr:last-child td {
-      border-bottom: 0;
-    }
-    .panel__table .panel__num {
-      text-align: right;
+      color: var(--emsmc-text-primary);
+      font-weight: var(--emsmc-font-weight-bold);
     }
     .panel__row--projected {
-      background: var(--ems-surface-primary-subtlest);
+      background: var(--emsmc-surface-primary-subtlest);
     }
     .panel__range {
       display: block;
-      color: var(--ems-text-muted);
-      font-size: var(--ems-font-size-small);
-      line-height: var(--ems-line-height-small);
+      color: var(--emsmc-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      line-height: var(--emsmc-line-height-small);
     }
     .panel__strong {
-      font-weight: var(--ems-font-weight-heavy);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .panel__sr {
       position: absolute;

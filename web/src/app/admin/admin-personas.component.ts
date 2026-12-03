@@ -3,10 +3,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import {
-  EmsBreadcrumb,
-  EmsBreadcrumbsComponent,
-  EmsButtonDirective,
-  EmsChipComponent,
+  EmsmcBreadcrumb,
+  EmsmcBreadcrumbsComponent,
+  EmsmcButtonDirective,
+  EmsmcChipComponent,
 } from '@ems-management-consultants/ui';
 import { Observable, forkJoin, map } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
@@ -22,7 +22,7 @@ import {
 import { AdminPersonasService } from './admin-personas.service';
 import { AdminTemplatesService } from './admin-templates.service';
 
-const CRUMBS: EmsBreadcrumb[] = [
+const CRUMBS: EmsmcBreadcrumb[] = [
   { label: 'Admin', link: '/admin' },
   { label: 'Personas and questions' },
 ];
@@ -95,16 +95,16 @@ function emptyQuestion(): QuestionForm {
 @Component({
   selector: 'app-admin-personas',
   imports: [
-    EmsBreadcrumbsComponent,
-    EmsButtonDirective,
-    EmsChipComponent,
+    EmsmcBreadcrumbsComponent,
+    EmsmcButtonDirective,
+    EmsmcChipComponent,
     LoadProblemComponent,
     SkeletonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="personas" id="main-content">
-      <ems-breadcrumbs [items]="crumbs" />
+      <emsmc-breadcrumbs [items]="crumbs" />
       <h1 tabindex="-1">Personas and questions</h1>
       <p class="personas__lead">
         At first sign-in every customer answers two or three questions. The answers pick a Persona,
@@ -135,15 +135,15 @@ function emptyQuestion(): QuestionForm {
               <li>
                 <strong>{{ row.name }}</strong>
                 @if (row.published) {
-                  <ems-chip state="success" size="sm" icon="check">Published</ems-chip>
+                  <emsmc-chip state="success" size="sm" icon="check">Published</emsmc-chip>
                 } @else {
-                  <ems-chip state="neutral" size="sm" icon="edit">Draft</ems-chip>
+                  <emsmc-chip state="neutral" size="sm" icon="edit">Draft</emsmc-chip>
                 }
                 <span class="personas__meta">{{ row.detail }}</span>
                 <span class="personas__actions">
                   @if (canAuthor()) {
                     <button
-                      emsButton="flat"
+                      emsmcButton="flat"
                       type="button"
                       [attr.aria-label]="'Edit ' + row.name"
                       (click)="editPersona(row.persona)"
@@ -151,7 +151,7 @@ function emptyQuestion(): QuestionForm {
                       Edit
                     </button>
                     <button
-                      emsButton="flat"
+                      emsmcButton="flat"
                       type="button"
                       [attr.aria-label]="'Delete ' + row.name"
                       (click)="deletePersona(row.persona)"
@@ -162,7 +162,7 @@ function emptyQuestion(): QuestionForm {
                   @if (canPublish()) {
                     @if (row.published) {
                       <button
-                        emsButton="flat"
+                        emsmcButton="flat"
                         type="button"
                         [attr.aria-label]="'Unpublish ' + row.name"
                         (click)="togglePersona(row.persona)"
@@ -171,7 +171,7 @@ function emptyQuestion(): QuestionForm {
                       </button>
                     } @else {
                       <button
-                        emsButton="raised"
+                        emsmcButton="raised"
                         type="button"
                         [attr.aria-label]="'Publish ' + row.name"
                         (click)="togglePersona(row.persona)"
@@ -237,19 +237,19 @@ function emptyQuestion(): QuestionForm {
                 </p>
                 <div class="personas__actions">
                   <button
-                    emsButton="filled"
+                    emsmcButton="filled"
                     type="submit"
                     [attr.aria-disabled]="busy() ? 'true' : null"
                   >
                     Save Persona
                   </button>
-                  <button emsButton="flat" type="button" (click)="personaForm.set(null)">
+                  <button emsmcButton="flat" type="button" (click)="personaForm.set(null)">
                     Cancel
                   </button>
                 </div>
               </form>
             } @else {
-              <button emsButton="raised" type="button" (click)="newPersona()">Add a Persona</button>
+              <button emsmcButton="raised" type="button" (click)="newPersona()">Add a Persona</button>
             }
           }
         </section>
@@ -262,15 +262,15 @@ function emptyQuestion(): QuestionForm {
               <li>
                 <strong>{{ row.prompt }}</strong>
                 @if (row.published) {
-                  <ems-chip state="success" size="sm" icon="check">Published</ems-chip>
+                  <emsmc-chip state="success" size="sm" icon="check">Published</emsmc-chip>
                 } @else {
-                  <ems-chip state="neutral" size="sm" icon="edit">Draft</ems-chip>
+                  <emsmc-chip state="neutral" size="sm" icon="edit">Draft</emsmc-chip>
                 }
                 <span class="personas__meta">{{ row.detail }}</span>
                 <span class="personas__actions">
                   @if (canAuthor()) {
                     <button
-                      emsButton="flat"
+                      emsmcButton="flat"
                       type="button"
                       [attr.aria-label]="'Edit ' + row.prompt"
                       (click)="editQuestion(row.question)"
@@ -278,7 +278,7 @@ function emptyQuestion(): QuestionForm {
                       Edit
                     </button>
                     <button
-                      emsButton="flat"
+                      emsmcButton="flat"
                       type="button"
                       [attr.aria-label]="'Delete ' + row.prompt"
                       (click)="deleteQuestion(row.question)"
@@ -289,7 +289,7 @@ function emptyQuestion(): QuestionForm {
                   @if (canPublish()) {
                     @if (row.published) {
                       <button
-                        emsButton="flat"
+                        emsmcButton="flat"
                         type="button"
                         [attr.aria-label]="'Unpublish ' + row.prompt"
                         (click)="toggleQuestion(row.question)"
@@ -298,7 +298,7 @@ function emptyQuestion(): QuestionForm {
                       </button>
                     } @else {
                       <button
-                        emsButton="raised"
+                        emsmcButton="raised"
                         type="button"
                         [attr.aria-label]="'Publish ' + row.prompt"
                         (click)="toggleQuestion(row.question)"
@@ -380,7 +380,7 @@ function emptyQuestion(): QuestionForm {
                     }
                     @if (form.options.length > 2) {
                       <button
-                        emsButton="flat"
+                        emsmcButton="flat"
                         type="button"
                         [attr.aria-label]="'Remove answer ' + (option.index + 1)"
                         (click)="removeOption(option.index)"
@@ -391,25 +391,25 @@ function emptyQuestion(): QuestionForm {
                   </fieldset>
                 }
                 @if (form.options.length < maxOptions) {
-                  <button emsButton="raised" type="button" (click)="addOption()">
+                  <button emsmcButton="raised" type="button" (click)="addOption()">
                     Add an answer
                   </button>
                 }
                 <div class="personas__actions">
                   <button
-                    emsButton="filled"
+                    emsmcButton="filled"
                     type="submit"
                     [attr.aria-disabled]="busy() ? 'true' : null"
                   >
                     Save question
                   </button>
-                  <button emsButton="flat" type="button" (click)="questionForm.set(null)">
+                  <button emsmcButton="flat" type="button" (click)="questionForm.set(null)">
                     Cancel
                   </button>
                 </div>
               </form>
             } @else {
-              <button emsButton="raised" type="button" (click)="newQuestion()">
+              <button emsmcButton="raised" type="button" (click)="newQuestion()">
                 Add a question
               </button>
             }
@@ -428,27 +428,27 @@ function emptyQuestion(): QuestionForm {
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     h2 {
       margin: 0 0 0.5rem;
-      font-size: var(--ems-font-size-subheading);
+      font-size: var(--emsmc-font-size-subheading);
     }
     h3 {
       margin: 0;
-      font-size: var(--ems-font-size-body);
+      font-size: var(--emsmc-font-size-body);
     }
     .personas__lead,
     .personas__meta {
       margin: 0;
-      font-size: var(--ems-font-size-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      color: var(--emsmc-text-muted);
     }
     .personas__problem {
       margin: 0;
-      color: var(--ems-text-error);
+      color: var(--emsmc-text-error-default);
     }
     .personas__list {
       list-style: none;
@@ -501,7 +501,7 @@ function emptyQuestion(): QuestionForm {
       min-inline-size: 0;
       margin: 0;
       padding: 0.75rem;
-      border: 1px solid var(--ems-border-default);
+      border: 1px solid var(--emsmc-border-neutral-default);
     }
     legend {
       padding-inline: 0.25rem;

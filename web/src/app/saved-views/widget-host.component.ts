@@ -1,7 +1,6 @@
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
-import { MatMenuModule } from '@angular/material/menu';
-import { EmsButtonDirective, EmsChipComponent, EmsIconComponent } from '@ems-management-consultants/ui';
+import { EmsmcButtonDirective, EmsmcChipComponent, EmsmcIconComponent, EmsmcMenuComponent, EmsmcMenuItemDirective, EmsmcMenuTriggerDirective } from '@ems-management-consultants/ui';
 import { CatalogMetricDto, LayoutWidget, SizePreset } from './layout.model';
 import { DashboardFilterContext } from '../dashboard/dashboard-filter-context';
 import { SegmentOption, SegmentedControlComponent } from '../dashboard/segmented-control.component';
@@ -29,7 +28,7 @@ const UNIT_LABELS: Readonly<Record<string, string>> = { USD: 'US dollars', perce
  */
 @Component({
   selector: 'app-widget-host',
-  imports: [CdkDragHandle, DataFrameComponent, EmsButtonDirective, EmsChipComponent, EmsIconComponent, MatMenuModule, MetricWidgetComponent, SegmentedControlComponent],
+  imports: [CdkDragHandle, DataFrameComponent, EmsmcButtonDirective, EmsmcChipComponent, EmsmcIconComponent, EmsmcMenuComponent, EmsmcMenuItemDirective, EmsmcMenuTriggerDirective, MetricWidgetComponent, SegmentedControlComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-data-frame [heading]="title()" [expandable]="!editing()" [context]="context()">
@@ -44,28 +43,28 @@ const UNIT_LABELS: Readonly<Record<string, string>> = { USD: 'US dollars', perce
       }
       @if (editing()) {
         <div class="host__tools" role="toolbar" [attr.aria-label]="title() + ' actions'">
-          <button emsButton="flat" fab color="neutral" type="button" class="host__tool" cdkDragHandle [tabindex]="tab(0)" [attr.aria-label]="'Move ' + title()" [attr.aria-pressed]="moving()" (keydown)="moveKey($event)" (blur)="action.emit({ kind: 'move-blur' })" (click)="!moving() && action.emit({ kind: 'move-start' })">
-            <ems-icon name="drag_indicator" />
+          <button emsmcButton="flat" fab color="neutral" type="button" class="host__tool" cdkDragHandle [tabindex]="tab(0)" [attr.aria-label]="'Move ' + title()" [attr.aria-pressed]="moving()" (keydown)="moveKey($event)" (blur)="action.emit({ kind: 'move-blur' })" (click)="!moving() && action.emit({ kind: 'move-start' })">
+            <emsmc-icon name="drag_indicator" />
           </button>
           @if (stacked()) {
-            <button emsButton="flat" fab color="neutral" type="button" class="host__tool" [tabindex]="tab(1)" [attr.aria-label]="'Move ' + title() + ' up'" (click)="action.emit({ kind: 'reorder', direction: -1 })"><ems-icon name="arrow_upward" /></button>
-            <button emsButton="flat" fab color="neutral" type="button" class="host__tool" [tabindex]="tab(2)" [attr.aria-label]="'Move ' + title() + ' down'" (click)="action.emit({ kind: 'reorder', direction: 1 })"><ems-icon name="arrow_downward" /></button>
+            <button emsmcButton="flat" fab color="neutral" type="button" class="host__tool" [tabindex]="tab(1)" [attr.aria-label]="'Move ' + title() + ' up'" (click)="action.emit({ kind: 'reorder', direction: -1 })"><emsmc-icon name="arrow_upward" /></button>
+            <button emsmcButton="flat" fab color="neutral" type="button" class="host__tool" [tabindex]="tab(2)" [attr.aria-label]="'Move ' + title() + ' down'" (click)="action.emit({ kind: 'reorder', direction: 1 })"><emsmc-icon name="arrow_downward" /></button>
           }
-          <button emsButton="flat" type="button" class="host__tool host__size" [tabindex]="tab(3)" [attr.aria-label]="'Size ' + (sizeName() ?? 'custom') + ', ' + title()" [matMenuTriggerFor]="sizes">
-            {{ size() ?? '·' }}<ems-icon name="expand_more" size="sm" />
+          <button emsmcButton="flat" type="button" class="host__tool host__size" [tabindex]="tab(3)" [attr.aria-label]="'Size ' + (sizeName() ?? 'custom') + ', ' + title()" [emsmcMenuTriggerFor]="sizes">
+            {{ size() ?? '·' }}<emsmc-icon name="keyboard_arrow_down" size="sm" />
           </button>
-          <mat-menu #sizes="matMenu">
+          <emsmc-menu #sizes>
             @for (preset of presets(); track preset.key) {
-              <button mat-menu-item type="button" role="menuitemradio" [attr.aria-checked]="size() === preset.key" (click)="action.emit({ kind: 'preset', preset: preset.key })">{{ preset.label }}</button>
+              <button emsmcMenuItem type="button" [attr.role]="'menuitemradio'" [attr.aria-checked]="size() === preset.key" (click)="action.emit({ kind: 'preset', preset: preset.key })">{{ preset.label }}</button>
             }
-          </mat-menu>
-          <button emsButton="flat" fab color="neutral" type="button" class="host__tool" [tabindex]="tab(4)" [attr.aria-label]="'Settings for ' + title()" (click)="action.emit({ kind: 'settings' })"><ems-icon name="tune" /></button>
-          <button emsButton="flat" fab color="neutral" type="button" class="host__tool" [tabindex]="tab(5)" [attr.aria-label]="'Remove ' + title()" (click)="action.emit({ kind: 'remove' })"><ems-icon name="delete" /></button>
+          </emsmc-menu>
+          <button emsmcButton="flat" fab color="neutral" type="button" class="host__tool" [tabindex]="tab(4)" [attr.aria-label]="'Settings for ' + title()" (click)="action.emit({ kind: 'settings' })"><emsmc-icon name="tune" /></button>
+          <button emsmcButton="flat" fab color="neutral" type="button" class="host__tool" [tabindex]="tab(5)" [attr.aria-label]="'Remove ' + title()" (click)="action.emit({ kind: 'remove' })"><emsmc-icon name="delete" /></button>
         </div>
       }
       </div>
       @if (moving()) {
-        <ems-chip state="info" icon="open_with">Moving</ems-chip>
+        <emsmc-chip state="info" icon="open_with">Moving</emsmc-chip>
       }
       <app-metric-widget [widget]="shownWidget()" [metric]="metric()" [editing]="editing()" help="compact" (status)="status.emit($event)" />
     </app-data-frame>
@@ -83,12 +82,12 @@ const UNIT_LABELS: Readonly<Record<string, string>> = { USD: 'US dollars', perce
       align-items: center;
       justify-content: flex-end;
       min-width: 0;
-      gap: var(--ems-gap-sm);
+      gap: var(--emsmc-gap-sm);
     }
     .host__unit {
       margin-inline-end: 0.75rem;
-      color: var(--ems-text-muted);
-      font-size: var(--ems-font-size-small);
+      color: var(--emsmc-text-muted);
+      font-size: var(--emsmc-font-size-small);
     }
     .host__tools {
       display: flex;

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
 import { describe, expect, it } from 'vitest';
 import { axeViolations } from '../axe';
 import { MetricPaletteComponent } from './metric-palette.component';
@@ -17,7 +17,7 @@ const SCOPED: CatalogDto = {
 };
 
 function create(inputs: { canAdd?: boolean; dragEnabled?: boolean; serviceLine?: 'air' | 'ground' | 'both'; catalog?: CatalogDto } = {}): { fixture: ComponentFixture<MetricPaletteComponent>; root: HTMLElement; added: string[]; blocked: string[] } {
-  TestBed.configureTestingModule({ providers: [provideEmsUi()] });
+  TestBed.configureTestingModule({ providers: [provideEmsmcUi()] });
   const fixture = TestBed.createComponent(MetricPaletteComponent);
   fixture.componentRef.setInput('catalog', inputs.catalog ?? CATALOG);
   if (inputs.serviceLine) fixture.componentRef.setInput('serviceLine', inputs.serviceLine);

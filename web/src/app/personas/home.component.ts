@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { EmsButtonDirective } from '@ems-management-consultants/ui';
+import { EmsmcButtonDirective } from '@ems-management-consultants/ui';
 import { Observable, catchError, map, of } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { DashboardComponent } from '../dashboard/dashboard.component';
@@ -37,7 +37,7 @@ const STANDARD: HomePageDto = { source: 'default', layout: null, savedViewId: nu
   selector: 'app-home',
   imports: [
     DashboardComponent,
-    EmsButtonDirective,
+    EmsmcButtonDirective,
     FilterBarComponent,
     GridCanvasComponent,
     LoadProblemComponent,
@@ -60,7 +60,7 @@ const STANDARD: HomePageDto = { source: 'default', layout: null, savedViewId: nu
           <div class="home__actions">
             @if (source() === 'persona') {
               <button
-                emsButton="raised"
+                emsmcButton="raised"
                 type="button"
                 [attr.aria-disabled]="busy() ? 'true' : null"
                 (click)="customize()"
@@ -68,7 +68,7 @@ const STANDARD: HomePageDto = { source: 'default', layout: null, savedViewId: nu
                 Customize this page
               </button>
             } @else {
-              <a emsButton="raised" [routerLink]="['/saved-views', savedViewId()]"
+              <a emsmcButton="raised" [routerLink]="['/saved-views', savedViewId()]"
                 >Edit this page</a
               >
               @if (confirmingReset()) {
@@ -76,7 +76,7 @@ const STANDARD: HomePageDto = { source: 'default', layout: null, savedViewId: nu
                   >This deletes your copy and brings back the recommended page.</span
                 >
                 <button
-                  emsButton="filled"
+                  emsmcButton="filled"
                   type="button"
                   #confirmReset
                   [attr.aria-disabled]="busy() ? 'true' : null"
@@ -84,9 +84,9 @@ const STANDARD: HomePageDto = { source: 'default', layout: null, savedViewId: nu
                 >
                   Confirm reset
                 </button>
-                <button emsButton="flat" type="button" (click)="cancelReset()">Cancel</button>
+                <button emsmcButton="flat" type="button" (click)="cancelReset()">Cancel</button>
               } @else {
-                <button emsButton="flat" type="button" #startReset (click)="askToReset()">
+                <button emsmcButton="flat" type="button" #startReset (click)="askToReset()">
                   Reset to the recommended page
                 </button>
               }
@@ -138,9 +138,9 @@ const STANDARD: HomePageDto = { source: 'default', layout: null, savedViewId: nu
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     .home__actions {
       display: flex;
@@ -154,7 +154,7 @@ const STANDARD: HomePageDto = { source: 'default', layout: null, savedViewId: nu
       overflow-wrap: anywhere;
     }
     .home__problem {
-      color: var(--ems-text-error);
+      color: var(--emsmc-text-error-default);
     }
   `,
 })

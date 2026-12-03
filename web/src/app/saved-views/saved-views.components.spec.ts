@@ -10,7 +10,7 @@ import { BASE, bootstrap } from './saved-views.testing';
 import { ViewBuilderComponent } from './view-builder.component';
 import { ConflictDialogComponent, NameDialogComponent } from './view-dialogs.component';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
 
 const TOKEN = 'A'.repeat(43);
 
@@ -104,7 +104,7 @@ describe('dialogs', () => {
   function open<T>(component: new () => T, data: object) {
     const closed = new Subject<string | undefined>();
     const close = vi.fn((value?: string) => closed.next(value));
-    TestBed.configureTestingModule({ providers: [provideEmsUi(), { provide: MAT_DIALOG_DATA, useValue: data }, { provide: MatDialogRef, useValue: { close } }] });
+    TestBed.configureTestingModule({ providers: [provideEmsmcUi(), { provide: MAT_DIALOG_DATA, useValue: data }, { provide: MatDialogRef, useValue: { close } }] });
     const fixture = TestBed.createComponent(component);
     fixture.detectChanges();
     return { fixture, root: fixture.nativeElement as HTMLElement, close };
@@ -137,7 +137,7 @@ describe('dialogs', () => {
   it('the conflict dialog offers the safe choice first', () => {
     const { root } = open(ConflictDialogComponent, {});
 
-    const buttons = [...root.querySelectorAll('[emsDialogActions] button')].map((b) => b.textContent!.trim());
+    const buttons = [...root.querySelectorAll('[emsmcDialogActions] button')].map((b) => b.textContent!.trim());
 
     expect(buttons[0]).toBe('Save as a copy');
     expect(buttons).toEqual(['Save as a copy', 'Keep editing', 'Load their version']);

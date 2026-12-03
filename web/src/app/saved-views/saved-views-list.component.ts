@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { EmsBreadcrumb, EmsBreadcrumbsComponent, EmsButtonDirective, EmsChipComponent } from '@ems-management-consultants/ui';
+import { EmsmcBreadcrumb, EmsmcBreadcrumbsComponent, EmsmcButtonDirective, EmsmcChipComponent } from '@ems-management-consultants/ui';
 import { of } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { DashboardFilterContext } from '../dashboard/dashboard-filter-context';
@@ -21,7 +21,7 @@ interface Row {
   readonly updated: string;
 }
 
-const CRUMBS: EmsBreadcrumb[] = [{ label: 'Saved views' }];
+const CRUMBS: EmsmcBreadcrumb[] = [{ label: 'Saved views' }];
 
 function toRow(view: SavedViewSummaryDto): Row {
   return {
@@ -38,15 +38,15 @@ function toRow(view: SavedViewSummaryDto): Row {
 /** The views a user can open: the ones they made, and the ones shared with them. Row view models are built once, not in the template. */
 @Component({
   selector: 'app-saved-views-list',
-  imports: [EmsBreadcrumbsComponent, EmsButtonDirective, EmsChipComponent, LoadProblemComponent, RouterLink, SkeletonComponent],
+  imports: [EmsmcBreadcrumbsComponent, EmsmcButtonDirective, EmsmcChipComponent, LoadProblemComponent, RouterLink, SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="views" id="main-content">
-      <ems-breadcrumbs [items]="crumbs" />
+      <emsmc-breadcrumbs [items]="crumbs" />
       <header class="views__header">
         <h1 tabindex="-1">Saved views</h1>
         @if (canManage()) {
-          <a emsButton="filled" routerLink="/saved-views/new">Create a view</a>
+          <a emsmcButton="filled" routerLink="/saved-views/new">Create a view</a>
         }
       </header>
 
@@ -61,7 +61,7 @@ function toRow(view: SavedViewSummaryDto): Row {
             <h2>No saved views yet</h2>
             <p>Arrange the metrics you check most on one page and come back to it any time.</p>
             @if (canManage()) {
-              <a emsButton="filled" routerLink="/saved-views/new">Create a view</a>
+              <a emsmcButton="filled" routerLink="/saved-views/new">Create a view</a>
             } @else {
               <p class="views__note">Your account can't create views yet. Ask an administrator to give you the "Saved views: create, edit, delete and share" permission. Views shared with you will appear here.</p>
             }
@@ -76,7 +76,7 @@ function toRow(view: SavedViewSummaryDto): Row {
                 @for (row of mine(); track row.id) {
                   <li>
                     <a [routerLink]="['/saved-views', row.id]">{{ row.name }}</a>
-                    @if (row.fromEms) { <ems-chip state="neutral" size="sm" icon="star">From EMS</ems-chip> }
+                    @if (row.fromEms) { <emsmc-chip state="neutral" size="sm" icon="star">From EMS</emsmc-chip> }
                     <span class="views__meta">{{ row.widgets }} · {{ row.updated }}</span>
                     @if (row.description) { <span class="views__desc">{{ row.description }}</span> }
                   </li>
@@ -93,7 +93,7 @@ function toRow(view: SavedViewSummaryDto): Row {
                 @for (row of shared(); track row.id) {
                   <li>
                     <a [routerLink]="['/saved-views', row.id]">{{ row.name }}</a>
-                    <ems-chip state="info" size="sm" icon="share">Shared by {{ row.owner ?? 'a colleague' }}</ems-chip>
+                    <emsmc-chip state="info" size="sm" icon="share">Shared by {{ row.owner ?? 'a colleague' }}</emsmc-chip>
                     <span class="views__meta">{{ row.widgets }} · {{ row.updated }}</span>
                     @if (row.description) { <span class="views__desc">{{ row.description }}</span> }
                   </li>
@@ -121,13 +121,13 @@ function toRow(view: SavedViewSummaryDto): Row {
     }
     h1 {
       margin: 0;
-      font-size: var(--ems-font-size-title);
-      line-height: var(--ems-line-height-title);
-      font-weight: var(--ems-font-weight-heavy);
+      font-size: var(--emsmc-font-size-title);
+      line-height: var(--emsmc-line-height-title);
+      font-weight: var(--emsmc-font-weight-heavy);
     }
     h2 {
       margin: 0 0 0.5rem;
-      font-size: var(--ems-font-size-subheading);
+      font-size: var(--emsmc-font-size-subheading);
     }
     .views__list {
       list-style: none;
@@ -142,20 +142,20 @@ function toRow(view: SavedViewSummaryDto): Row {
       align-items: center;
       gap: 0.25rem 0.75rem;
       padding: 0.75rem 1rem;
-      background: var(--ems-surface-neutral-elevated);
+      background: var(--emsmc-surface-neutral-elevated);
       border-radius: 8px;
       overflow-wrap: anywhere;
     }
     .views__list a {
       font-weight: 600;
-      color: var(--ems-text-primary);
+      color: var(--emsmc-text-primary);
       min-height: 1.5rem;
     }
     .views__meta,
     .views__desc,
     .views__note {
-      font-size: var(--ems-font-size-small);
-      color: var(--ems-text-muted);
+      font-size: var(--emsmc-font-size-small);
+      color: var(--emsmc-text-muted);
     }
     .views__desc {
       flex-basis: 100%;
@@ -165,7 +165,7 @@ function toRow(view: SavedViewSummaryDto): Row {
       text-align: center;
     }
     .views__empty p {
-      color: var(--ems-text-muted);
+      color: var(--emsmc-text-muted);
     }
     @media (forced-colors: active) {
       .views__list li {

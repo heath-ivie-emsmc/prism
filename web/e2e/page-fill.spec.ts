@@ -8,7 +8,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await openDashboard(page);
 
     const box = await page.evaluate(() => {
-      const r = document.querySelector('.ems-ui--page')!.getBoundingClientRect();
+      const r = document.querySelector('.emsmc-page')!.getBoundingClientRect();
       return { x: r.x, y: r.y, width: r.width, viewport: innerWidth, fills: r.height >= innerHeight };
     });
 

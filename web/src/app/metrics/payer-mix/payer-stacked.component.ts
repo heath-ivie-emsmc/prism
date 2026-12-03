@@ -53,24 +53,24 @@ interface BarRow {
       }
     }
     .row__month {
-      font-weight: var(--ems-font-weight-bold);
+      font-weight: var(--emsmc-font-weight-bold);
     }
     .bar {
       display: flex;
       height: 2.25rem;
       overflow: hidden;
       border-radius: 6px;
-      box-shadow: inset 0 0 0 1px var(--ems-border-neutral-default);
+      box-shadow: inset 0 0 0 1px var(--emsmc-border-neutral-default);
     }
     .bar__segment {
       display: flex;
       align-items: center;
       justify-content: center;
       min-width: 0;
-      font-size: var(--ems-font-size-small);
-      font-weight: var(--ems-font-weight-bold);
+      font-size: var(--emsmc-font-size-small);
+      font-weight: var(--emsmc-font-weight-bold);
       /* A gap between neighbours so adjacent colors never run together. */
-      border-inline-end: 2px solid var(--ems-surface-neutral-default);
+      border-inline-end: 2px solid var(--emsmc-surface-neutral-default);
       overflow: hidden;
     }
     .bar__segment--drill {

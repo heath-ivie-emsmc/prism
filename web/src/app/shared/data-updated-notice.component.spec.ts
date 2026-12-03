@@ -3,7 +3,7 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
 import { describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../axe';
 import { AuthService } from '../auth/auth.service';
@@ -14,7 +14,7 @@ describe('DataUpdatedNoticeComponent', () => {
   function setup() {
     const announce = vi.fn().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
-      providers: [provideEmsUi(), provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: LiveAnnouncer, useValue: { announce } }],
+      providers: [provideEmsmcUi(), provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: LiveAnnouncer, useValue: { announce } }],
     });
     TestBed.inject(AuthService).refreshMe().subscribe();
     TestBed.inject(HttpTestingController)

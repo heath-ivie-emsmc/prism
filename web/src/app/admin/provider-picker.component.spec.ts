@@ -1,14 +1,14 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
 import { firstValueFrom } from 'rxjs';
 import { axeViolations } from '../axe';
 import { ProviderPickerComponent } from './provider-picker.component';
 
 function create() {
   TestBed.configureTestingModule({
-    providers: [provideEmsUi(), provideHttpClient(), provideHttpClientTesting()],
+    providers: [provideEmsmcUi(), provideHttpClient(), provideHttpClientTesting()],
   });
   const fixture = TestBed.createComponent(ProviderPickerComponent);
   fixture.detectChanges();

@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { provideEmsUi } from '@ems-management-consultants/ui';
+import { provideEmsmcUi } from '@ems-management-consultants/ui/setup';
 import { describe, expect, it } from 'vitest';
 import { axeViolations } from '../../axe';
 import { AuthService } from '../../auth/auth.service';
@@ -53,7 +53,7 @@ describe('PayerMixDetailComponent', () => {
     const [group, payerKey] = path!.split('/');
     TestBed.configureTestingModule({
       providers: [
-        provideEmsUi(),
+        provideEmsmcUi(),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
@@ -89,7 +89,7 @@ describe('PayerMixDetailComponent', () => {
     const { root } = await open();
 
     expect(root.querySelector('h1')!.textContent).toContain('Commercial payers, rotor wing');
-    const crumbs = root.querySelector('ems-breadcrumbs')!.textContent!;
+    const crumbs = root.querySelector('emsmc-breadcrumbs')!.textContent!;
     expect(crumbs).toContain('net cash');
     expect(crumbs).toContain('Rotor wing payer mix');
     expect(crumbs).toContain('Commercial');
