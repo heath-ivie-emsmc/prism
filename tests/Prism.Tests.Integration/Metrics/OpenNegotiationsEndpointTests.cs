@@ -239,7 +239,7 @@ public sealed class OpenNegotiationsEndpointTests : IDisposable
 
             OpenNegotiationsRow[] rows = Empty
                 ? []
-                : [new(new NegotiationTrack("commercial-ins-review-appeal", Name, "commercial ins review/appeal"), 3, 150m), new(NegotiationTrack.From("Second Level Appeal"), 1, 20.25m)];
+                : [new(new NegotiationGroup("commercial-ins-review-appeal", Name, "Commercial Ins Review/Appeal", null), 3, 150m), new(NegotiationGroup.From("Second Level Appeal"), 1, 20.25m)];
             return Task.FromResult(new OpenNegotiations(IOpenNegotiationsMetric.Definition, serviceLine, rows));
         }
     }

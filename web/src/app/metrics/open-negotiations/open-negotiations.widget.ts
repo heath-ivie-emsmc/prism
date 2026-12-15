@@ -4,11 +4,11 @@ import { NO_OPEN_NEGOTIATIONS, OPEN_NOW_NOTE, byCount, byTrackName } from './ope
 import { OpenNegotiationsDto } from './open-negotiations.dto';
 
 /**
- * Open negotiations for a Saved View widget. The column is ordered by claims, highest first; the table is A to Z by track with the total last, and each
- * track links to its claims only through the server-issued `claims` link. The figures are what is open now, so the period does not apply.
+ * Open negotiations for a Saved View widget. The column is ordered by claims, highest first; the table is A to Z by group (a configured track or step) with the total
+ * last, and each group links to its claims only through the server-issued `claims` link. The figures are what is open now, so the period does not apply.
  */
 export function fromOpenNegotiations(dto: OpenNegotiationsDto): WidgetData {
-  const caption = 'Open negotiations by track';
+  const caption = 'Open negotiations by group';
   const rows = dto.rows ?? [];
   if (rows.length === 0) {
     return {
@@ -30,12 +30,12 @@ export function fromOpenNegotiations(dto: OpenNegotiationsDto): WidgetData {
   const top = ranked[0]!;
   return {
     summary: limit(
-      `Open negotiations: ${whole(claims)} ${claims === 1 ? 'claim' : 'claims'} in ${rows.length === 1 ? '1 track' : `${rows.length} tracks`}, ${money(balance)} balance due. Most are in ${top.track.name}, with ${whole(top.claims)}.`,
+      `Open negotiations: ${whole(claims)} ${claims === 1 ? 'claim' : 'claims'} in ${rows.length === 1 ? '1 group' : `${rows.length} groups`}, ${money(balance)} balance due. Most are in ${top.track.name}, with ${whole(top.claims)}.`,
     ),
     table: {
       caption,
-      columns: ['Track', 'Claims', 'Balance due'],
-      rows: [...named.map((r) => [r.track.name, whole(r.claims), moneyExact(r.balanceDue)]), ['All tracks', whole(claims), moneyExact(balance)]],
+      columns: ['Group', 'Claims', 'Balance due'],
+      rows: [...named.map((r) => [r.track.name, whole(r.claims), moneyExact(r.balanceDue)]), ['All groups', whole(claims), moneyExact(balance)]],
     },
     rowLinks: [
       ...named.map((r) => {

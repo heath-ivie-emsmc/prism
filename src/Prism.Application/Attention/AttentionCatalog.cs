@@ -51,7 +51,7 @@ public static class AttentionCatalog
         new(Denied, "Denied", "Claims with a denial code and money still owed.", 1, AttentionPredicate.Denied),
         new(NeedsAttention, "Needs attention", "Denied claims, claims on hold, and claims in collections.", 2, AttentionPredicate.NeedsAttention),
         new(All, "All", "Every claim for the period.", 3, AttentionPredicate.All),
-        new(OpenNegotiations, "Open negotiations", "Claims in one configured negotiation track on the newest trip load.", 5, AttentionPredicate.InNegotiationTrack, AttentionScope.NewestLoad),
+        new(OpenNegotiations, "Open negotiations", "Claims in one configured negotiation group (a track or one step of a track) on the newest trip load.", 5, AttentionPredicate.InNegotiationTrack, AttentionScope.NewestLoad),
     ];
 
     /// <summary>The checks scoped by a month: the tabs on the review page and the checks the counts route counts.</summary>

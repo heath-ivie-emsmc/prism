@@ -27,7 +27,7 @@ integration test (see `MetricCatalogTests`). The table below is generated from t
 | `cash_contribution_by_division` | Cash | USD | both | air, ground, both | DailyLoad | Supported | none | yes | `cash-contribution-by-division/` | `CashContributionByDivision` |
 | `cash_contribution_by_payer` | Cash | USD | both | air, ground, both | DailyLoad | Supported | drill to `payer_mix_detail` (binds `payerGroup`) | yes | `cash-contribution-by-payer/` | `CashContributionByPayer` |
 | `transports_by_pickup_location` | Transports | transports | both | air, ground, both | DailyLoad | Supported | none | yes | `transports-by-pickup-location/` | `TransportsByPickupLocation` |
-| `open_negotiations` | Claims and AR | claims | both | air, ground, both | DailyLoad | Supported | none | yes | none | `OpenNegotiations` |
+| `open_negotiations` | Claims and AR | claims | both | air, ground, both | DailyLoad | Supported | none | yes | `open-negotiations/` | `OpenNegotiations` |
 | `payer_mix_detail` | Payers | transports | both | air, ground, both | DailyLoad | Supported | none | no | `payer-mix-detail/` | `PayerMixDetail` |
 | `what_changed` | Insights | text | both | air, ground, both | DailyLoad | Supported | none | no | none | `Insights` |
 <!-- generated:end -->

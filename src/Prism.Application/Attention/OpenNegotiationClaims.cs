@@ -3,7 +3,7 @@ using Prism.Application.Warehouse;
 
 namespace Prism.Application.Attention;
 
-public sealed record NegotiationClaimsFilter(NegotiationTrack Track, ServiceLineFilter ServiceLine, ReportingDivision? Division = null);
+public sealed record NegotiationClaimsFilter(NegotiationGroup Group, ServiceLineFilter ServiceLine, ReportingDivision? Division = null);
 
 public sealed record NegotiationClaim(
     long EncounterId,

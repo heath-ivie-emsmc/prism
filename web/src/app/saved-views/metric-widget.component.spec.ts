@@ -154,7 +154,7 @@ describe('MetricWidgetComponent', () => {
       expect(heads).toEqual([
         ['Air Ins Review/Appeal', null, null],
         ['Second Level Appeal', '/dashboard/needs-attention?check=open_negotiations&track=second-level-appeal', 'View the claims in Second Level Appeal'],
-        ['All tracks', null, null],
+        ['All groups', null, null],
       ]);
       expect(await axeViolations(root)).toEqual([]);
     });

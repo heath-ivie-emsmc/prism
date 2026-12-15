@@ -66,7 +66,7 @@ public sealed class DrillLinkBuilder
     public static LinkResponse? NegotiationsLink(ClaimsPrincipal user, string routeProviderId, NegotiationsLinkTarget target, string title)
     {
         if (!user.HasClaim(SessionTokenIssuer.PermissionsClaim, Permissions.ClaimsView)
-            || !IsGroupKey(target.TrackKey)
+            || !IsNegotiationGroupKey(target.TrackKey)
             || (target.DivisionKey is not null && (target.DivisionKey.Length > ReportingDivision.MaxKeyLength || !MetricEndpointSupport.DivisionKeyPattern().IsMatch(target.DivisionKey))))
         {
             return null;
@@ -116,6 +116,9 @@ public sealed class DrillLinkBuilder
             parts.Add($"{name}={Uri.EscapeDataString(value)}");
         }
     }
+
+    private static bool IsNegotiationGroupKey(string? value) =>
+        value is { Length: <= OpenNegotiationsOptions.MaxKeyLength } && MetricEndpointSupport.NegotiationGroupKeyPattern().IsMatch(value);
 
     private static bool IsGroupKey(string? value) => value is { Length: <= 40 } && MetricEndpointSupport.GroupKeyPattern().IsMatch(value);
 

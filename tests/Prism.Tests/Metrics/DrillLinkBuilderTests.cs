@@ -216,9 +216,20 @@ public sealed class DrillLinkBuilderTests
     [InlineData("Second Level Appeal")]
     [InlineData("second-level-appeal&division=x")]
     [InlineData("../x")]
-    [InlineData("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")]
+    [InlineData("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")]
     public void A_negotiations_link_is_left_out_for_a_track_key_the_route_would_refuse(string trackKey) =>
         Assert.Null(DrillLinkBuilder.NegotiationsLink(User(Permissions.ClaimsView), "100", new NegotiationsLinkTarget(trackKey, ServiceLineFilter.Both, null), "Whatever"));
+
+    [Fact]
+    public void A_negotiations_link_carries_a_step_group_key_up_to_the_longest_configurable_key()
+    {
+        string key = NegotiationGroup.From(new string('a', 32) + " > " + new string('b', 32)).Key;
+
+        LinkResponse? link = DrillLinkBuilder.NegotiationsLink(User(Permissions.ClaimsView), "100", new NegotiationsLinkTarget(key, ServiceLineFilter.Both, null), "Step");
+
+        Assert.Equal(OpenNegotiationsOptions.MaxKeyLength, key.Length);
+        Assert.Equal($"/api/v1/providers/100/claims/attention/open_negotiations?track={key}", link?.Href);
+    }
 
     [Theory]
     [InlineData("North Base")]

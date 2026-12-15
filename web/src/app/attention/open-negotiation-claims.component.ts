@@ -30,7 +30,7 @@ interface NegotiationsParams extends NegotiationsQuery {
 }
 
 /**
- * The open negotiations Attention Check: the claims in one negotiation track on the newest trip load. The filters come from the address the server-built
+ * The open negotiations Attention Check: the claims in one negotiation group (a configured track or one step of a track) on the newest trip load. The filters come from the address the server-built
  * link opened; the names shown come from the response. Rows are PHI: the parent shows this only to a user with the claims permission, and the API audits every read.
  */
 @Component({
@@ -74,7 +74,7 @@ interface NegotiationsParams extends NegotiationsQuery {
       } @else {
         <div class="table-wrap" role="region" tabindex="0" aria-labelledby="negotiations-title">
           <table class="table">
-            <caption class="cdk-visually-hidden">{{ heading() }}. Claims open in this track on the newest load, largest balance due first.</caption>
+            <caption class="cdk-visually-hidden">{{ heading() }}. Claims open in this group on the newest load, largest balance due first.</caption>
             <thead>
               <tr>
                 <th scope="col">Claim</th>
@@ -220,7 +220,7 @@ export class OpenNegotiationClaimsComponent {
   protected readonly labels = inject(DashboardFilterContext).labels;
 
   readonly providerId = input.required<string>();
-  /** A track key already checked by the page, or empty when the address had none. */
+  /** A group key (carried in the `track` parameter) already checked by the page, or empty when the address had none. */
   readonly track = input.required<string>();
   /** Air or ground from the link, or null for every Service Line. */
   readonly line = input<'air' | 'ground' | null>(null);

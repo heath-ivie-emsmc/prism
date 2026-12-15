@@ -13,6 +13,9 @@ internal static partial class MetricEndpointSupport
     [GeneratedRegex(@"^[a-z0-9-]{1,40}\z", RegexOptions.NonBacktracking | RegexOptions.CultureInvariant)]
     internal static partial Regex GroupKeyPattern();
 
+    [GeneratedRegex(@"^[a-z0-9-]{1,66}\z", RegexOptions.NonBacktracking | RegexOptions.CultureInvariant)]
+    internal static partial Regex NegotiationGroupKeyPattern();
+
     [GeneratedRegex(@"^[a-z0-9-]{1,60}\z", RegexOptions.NonBacktracking | RegexOptions.CultureInvariant)]
     internal static partial Regex DivisionKeyPattern();
 

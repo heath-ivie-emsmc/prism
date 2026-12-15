@@ -3,7 +3,7 @@ import { formatDate } from '../dashboard/dashboard-format';
 import { shortDate } from '../shared/data-through';
 import { downloadFailureMessage, formatMoney } from './attention';
 
-/** One claim in a negotiation track. Every field is PHI: it is shown, never logged or stored by the browser. */
+/** One claim in a negotiation group. Every field is PHI: it is shown, never logged or stored by the browser. */
 export interface NegotiationClaimDto {
   readonly id: string;
   readonly claimRef: string;
@@ -12,7 +12,7 @@ export interface NegotiationClaimDto {
   readonly payer: string;
   readonly payerCategory: string | null;
   readonly reportingDivision: string;
-  /** The configured track name. */
+  /** The configured name of the claim's track. */
   readonly track: string;
   readonly step: string;
   /** yyyy-MM-dd, or null when none is recorded. */
@@ -21,7 +21,7 @@ export interface NegotiationClaimDto {
   readonly balanceDue: number;
 }
 
-/** Response of GET .../claims/attention/open_negotiations: one track's claims on the newest trip load, with no month to choose. */
+/** Response of GET .../claims/attention/open_negotiations: one group's claims on the newest trip load, with no month to choose. */
 export interface NegotiationClaimsDto {
   readonly providerId: string;
   readonly check: 'open_negotiations';
@@ -41,7 +41,7 @@ export interface NegotiationClaimsDto {
   readonly divisionName?: string | null;
 }
 
-/** What the open negotiations check is asked about: one track and, optionally, the Service Line and the Reporting Division, as the server-built link gave them. */
+/** What the open negotiations check is asked about: one group (by its key, carried in `track`) and, optionally, the Service Line and the Reporting Division, as the server-built link gave them. */
 export interface NegotiationsQuery {
   readonly providerId: string;
   readonly track: string;
@@ -79,7 +79,7 @@ export function toNegotiationRow(claim: NegotiationClaimDto): NegotiationRowView
   };
 }
 
-/** "Open negotiations: Commercial Ins Review/Appeal". The track name comes from the response, never from the address. */
+/** "Open negotiations: Open Negotiation Submitted". The group name comes from the response, never from the address. */
 export function negotiationsHeading(dto: NegotiationClaimsDto | null): string {
   return dto?.track?.name ? `Open negotiations: ${dto.track.name}` : 'Open negotiations';
 }
@@ -94,14 +94,14 @@ export function negotiationsCount(dto: NegotiationClaimsDto | null): string {
 export function negotiationsScopeNote(dto: NegotiationClaimsDto | null): string {
   const load = shortDate(dto?.snapshotDate);
   const asOf = load ? `as of the load of ${load}` : 'as of the newest load';
-  return `What is open now: the claims in this track ${asOf}. The period does not apply.`;
+  return `What is open now: the claims in this group ${asOf}. The period does not apply.`;
 }
 
-/** The sentence shown instead of the list: no track in the address, or no claims. Empty when there are rows. */
+/** The sentence shown instead of the list: no group in the address, or no claims. Empty when there are rows. */
 export function negotiationsUnavailable(dto: NegotiationClaimsDto | null, hasTrack: boolean): string {
-  if (!hasTrack) return 'Choose a track on the Open negotiations card to see its claims.';
+  if (!hasTrack) return 'Choose a group on the Open negotiations card to see its claims.';
   if (!dto || dto.claims.length > 0) return '';
-  return dto.total > 0 ? 'There are no claims on this page.' : 'No claims are open in this track on the newest load.';
+  return dto.total > 0 ? 'There are no claims on this page.' : 'No claims are open in this group on the newest load.';
 }
 
 /** True for the API's refusal to list more than 10,000 matching claims. */
@@ -111,7 +111,7 @@ export function isTooManyClaims(error: unknown): boolean {
 
 /** How to narrow a list of more than 10,000 claims, naming the Reporting Division by the Provider's Label only when it is not already applied. */
 function negotiationsNarrowing(hasDivision: boolean, divisionTerm: string): string {
-  return hasDivision ? 'Choose a single Service Line on the dashboard, then open the track again.' : `Choose a ${divisionTerm.toLowerCase()} on the dashboard, then open the track again.`;
+  return hasDivision ? 'Choose a single Service Line on the dashboard, then open the group again.' : `Choose a ${divisionTerm.toLowerCase()} on the dashboard, then open the group again.`;
 }
 
 export function negotiationsTooManyMessage(hasDivision: boolean, divisionTerm: string): string {

@@ -26,7 +26,9 @@ public sealed class OpenNegotiationClaimsEndpointTests(PostgresFixture postgres)
     private const string Commercial = "commercial-ins-review-appeal";
     private const string SecondLevel = "second-level-appeal";
     private const string PatientMarker = "PATIENTCOLUMN";
-    private const string Tracks = "Commercial Ins Review/Appeal;Second Level Appeal;=Formula Track;@\"Quoted\" Track";
+    private const string FacilityOnHold = "facility-appeal--on-hold";
+    private const string LongKey = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa--bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    private const string Groups = "Commercial Ins Review/Appeal;Second Level Appeal;=Formula Track;@\"Quoted\" Track;Facility Appeal > On Hold;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa > bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
     private static readonly SemaphoreSlim SeedLock = new(1, 1);
     private static readonly string[] WithClaims = [Permissions.App, Permissions.DashboardView, Permissions.ClaimsView];
     private static readonly string[] WithoutClaims = [Permissions.App, Permissions.DashboardView, Permissions.ViewsManage];
@@ -75,7 +77,7 @@ public sealed class OpenNegotiationClaimsEndpointTests(PostgresFixture postgres)
 
     private static FakeProviderResolver Providers() => new(new Dictionary<int, int> { [100] = 2274 });
 
-    private static IOptions<OpenNegotiationsOptions> TrackOptions() => Options.Create(new OpenNegotiationsOptions { Tracks = Tracks });
+    private static IOptions<OpenNegotiationsOptions> GroupOptions() => Options.Create(new OpenNegotiationsOptions { Groups = Groups });
 
     private async Task<AuthTestFactory> NewFactoryAsync(int maxRows = 10_000, bool failReads = false)
     {
@@ -90,11 +92,11 @@ public sealed class OpenNegotiationClaimsEndpointTests(PostgresFixture postgres)
             services.AddSingleton<IProviderDivisionDirectory>(new FakeDivisions());
             services.RemoveAll<IDataThroughReader>();
             services.AddSingleton<IDataThroughReader>(new FixedDataThrough());
-            services.PostConfigure<OpenNegotiationsOptions>(options => options.Tracks = Tracks);
+            services.PostConfigure<OpenNegotiationsOptions>(options => options.Groups = Groups);
             if (failReads)
             {
                 services.RemoveAll<IOpenNegotiationClaims>();
-                services.AddSingleton<IOpenNegotiationClaims>(new FailingAfterRead(new OpenNegotiationClaimsReader(warehouse, Providers(), TrackOptions())));
+                services.AddSingleton<IOpenNegotiationClaims>(new FailingAfterRead(new OpenNegotiationClaimsReader(warehouse, Providers(), GroupOptions())));
             }
         });
         factory.Directory.Providers.Clear();
@@ -159,16 +161,63 @@ public sealed class OpenNegotiationClaimsEndpointTests(PostgresFixture postgres)
     {
         using AuthTestFactory factory = await NewFactoryAsync();
         NpgsqlWarehouse warehouse = await SeedAsync();
-        var metric = new OpenNegotiationsMetric(warehouse, Providers(), TrackOptions());
+        var metric = new OpenNegotiationsMetric(warehouse, Providers(), GroupOptions());
         ReportingDivision? division = divisionKey is null ? null : FakeDivisions.All.Single(d => d.Key == divisionKey);
 
         OpenNegotiations figures = await metric.GetOpenNegotiationsAsync(100, line, division, TestContext.Current.CancellationToken);
-        OpenNegotiationsRow row = Assert.Single(figures.Rows, r => r.Track.Key == Commercial);
+        OpenNegotiationsRow row = Assert.Single(figures.Rows, r => r.Group.Key == Commercial);
         (HttpStatusCode status, string text, _) = await RequestAsync(factory, $"{Base}?track={Commercial}{query}", WithClaims);
 
         Assert.Equal(HttpStatusCode.OK, status);
         JsonElement body = JsonElement.Parse(text);
         Assert.Equal((row.Claims, row.BalanceDue), (body.GetProperty("total").GetInt32(), body.GetProperty("balanceDue").GetDecimal()));
+    }
+
+    [Theory]
+    [InlineData(Commercial)]
+    [InlineData(FacilityOnHold)]
+    public async Task The_list_and_export_counts_equal_the_metrics_row_for_a_whole_track_group_and_a_step_group(string key)
+    {
+        using AuthTestFactory factory = await NewFactoryAsync();
+        NpgsqlWarehouse warehouse = await SeedAsync();
+        var metric = new OpenNegotiationsMetric(warehouse, Providers(), GroupOptions());
+
+        OpenNegotiations figures = await metric.GetOpenNegotiationsAsync(100, ServiceLineFilter.Both, null, TestContext.Current.CancellationToken);
+        OpenNegotiationsRow row = Assert.Single(figures.Rows, r => r.Group.Key == key);
+        (_, string text, _) = await RequestAsync(factory, $"{Base}?track={key}", WithClaims);
+        (HttpStatusCode exportStatus, string csv, _) = await RequestAsync(factory, $"{Base}/export?track={key}", WithClaims);
+
+        JsonElement body = JsonElement.Parse(text);
+        Assert.Equal((row.Claims, row.BalanceDue), (body.GetProperty("total").GetInt32(), body.GetProperty("balanceDue").GetDecimal()));
+        Assert.Equal(HttpStatusCode.OK, exportStatus);
+        Assert.Equal(row.Claims, csv.Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Length - 1);
+    }
+
+    [Fact]
+    public async Task A_step_group_lists_only_the_claims_at_that_step_named_by_the_step_with_the_configured_track_and_audits_its_key()
+    {
+        using AuthTestFactory factory = await NewFactoryAsync();
+
+        (HttpStatusCode status, string text, _) = await RequestAsync(factory, $"{Base}?track={FacilityOnHold}", WithClaims);
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        JsonElement body = JsonElement.Parse(text);
+        Assert.Equal((FacilityOnHold, "On Hold"), (body.GetProperty("track").GetProperty("key").GetString(), body.GetProperty("track").GetProperty("name").GetString()));
+        JsonElement claim = Assert.Single(body.GetProperty("claims").EnumerateArray());
+        Assert.Equal(("G-1006", "Facility Appeal", "On Hold"), (claim.GetProperty("claimRef").GetString(), claim.GetProperty("track").GetString(), claim.GetProperty("step").GetString()));
+        Assert.Equal(new AuditCall(100, 7, AuditActions.ClaimsList, "open_negotiations", "202612", 1, FacilityOnHold), Assert.Single(factory.Audit.Calls));
+    }
+
+    [Fact]
+    public async Task A_configured_group_key_of_the_longest_length_is_accepted()
+    {
+        using AuthTestFactory factory = await NewFactoryAsync();
+
+        (HttpStatusCode status, string text, _) = await RequestAsync(factory, $"{Base}?track={LongKey}", WithClaims);
+
+        Assert.Equal(OpenNegotiationsOptions.MaxKeyLength, LongKey.Length);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal((LongKey, 0), (JsonElement.Parse(text).GetProperty("track").GetProperty("key").GetString(), JsonElement.Parse(text).GetProperty("total").GetInt32()));
     }
 
     [Fact]
@@ -256,6 +305,9 @@ public sealed class OpenNegotiationClaimsEndpointTests(PostgresFixture postgres)
     [InlineData("track=Commercial%20Ins%20Review%2FAppeal")]
     [InlineData("track=COMMERCIAL-INS-REVIEW-APPEAL")]
     [InlineData("track=facility-appeal")]
+    [InlineData("track=on-hold")]
+    [InlineData("track=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa--bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")]
+    [InlineData("track=facility-appeal-on-hold")]
     [InlineData("track=phitrackmarker")]
     [InlineData("track=commercial-ins-review-appeal%27%20OR%20%271%27%3D%271")]
     [InlineData("track=commercial-ins-review-appeal-zz-marker-zz-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy")]

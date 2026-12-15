@@ -12,25 +12,19 @@ public sealed class OpenNegotiationClaimsReader(IWarehouse warehouse, IWarehouse
 
     internal static readonly string ClaimsSql =
         $"""
-        WITH flagged AS (
-            SELECT encounter_id,
-                   COALESCE(NULLIF(trim(run_number), ''), encounter_id::text) AS claim_ref,
-                   dos::date AS service_date,
-                   {Clean("prim_pay", "Not recorded")} AS payer,
-                   {CleanOrNull("prim_pay_category")} AS payer_category,
-                   {Clean(DivisionSql.NormalizedName, "Not recorded")} AS division,
-                   {Clean("step", "Not recorded")} AS step,
-                   last_event_date::date AS last_action_date,
-                   COALESCE(balance_due, 0) AS balance_due,
-                   {ClaimAttentionSql.OwedBalance} AS owed
-            FROM {ClaimAttentionSql.Table}
-            WHERE {TripSql.LatestLoad}
-              AND {TripSql.ServiceLine}
-              AND {DivisionSql.Filter}
-              AND {NegotiationSql.InTrack}
+        WITH {NegotiationSql.ScopedClaims},
+        matched AS (
+            SELECT negotiation_claim.encounter_id, negotiation_claim.owed
+            FROM negotiation_claim
+            {NegotiationSql.GroupJoin}
         ),
         summed AS (
-            SELECT COUNT(*) AS total, COALESCE(SUM(owed), 0) AS balance FROM flagged
+            SELECT COUNT(*) AS total, COALESCE(SUM(owed), 0) AS balance FROM matched
+        ),
+        flagged AS (
+            SELECT {ClaimColumns()}
+            FROM matched
+            JOIN {ClaimAttentionSql.Table} AS claim_source ON claim_source.encounter_id = matched.encounter_id AND {NegotiationSql.Scope}
         ),
         paged AS (
             SELECT encounter_id, claim_ref, service_date, payer, payer_category, division, step, last_action_date, balance_due
@@ -49,9 +43,9 @@ public sealed class OpenNegotiationClaimsReader(IWarehouse warehouse, IWarehouse
 
     public Task<NegotiationClaims> GetClaimsAsync(int providerId, NegotiationClaimsFilter filter, AttentionPage? page, CancellationToken cancellationToken)
     {
-        if (!options.Value.Configured().Any(track => string.Equals(track.Key, filter.Track.Key, StringComparison.Ordinal)))
+        if (!options.Value.Configured().Contains(filter.Group))
         {
-            throw new ArgumentOutOfRangeException(nameof(filter), "The track is not a configured negotiation track.");
+            throw new ArgumentOutOfRangeException(nameof(filter), "The group is not a configured negotiation group.");
         }
 
         return RunAsync(providerId, filter, page, cancellationToken);
@@ -65,10 +59,10 @@ public sealed class OpenNegotiationClaimsReader(IWarehouse warehouse, IWarehouse
             ["include_air"] = filter.ServiceLine is ServiceLineFilter.Both or ServiceLineFilter.Air,
             ["include_ground"] = filter.ServiceLine is ServiceLineFilter.Both or ServiceLineFilter.Ground,
             [DivisionSql.Parameter] = filter.Division?.Name ?? string.Empty,
-            [NegotiationSql.TracksParameter] = new[] { filter.Track.MatchName },
             ["page_size"] = page?.Size,
             ["page_offset"] = page is null ? 0 : (page.Number - 1) * page.Size,
         };
+        NegotiationSql.AddGroups(parameters, [filter.Group]);
 
         IReadOnlyList<Row> rows = await warehouse.QueryAsync(new WarehouseQuery(ClaimsSql, parameters) { Name = "OpenNegotiationClaims" }, ReadRow, cancellationToken);
         if (rows.Count == 0)
@@ -85,6 +79,19 @@ public sealed class OpenNegotiationClaimsReader(IWarehouse warehouse, IWarehouse
         NegotiationClaim[] claims = [.. rows.Where(r => r.Claim is not null).Select(r => r.Claim!)];
         return new NegotiationClaims(first.LoadDate, claims, (int)first.Total, first.Balance);
     }
+
+    private static string ClaimColumns() =>
+        $"""
+        matched.encounter_id,
+                       COALESCE(NULLIF(trim(run_number), ''), claim_source.encounter_id::text) AS claim_ref,
+                       dos::date AS service_date,
+                       {Clean("prim_pay", "Not recorded")} AS payer,
+                       {CleanOrNull("prim_pay_category")} AS payer_category,
+                       {Clean(DivisionSql.NormalizedName, "Not recorded")} AS division,
+                       {Clean("step", "Not recorded")} AS step,
+                       last_event_date::date AS last_action_date,
+                       COALESCE(balance_due, 0) AS balance_due
+        """;
 
     private static string CleanOrNull(string column) =>
         $"NULLIF(btrim(left(btrim(regexp_replace(left({column}, 2000), '[[:cntrl:][:space:]]+', ' ', 'g')), {MaxTextLength})), '')";

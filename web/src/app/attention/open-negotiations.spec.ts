@@ -49,9 +49,9 @@ describe('open negotiations helpers', () => {
   });
 
   it('explains each empty state', () => {
-    expect(negotiationsUnavailable(DTO, false)).toContain('Choose a track');
+    expect(negotiationsUnavailable(DTO, false)).toContain('Choose a group');
     expect(negotiationsUnavailable(DTO, true)).toBe('');
-    expect(negotiationsUnavailable({ ...DTO, claims: [], total: 0 }, true)).toContain('No claims are open in this track');
+    expect(negotiationsUnavailable({ ...DTO, claims: [], total: 0 }, true)).toContain('No claims are open in this group');
     expect(negotiationsUnavailable({ ...DTO, claims: [] }, true)).toContain('no claims on this page');
   });
 
@@ -168,9 +168,9 @@ describe('NeedsAttentionComponent with the open negotiations check', () => {
 
   it('drops a malformed track or division from the address: nothing is asked without a track, and a bad division is never sent', async () => {
     const bad = await open('check=open_negotiations&track=Commercial%20Ins');
-    expect(bad.root.textContent).toContain('Choose a track');
+    expect(bad.root.textContent).toContain('Choose a group');
     expect(bad.http.match((r) => r.url === LIST)).toHaveLength(0);
-    expect(crumbsOf(bad.root)[2]).toEqual(['Track', null]);
+    expect(crumbsOf(bad.root)[2]).toEqual(['Group', null]);
     TestBed.resetTestingModule();
 
     const { http, fixture } = start('check=open_negotiations&track=a&division=north%20base&line=both', ALLOWED);
@@ -216,7 +216,7 @@ describe('NeedsAttentionComponent with the open negotiations check', () => {
   it('says there are no claims in the track when the list is empty', async () => {
     const { root } = await open('check=open_negotiations&track=a', ALLOWED, { ...DTO, claims: [], total: 0, balanceDue: 0 });
 
-    expect(root.textContent).toContain('No claims are open in this track');
+    expect(root.textContent).toContain('No claims are open in this group');
     expect(root.querySelector('table')).toBeNull();
   });
 });

@@ -195,8 +195,8 @@ public sealed class CachedCashContributionByPayerMetric(ICashContributionByPayer
 
 public sealed class CachedOpenNegotiationsMetric(IOpenNegotiationsMetric inner, IMetricCache cache, IOptions<OpenNegotiationsOptions> options) : IOpenNegotiationsMetric
 {
-    private readonly string trackDigest = options.Value.TrackDigest();
+    private readonly string groupDigest = options.Value.GroupDigest();
 
     public Task<OpenNegotiations> GetOpenNegotiationsAsync(int providerId, ServiceLineFilter serviceLine, ReportingDivision? division, CancellationToken cancellationToken) =>
-        cache.Cached(IOpenNegotiationsMetric.Definition, providerId, serviceLine, ct => inner.GetOpenNegotiationsAsync(providerId, serviceLine, division, ct), cancellationToken, serviceLine, division?.Key, trackDigest);
+        cache.Cached(IOpenNegotiationsMetric.Definition, providerId, serviceLine, ct => inner.GetOpenNegotiationsAsync(providerId, serviceLine, division, ct), cancellationToken, serviceLine, division?.Key, groupDigest);
 }

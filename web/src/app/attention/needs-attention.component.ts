@@ -27,7 +27,7 @@ import { AttentionSummaryComponent } from './attention-summary.component';
 import { OpenNegotiationClaimsComponent } from './open-negotiation-claims.component';
 import { SendToCseData, SendToCseDrawerComponent } from './send-to-cse-drawer.component';
 
-/** The Metric page of open negotiations: its table links each track to its claims. */
+/** The Metric page of open negotiations: its table links each group to its claims. */
 const OPEN_NEGOTIATIONS_VIEW = '/dashboard/metrics/open_negotiations';
 
 interface ClaimsParams extends AttentionQuery {
@@ -474,11 +474,11 @@ export class NeedsAttentionComponent {
 
   protected readonly crumbs = computed<EmsBreadcrumb[]>(() => (this.negotiations() ? this.negotiationsTrail() : [{ label: 'Dashboard', link: '/dashboard', icon: 'home' }, { label: 'Needs attention' }]));
 
-  /** Dashboard, then Open negotiations (its own page, on the link's Service Line), then the track. The track name comes from the response, never from the address. */
+  /** Dashboard, then Open negotiations (its own page, on the link's Service Line), then the group. The group name comes from the response, never from the address. */
   private readonly negotiationsTrail = computed<EmsBreadcrumb[]>(() => {
     const metric = this.router.createUrlTree([OPEN_NEGOTIATIONS_VIEW], { queryParams: { line: this.negotiationsLine() ?? 'all' } });
     const name = this.negotiationsView()?.dto()?.track?.name;
-    return [{ label: 'Dashboard', link: '/dashboard', icon: 'home' }, { label: 'Open negotiations', link: metric as unknown as string }, { label: name ?? 'Track' }];
+    return [{ label: 'Dashboard', link: '/dashboard', icon: 'home' }, { label: 'Open negotiations', link: metric as unknown as string }, { label: name ?? 'Group' }];
   });
 
   constructor() {

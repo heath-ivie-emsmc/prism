@@ -10,13 +10,15 @@ internal static class OpenNegotiationsEndpoints
     public static void Map(RouteGroupBuilder group) =>
         group.MapGet("/open-negotiations", Route)
             .WithName("GetOpenNegotiations")
-            .WithSummary("Open negotiations by track")
+            .WithSummary("Open negotiations by configured group")
             .WithDescription(
-                "Claims in the configured negotiation tracks (`OpenNegotiations:Tracks`) on the newest trip load: one row per track that has claims, with its `track` (`key` and display `name`), `claims` and `balanceDue` (USD, positive balances only, so a credit never reduces it). "
-                + "A claim is in a track when its track name, cleaned and trimmed, equals a configured name ignoring case. Each claim has one current track, so rows never overlap, and `total` is computed from the rows. "
-                + "Rows are ordered by `claims`, highest first. A Provider with no claims in any configured track has no rows and a zero total. The figures are what is open now, so no period applies. "
+                "Claims in the configured negotiation groups (`OpenNegotiations:Groups`) on the newest trip load: one row per group that has claims, with the group in `track` (`key` and display `name`), `claims` and `balanceDue` (USD, positive balances only, so a credit never reduces it). "
+                + "A group is either a whole track or one step of a track (`track > step`); its name is the track name for a whole track and the step name for a step, followed by its track in parentheses (`Step (Track)`) when the step name would repeat another group's name; names always come from configuration. "
+                + "A claim is in a group when its track name, cleaned and trimmed, equals the group's track ignoring case and, for a step group, its step name equals the group's step the same way. A track not configured, or a step of it not configured, is not counted. "
+                + "Each claim has one current track and step and a whole track and its steps are never configured together, so rows never overlap, and `total` is computed from the rows. "
+                + "Rows are ordered by `claims`, highest first. A Provider with no claims in any configured group has no rows and a zero total. The figures are what is open now, so no period applies. "
                 + "`serviceLine` is `all` (default), `air` or `ground`. `division` limits the figures to one Reporting Division, using a `key` from the divisions route; an unknown key is a 400. "
-                + "Each row's `links` holds a `claims` link to the track's claim list, issued only to a caller with the claims permission; without it `links` is empty. "
+                + "Each row's `links` holds a `claims` link to the group's claim list, issued only to a caller with the claims permission; without it `links` is empty. "
                 + "Aggregates only: no patient, claim or payer detail. Returns 404 when the Provider is not one the caller may read in full.")
             .Produces<OpenNegotiationsResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -63,8 +65,8 @@ internal static class OpenNegotiationsEndpoints
 
     private static OpenNegotiationsRowResponse RowOf(OpenNegotiationsRow row, ClaimsPrincipal user, string routeProviderId, ServiceLineFilter serviceLine, ReportingDivision? division)
     {
-        LinkResponse? claims = DrillLinkBuilder.NegotiationsLink(user, routeProviderId, new NegotiationsLinkTarget(row.Track.Key, serviceLine, division?.Key), row.Track.Name);
-        return new OpenNegotiationsRowResponse(new NegotiationTrackResponse(row.Track.Key, row.Track.Name), row.Claims, row.BalanceDue)
+        LinkResponse? claims = DrillLinkBuilder.NegotiationsLink(user, routeProviderId, new NegotiationsLinkTarget(row.Group.Key, serviceLine, division?.Key), row.Group.Name);
+        return new OpenNegotiationsRowResponse(new NegotiationTrackResponse(row.Group.Key, row.Group.Name), row.Claims, row.BalanceDue)
         {
             Links = claims is null ? [] : [claims],
         };

@@ -186,8 +186,8 @@ export async function openNeedsAttention(page: Page, query = 'check=denied&perio
 }
 
 /**
- * The dashboard with the Open negotiations card in a given state: `ready` (four tracks, each linked), `noLinks` (a user without the claims permission: the
- * API issues no links), `empty` (no configured track has claims) or `fail` (503 with server text that must not be shown).
+ * The dashboard with the Open negotiations card in a given state: `ready` (four groups, each linked), `noLinks` (a user without the claims permission: the
+ * API issues no links), `empty` (no configured group has claims) or `fail` (503 with server text that must not be shown).
  */
 export async function openDashboardNegotiations(page: Page, state: 'ready' | 'noLinks' | 'empty' | 'fail' = 'ready'): Promise<void> {
   const route = /\/api\/v1\/providers\/[^/]+\/metrics\/net-collections\/open-negotiations(\?.*)?$/;
@@ -207,15 +207,15 @@ export async function openDashboardNegotiations(page: Page, state: 'ready' | 'no
 }
 
 /**
- * The open negotiations check on the claims review page, as a track link opens it. `state`: `ready` (four claims, one with markup in its payer),
- * `division` (with a division whose name is hostile text), `empty` (no claims in the track), `noTrack` (no track in the address, so nothing is asked),
+ * The open negotiations check on the claims review page, as a group link opens it. `state`: `ready` (four claims, one with markup in its payer),
+ * `division` (with a division whose name is hostile text), `empty` (no claims in the group), `noTrack` (no group in the address, so nothing is asked),
  * `noClaims` (a user without the claims permission: nothing is asked), `fail` (503 with server text that must not be shown) or `tooMany` (422: more than 10,000).
  */
 export async function openOpenNegotiations(page: Page, state: 'ready' | 'division' | 'empty' | 'noTrack' | 'noClaims' | 'fail' | 'tooMany' = 'ready'): Promise<void> {
   const route = /\/api\/v1\/providers\/[^/]+\/claims\/attention\/open_negotiations(\?.*)?$/;
   if (state === 'empty') {
     await page.route(route, (r) =>
-      r.fulfill({ json: { providerId: '526', check: 'open_negotiations', track: { key: 'second-level-appeal', name: 'Second Level Appeal' }, serviceLine: 'air', snapshotDate: '2026-11-22', dataThrough: '2026-11-22', total: 0, balanceDue: 0, page: 1, pageSize: 25, claims: [] } }),
+      r.fulfill({ json: { providerId: '526', check: 'open_negotiations', track: { key: 'balance-billing-appeal', name: 'Balance Billing Appeal' }, serviceLine: 'air', snapshotDate: '2026-11-22', dataThrough: '2026-11-22', total: 0, balanceDue: 0, page: 1, pageSize: 25, claims: [] } }),
     );
   }
   if (state === 'fail') {
@@ -229,11 +229,11 @@ export async function openOpenNegotiations(page: Page, state: 'ready' | 'divisio
     await page.route('**/api/v1/me', (r) => r.fulfill({ json: { ...MOCK_ME, providers } }));
   }
   const addresses: Record<string, string> = {
-    division: 'check=open_negotiations&track=commercial-ins-review-appeal&line=air&division=x-img',
-    empty: 'check=open_negotiations&track=second-level-appeal&line=air',
+    division: 'check=open_negotiations&track=idr-claim-processing--open-negotiation-submitted&line=air&division=x-img',
+    empty: 'check=open_negotiations&track=balance-billing-appeal&line=air',
     noTrack: 'check=open_negotiations',
   };
-  await page.goto(`/dashboard/needs-attention?${addresses[state] ?? 'check=open_negotiations&track=commercial-ins-review-appeal&line=air'}`);
+  await page.goto(`/dashboard/needs-attention?${addresses[state] ?? 'check=open_negotiations&track=idr-claim-processing--open-negotiation-submitted&line=air'}`);
   await page.locator('app-needs-attention h1').waitFor();
   const shown: Record<string, string> = {
     noClaims: 'app-needs-attention .claims__note',

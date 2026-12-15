@@ -25,14 +25,14 @@ public sealed class OpenNegotiationClaimsSqlTests
     }
 
     [Fact]
-    public void The_query_uses_the_metrics_scope_and_the_shared_track_predicate()
+    public void The_query_uses_the_metrics_scope_and_the_shared_group_predicate()
     {
         string sql = OpenNegotiationClaimsReader.ClaimsSql;
 
         Assert.Contains(TripSql.LatestLoad, sql, StringComparison.Ordinal);
         Assert.Contains(TripSql.ServiceLine, sql, StringComparison.Ordinal);
         Assert.Contains(DivisionSql.Filter, sql, StringComparison.Ordinal);
-        Assert.Contains(NegotiationSql.InTrack, sql, StringComparison.Ordinal);
+        Assert.Contains(NegotiationSql.GroupJoin, sql, StringComparison.Ordinal);
         Assert.Contains(ClaimAttentionSql.OwedBalance, sql, StringComparison.Ordinal);
     }
 
@@ -56,7 +56,7 @@ public sealed class OpenNegotiationClaimsSqlTests
 
     [Fact]
     public void The_query_never_returns_the_warehouse_track_text() =>
-        Assert.DoesNotMatch(@"\btrack\b", OpenNegotiationClaimsReader.ClaimsSql.Replace(NegotiationSql.InTrack, "", StringComparison.Ordinal));
+        Assert.DoesNotMatch(@"\btrack\b", OpenNegotiationClaimsReader.ClaimsSql.Replace(NegotiationSql.TrackMatch, "", StringComparison.Ordinal));
 
     [Fact]
     public void The_query_orders_by_balance_due_then_claim_reference()

@@ -700,7 +700,7 @@ export const CATALOG = {
     available('cash_contribution_by_aircraft', 'Cash contribution by aircraft', 'The change in net cash for each tail number, adding up to the total change.', 'USD', 'fleet', [TABLE(true), COLUMN(false)]),
     available('cash_contribution_by_division', 'Cash contribution by reporting division', 'The change in net cash for each reporting division, adding up to the total change.', 'USD', 'fleet', [TABLE(true), COLUMN(false)]),
     available('cash_contribution_by_payer', 'Cash contribution by payer', 'The change in net cash for each payer group, adding up to the total change.', 'USD', 'payer', [TABLE(true), COLUMN(false)]),
-    { ...available('open_negotiations', 'Open negotiations', 'Claims open in the configured negotiation tracks, with the balance due in each.', 'claims', 'claims', [TILE(true), COLUMN(false), TABLE(false)]), dimensions: ['serviceLine', 'division'] },
+    { ...available('open_negotiations', 'Open negotiations', 'Claims in the configured negotiation groups (whole tracks or single steps of a track) on the newest load, with the count and the positive balance due per group.', 'claims', 'claims', [TILE(true), COLUMN(false), TABLE(false)]), dimensions: ['serviceLine', 'division'] },
     { ...planned('what_changed', 'What changed', 'A written summary of the findings behind a change in net cash.', 'text', 'insights'), status: 'available' },
     planned('ar_days', 'AR days', 'Days in accounts receivable, with the trend.', 'days', 'claims'),
     planned('denied_claims', 'Denied claims', 'Denied claims with payer, reason and deadline.', 'claims', 'claims', true),
@@ -841,19 +841,19 @@ function negotiationLinks(track: string, serviceLine: string | null, division: s
   return [{ rel: 'claims', href: `/api/v1/providers/526/claims/attention/open_negotiations?${query}`, title: 'Open negotiations' }];
 }
 
-/** The open negotiations tracks the mocked API answers with, highest count first, as the API orders them. */
+/** The open negotiations groups the mocked API answers with (three steps of IDR Claim Processing and one whole track), highest count first, as the API orders them. */
 export const NEGOTIATION_TRACKS = [
-  { key: 'commercial-ins-review-appeal', name: 'Commercial Ins Review/Appeal', claims: 14, balanceDue: 186_420.75 },
-  { key: 'air-ins-review-appeal', name: 'Air Ins Review/Appeal', claims: 9, balanceDue: 241_300 },
-  { key: 'medicaid-review-appeal', name: 'Medicaid Review/Appeal', claims: 6, balanceDue: 12_840.5 },
-  { key: 'second-level-appeal', name: 'Second Level Appeal', claims: 2, balanceDue: 3_100 },
+  { key: 'idr-claim-processing--open-negotiation-submitted', name: 'Open Negotiation Submitted', claims: 14, balanceDue: 186_420.75 },
+  { key: 'idr-claim-processing--idr-submitted', name: 'IDR Submitted', claims: 9, balanceDue: 241_300 },
+  { key: 'idr-claim-processing--notice-of-offer-received', name: 'Notice of Offer Received', claims: 6, balanceDue: 12_840.5 },
+  { key: 'balance-billing-appeal', name: 'Balance Billing Appeal', claims: 2, balanceDue: 3_100 },
 ];
 
 /** The open negotiations Metric for the Service Line and division asked. */
 export function openNegotiationsFor(serviceLine: string | null, division: string | null, links = true) {
   const rows = NEGOTIATION_TRACKS.map((t) => ({ track: { key: t.key, name: t.name }, claims: t.claims, balanceDue: t.balanceDue, links: links ? negotiationLinks(t.key, serviceLine, division) : [] }));
   return {
-    metric: { key: 'open_negotiations', name: 'Open negotiations', description: 'Claims open in the configured negotiation tracks, with the balance due in each.', unit: 'claims' },
+    metric: { key: 'open_negotiations', name: 'Open negotiations', description: 'Claims in the configured negotiation groups (whole tracks or single steps of a track) on the newest load, with the count and the positive balance due per group.', unit: 'claims' },
     providerId: '526',
     serviceLine: serviceLine ?? 'all',
     rows,
@@ -866,7 +866,7 @@ export function openNegotiationsFor(serviceLine: string | null, division: string
 
 const negotiationClaim = (id: number, over: Record<string, unknown> = {}) => ({
   id: String(id), claimRef: `RW-77${id}`, serviceDate: '2026-09-14', payer: 'AETNA', payerCategory: 'Commercial', reportingDivision: 'Sky Harbor base',
-  track: 'Commercial Ins Review/Appeal', step: 'Sent Appeal Letter', lastActionDate: '2026-11-18', balanceDue: 18_400, ...over,
+  track: 'IDR Claim Processing', step: 'Open Negotiation Submitted', lastActionDate: '2026-11-18', balanceDue: 18_400, ...over,
 });
 
 /** The claims of one track, largest balance due first: one with markup in its payer, one with no date of service, step or last action. */
@@ -877,13 +877,13 @@ export const NEGOTIATION_CLAIMS = [
   negotiationClaim(4, { payerCategory: null, balanceDue: 0 }),
 ];
 
-/** The open negotiations claim list for a track from the address, as the API answers on the newest trip load. */
+/** The open negotiations claim list for a group from the address, as the API answers on the newest trip load. */
 export function negotiationClaimsFor(track: string, division: string | null, serviceLine: string | null = null) {
   const known = NEGOTIATION_TRACKS.find((t) => t.key === track);
   return {
     providerId: '526', check: 'open_negotiations', track: { key: track, name: known?.name ?? track }, serviceLine: serviceLine ?? 'all', snapshotDate: DATA_THROUGH, dataThrough: DATA_THROUGH,
     total: NEGOTIATION_CLAIMS.length, balanceDue: NEGOTIATION_CLAIMS.reduce((sum, c) => sum + c.balanceDue, 0), page: 1, pageSize: 25,
-    claims: NEGOTIATION_CLAIMS.map((c) => ({ ...c, track: known?.name ?? track })),
+    claims: NEGOTIATION_CLAIMS.map((c) => (track === 'balance-billing-appeal' ? { ...c, track: 'Balance Billing Appeal' } : c)),
     division, divisionName: division ? (division === 'x-img' ? HOSTILE_NAME : 'Sky Harbor base') : null,
   };
 }

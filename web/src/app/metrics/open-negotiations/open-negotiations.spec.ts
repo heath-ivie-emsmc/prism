@@ -34,6 +34,12 @@ describe('negotiationsRoute', () => {
     });
   });
 
+  it('accepts a step group key up to the longest key the API issues', () => {
+    const key = `${'a'.repeat(32)}--${'b'.repeat(32)}`;
+
+    expect(negotiationsRoute(claimsLink(key))!.queryParams['track']).toBe(key);
+  });
+
   it('ignores a link that is not an open negotiations link the API issues', () => {
     for (const href of [
       'https://evil.example/api/v1/providers/526/claims/attention/open_negotiations?track=a',
@@ -41,7 +47,7 @@ describe('negotiationsRoute', () => {
       '/api/v1/providers/526/claims/attention/open_negotiations',
       '/api/v1/providers/526/claims/attention/open_negotiations?track=Commercial',
       '/api/v1/providers/526/claims/attention/open_negotiations?track=a%20b',
-      '/api/v1/providers/526/claims/attention/open_negotiations?track=' + 'a'.repeat(41),
+      '/api/v1/providers/526/claims/attention/open_negotiations?track=' + 'a'.repeat(67),
       '/api/v1/providers/526/claims/attention/open_negotiations?track=a&serviceLine=both',
       '/api/v1/providers/526/claims/attention/open_negotiations?track=a&division=north%20base',
       '/api/v1/providers/526/claims/attention/open_negotiations?track=a#x',
@@ -100,12 +106,12 @@ describe('fromOpenNegotiations', () => {
 
     expect(data.categories).toEqual(['Medicaid Review/Appeal', 'Air Ins Review/Appeal', 'Commercial Ins Review/Appeal']);
     expect(data.series).toEqual([{ name: 'Claims', values: [12, 7, 7] }]);
-    expect(data.table.columns).toEqual(['Track', 'Claims', 'Balance due']);
+    expect(data.table.columns).toEqual(['Group', 'Claims', 'Balance due']);
     expect(data.table.rows).toEqual([
       ['Air Ins Review/Appeal', '7', '$96,000.00'],
       ['Commercial Ins Review/Appeal', '7', '$41,250.00'],
       ['Medicaid Review/Appeal', '12', '$18,400.50'],
-      ['All tracks', '26', '$155,650.50'],
+      ['All groups', '26', '$155,650.50'],
     ]);
     expect(data.headline).toEqual({ value: '26', note: '$155,650.50 balance due' });
     expect(data.caveat).toContain('The period does not apply');

@@ -30,7 +30,8 @@ public sealed class OpenNegotiationsMetricTests(PostgresFixture postgres) : ICla
         string? Los = "Rotor Wing",
         string Division = Rotor,
         int Provider = 2026,
-        string Load = "2026-11-21");
+        string Load = "2026-11-21",
+        string? Step = PhiMarker);
 
     private static readonly Seed[] Claims =
     [
@@ -81,7 +82,7 @@ public sealed class OpenNegotiationsMetricTests(PostgresFixture postgres) : ICla
         {
             await using var insert = new NpgsqlCommand(
                 """
-                INSERT INTO reporting.trip_detail_snapshot VALUES (@load::date, @enc, @prov, @los, @div, @track, @pm, @balance, @pm, @pm, @pm, @pm, @pm, @pm, @pm)
+                INSERT INTO reporting.trip_detail_snapshot VALUES (@load::date, @enc, @prov, @los, @div, @track, @step, @balance, @pm, @pm, @pm, @pm, @pm, @pm, @pm)
                 """,
                 admin);
             insert.Parameters.AddWithValue("load", row.Load);
@@ -90,6 +91,7 @@ public sealed class OpenNegotiationsMetricTests(PostgresFixture postgres) : ICla
             insert.Parameters.AddWithValue("los", (object?)row.Los ?? DBNull.Value);
             insert.Parameters.AddWithValue("div", row.Division);
             insert.Parameters.AddWithValue("track", (object?)row.Track ?? DBNull.Value);
+            insert.Parameters.AddWithValue("step", (object?)row.Step ?? DBNull.Value);
             insert.Parameters.AddWithValue("balance", (object?)row.Balance ?? DBNull.Value);
             insert.Parameters.AddWithValue("pm", PhiMarker);
             await insert.ExecuteNonQueryAsync(ct);
@@ -99,14 +101,14 @@ public sealed class OpenNegotiationsMetricTests(PostgresFixture postgres) : ICla
         return new NpgsqlWarehouse(WarehouseDataSourceFactory.Create(options), Options.Create(options), NullLogger<NpgsqlWarehouse>.Instance);
     }
 
-    private async Task<(OpenNegotiationsMetric Metric, Recording Warehouse)> NewAsync(IEnumerable<Seed>? rows = null, string[]? tracks = null)
+    private async Task<(OpenNegotiationsMetric Metric, Recording Warehouse)> NewAsync(IEnumerable<Seed>? rows = null, string[]? groups = null)
     {
         CancellationToken ct = TestContext.Current.CancellationToken;
         await SeedLock.WaitAsync(ct);
         try
         {
             var warehouse = new Recording(await SeedAsync(postgres, rows ?? Claims, ct));
-            var options = Options.Create(new OpenNegotiationsOptions { Tracks = string.Join(OpenNegotiationsOptions.Separator, tracks ?? SeededTracks) });
+            var options = Options.Create(new OpenNegotiationsOptions { Groups = string.Join(OpenNegotiationsOptions.Separator, groups ?? SeededTracks) });
             return (new OpenNegotiationsMetric(warehouse, new FakeProviderResolver(null), options), warehouse);
         }
         finally
@@ -119,7 +121,7 @@ public sealed class OpenNegotiationsMetricTests(PostgresFixture postgres) : ICla
         metric.GetOpenNegotiationsAsync(2026, line, division, TestContext.Current.CancellationToken);
 
     [Fact]
-    public async Task Each_configured_track_with_claims_on_the_newest_load_is_one_row_with_its_count_and_positive_balance()
+    public async Task Each_configured_whole_track_group_with_claims_on_the_newest_load_is_one_row_with_its_count_and_positive_balance()
     {
         (OpenNegotiationsMetric metric, _) = await NewAsync();
 
@@ -128,7 +130,7 @@ public sealed class OpenNegotiationsMetricTests(PostgresFixture postgres) : ICla
         Assert.Equal("open_negotiations", result.Metric.Key);
         Assert.Equal(
             [("commercial-ins-review-appeal", "Commercial Ins Review/Appeal", 3, 150m), ("medicaid-review-appeal", "Medicaid Review/Appeal", 2, 25.5m), ("second-level-appeal", "Second Level Appeal", 1, 0m)],
-            result.Rows.Select(r => (r.Track.Key, r.Track.Name, r.Claims, r.BalanceDue)));
+            result.Rows.Select(r => (r.Group.Key, r.Group.Name, r.Claims, r.BalanceDue)));
     }
 
     [Fact]
@@ -168,7 +170,7 @@ public sealed class OpenNegotiationsMetricTests(PostgresFixture postgres) : ICla
 
         OpenNegotiations result = await GetAsync(metric);
 
-        Assert.Equal([("second-level-appeal", 3)], result.Rows.Select(r => (r.Track.Key, r.Claims)));
+        Assert.Equal([("second-level-appeal", 3)], result.Rows.Select(r => (r.Group.Key, r.Claims)));
     }
 
     [Fact]
@@ -178,7 +180,7 @@ public sealed class OpenNegotiationsMetricTests(PostgresFixture postgres) : ICla
 
         OpenNegotiations result = await GetAsync(metric);
 
-        Assert.Equal([("second-level-appeal", "SECOND   level appeal", 1)], result.Rows.Select(r => (r.Track.Key, r.Track.Name, r.Claims)));
+        Assert.Equal([("second-level-appeal", "SECOND   level appeal", 1)], result.Rows.Select(r => (r.Group.Key, r.Group.Name, r.Claims)));
     }
 
     [Fact]
@@ -200,8 +202,8 @@ public sealed class OpenNegotiationsMetricTests(PostgresFixture postgres) : ICla
         OpenNegotiations air = await GetAsync(metric, ServiceLineFilter.Air);
         OpenNegotiations ground = await GetAsync(metric, ServiceLineFilter.Ground);
 
-        Assert.Equal([("commercial-ins-review-appeal", 3), ("second-level-appeal", 1)], air.Rows.Select(r => (r.Track.Key, r.Claims)));
-        Assert.Equal([("medicaid-review-appeal", 2)], ground.Rows.Select(r => (r.Track.Key, r.Claims)));
+        Assert.Equal([("commercial-ins-review-appeal", 3), ("second-level-appeal", 1)], air.Rows.Select(r => (r.Group.Key, r.Claims)));
+        Assert.Equal([("medicaid-review-appeal", 2)], ground.Rows.Select(r => (r.Group.Key, r.Claims)));
         Assert.Equal((await GetAsync(metric)).TotalClaims, air.TotalClaims + ground.TotalClaims);
     }
 
@@ -236,15 +238,82 @@ public sealed class OpenNegotiationsMetricTests(PostgresFixture postgres) : ICla
     }
 
     [Fact]
-    public async Task The_query_reads_no_patient_step_payer_or_claim_column_and_returns_no_warehouse_text()
+    public async Task The_query_reads_no_patient_payer_or_claim_column_and_returns_no_warehouse_text()
     {
         (OpenNegotiationsMetric metric, Recording warehouse) = await NewAsync();
 
         OpenNegotiations result = await GetAsync(metric);
 
-        string[] forbidden = ["patient", "ssn", "dob", "address", "step", "prim_pay", "run_number"];
+        string[] forbidden = ["patient", "ssn", "dob", "address", "prim_pay", "run_number"];
         Assert.Single(warehouse.Sql);
         Assert.All(forbidden, word => Assert.DoesNotContain(word, warehouse.Sql[0], StringComparison.OrdinalIgnoreCase));
-        Assert.All(result.Rows, r => Assert.Contains(r.Track.Name, SeededTracks));
+        Assert.All(result.Rows, r => Assert.Contains(r.Group.Name, SeededTracks));
+    }
+
+    private static readonly string[] StepGroups = ["IDR Claim Processing > IDR Submitted", "IDR Claim Processing > Claim on Hold", "Balance Billing Appeal"];
+
+    private static readonly Seed[] StepClaims =
+    [
+        new(1, "IDR Claim Processing", 10m, Step: "IDR Submitted"),
+        new(2, " idr claim  PROCESSING", 5m, Step: " idr\t SUBMITTED "),
+        new(3, "IDR Claim Processing", 7m, Step: "Claim on Hold", Los: "BLS", Division: Fixed),
+        new(4, "IDR Claim Processing", 100m, Step: "Account Review"),
+        new(5, "IDR Claim Processing", 100m, Step: null),
+        new(6, "Balance Billing Appeal", 3m, Step: "Sent Appeal Letter"),
+        new(7, "Balance Billing Appeal", 4m, Step: null),
+        new(8, "Other Track", 100m, Step: "IDR Submitted"),
+        new(9, "IDR Claim Processing", 100m, Step: "IDR Submitted", Load: "2026-11-20"),
+    ];
+
+    [Fact]
+    public async Task A_step_group_counts_the_claims_at_that_step_of_its_track_with_step_text_cleaned_like_track_text()
+    {
+        (OpenNegotiationsMetric metric, _) = await NewAsync(StepClaims, StepGroups);
+
+        OpenNegotiations result = await GetAsync(metric);
+
+        Assert.Contains(("idr-claim-processing--idr-submitted", "IDR Submitted", 2, 15m), result.Rows.Select(r => (r.Group.Key, r.Group.Name, r.Claims, r.BalanceDue)));
+        Assert.Contains(("idr-claim-processing--claim-on-hold", "Claim on Hold", 1, 7m), result.Rows.Select(r => (r.Group.Key, r.Group.Name, r.Claims, r.BalanceDue)));
+    }
+
+    [Fact]
+    public async Task A_whole_track_group_counts_its_claims_at_any_step_or_none()
+    {
+        (OpenNegotiationsMetric metric, _) = await NewAsync(StepClaims, StepGroups);
+
+        OpenNegotiations result = await GetAsync(metric);
+
+        Assert.Contains(("balance-billing-appeal", "Balance Billing Appeal", 2, 7m), result.Rows.Select(r => (r.Group.Key, r.Group.Name, r.Claims, r.BalanceDue)));
+    }
+
+    [Fact]
+    public async Task A_step_that_is_not_configured_and_the_same_step_in_another_track_are_not_counted()
+    {
+        (OpenNegotiationsMetric metric, _) = await NewAsync(StepClaims, StepGroups);
+
+        OpenNegotiations result = await GetAsync(metric);
+
+        Assert.Equal((5, 29m), (result.TotalClaims, result.TotalBalanceDue));
+    }
+
+    [Fact]
+    public async Task Step_group_rows_are_ordered_by_claims_then_name_and_add_up_to_the_total()
+    {
+        (OpenNegotiationsMetric metric, _) = await NewAsync(StepClaims, StepGroups);
+
+        OpenNegotiations result = await GetAsync(metric);
+
+        Assert.Equal(["Balance Billing Appeal", "IDR Submitted", "Claim on Hold"], result.Rows.Select(r => r.Group.Name));
+        Assert.Equal(result.TotalClaims, result.Rows.Sum(r => r.Claims));
+    }
+
+    [Fact]
+    public async Task A_step_group_honors_the_service_line()
+    {
+        (OpenNegotiationsMetric metric, _) = await NewAsync(StepClaims, StepGroups);
+
+        OpenNegotiations ground = await GetAsync(metric, ServiceLineFilter.Ground);
+
+        Assert.Equal([("idr-claim-processing--claim-on-hold", 1)], ground.Rows.Select(r => (r.Group.Key, r.Claims)));
     }
 }

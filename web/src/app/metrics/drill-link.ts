@@ -98,9 +98,9 @@ export const NEEDS_ATTENTION_PAGE = '/dashboard/needs-attention';
 export const OPEN_NEGOTIATIONS_CHECK = 'open_negotiations';
 
 const NEGOTIATIONS_HREF = /^\/api\/v1\/providers\/[^/?#]{1,64}\/claims\/attention\/open_negotiations\?([^#]{1,300})$/;
-const TRACK = /^[a-z0-9-]{1,40}$/;
+const TRACK = /^[a-z0-9-]{1,66}$/;
 
-/** True for a negotiation track key as the API issues it: lower-case letters, digits and hyphens, at most 40. Anything else is dropped, never sent. */
+/** True for a negotiation group key (a whole track or one step of a track) as the API issues it: lower-case letters, digits and hyphens, at most 66 (a step group joins its track and step with a double hyphen). Anything else is dropped, never sent. */
 export function isTrackKey(value: string | null | undefined): value is string {
   return TRACK.test(value ?? '');
 }
@@ -128,7 +128,7 @@ export function negotiationsRoute(links: readonly LinkDto[] | undefined): DrillR
   };
 }
 
-/** The accessible name of a link to one track's claims. */
+/** The accessible name of a link to one negotiation group's claims. */
 export const negotiationsLinkName = (track: string): string => `View the claims in ${track}`;
 
 /**

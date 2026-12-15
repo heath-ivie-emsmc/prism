@@ -18,12 +18,12 @@ internal static class OpenNegotiationsEndpoints
     {
         group.MapGet($"/{AttentionCatalog.OpenNegotiations}", Claims)
             .WithName("GetOpenNegotiationClaims")
-            .WithSummary("The claims in one negotiation track, on the newest load")
+            .WithSummary("The claims in one negotiation group, on the newest load")
             .WithDescription(
-                "The open negotiations Attention Check, reached from the `claims` links of the open negotiations Metric. `track` (required) is a track `key` from that Metric; a key that is not a configured track is a 404 that never echoes it. "
+                "The open negotiations Attention Check, reached from the `claims` links of the open negotiations Metric. `track` (required) is a group `key` from that Metric (a whole track or one step of a track); a key that is not a configured group is a 404 that never echoes it. "
                 + "`serviceLine` is `all` (default), `air` or `ground`. `division` (optional) is a Reporting Division `key` from the divisions route; another Provider's key or an unknown key is a 400 that never echoes the value. "
-                + "The list is the newest trip load only (`snapshotDate`), as of that load, with no month to choose. It lists each claim's reference (run number, else encounter id), date of service, payer and payer category, Reporting Division, track (the configured name), step, last action date and balance due, "
-                + "largest balance due first, then by claim reference. Payer and step text is cleaned and cut to 120 characters. `total` and `balanceDue` (positive balances only) cover every matching claim and equal the track's row in the Metric for the same filters. "
+                + "The list is the newest trip load only (`snapshotDate`), as of that load, with no month to choose. It lists each claim's reference (run number, else encounter id), date of service, payer and payer category, Reporting Division, track (the configured track name), step, last action date and balance due, "
+                + "largest balance due first, then by claim reference. Payer and step text is cleaned and cut to 120 characters. `total` and `balanceDue` (positive balances only) cover every matching claim and equal the group's row in the Metric for the same filters. "
                 + "`page` starts at 1 and `pageSize` is at most 100. More than 10,000 matching claims returns 422. Claim data is PHI: it needs the claims permission and the read is audited. Returns 404 when the Provider is not one the caller may read in full.")
             .Produces<NegotiationClaimsResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -36,7 +36,7 @@ internal static class OpenNegotiationsEndpoints
 
         group.MapGet($"/{AttentionCatalog.OpenNegotiations}/export", Export)
             .WithName("ExportOpenNegotiationClaims")
-            .WithSummary("Download the claims in one negotiation track as CSV")
+            .WithSummary("Download the claims in one negotiation group as CSV")
             .WithDescription(
                 "The same claims, in the same order, as the open negotiations list route, as a CSV file with every cell quoted and spreadsheet formulas neutralized. "
                 + "The file name is built from the check and the date only. Claim data is PHI: it needs the claims permission and the download is audited. "
@@ -87,13 +87,13 @@ internal static class OpenNegotiationsEndpoints
             return TooMany();
         }
 
-        NegotiationClaimResponse[] rows = [.. result.Claims.Select(c => ToResponse(c, filter!.Track.Name))];
-        await AuditAsync(services.Audit, id, portalUserId, new AuditRead(AuditActions.ClaimsList, AttentionCatalog.OpenNegotiations, default, rows.Length, filter!.Track.Key), result, cancellationToken);
+        NegotiationClaimResponse[] rows = [.. result.Claims.Select(c => ToResponse(c, filter!.Group.Track))];
+        await AuditAsync(services.Audit, id, portalUserId, new AuditRead(AuditActions.ClaimsList, AttentionCatalog.OpenNegotiations, default, rows.Length, filter!.Group.Key), result, cancellationToken);
         string? through = await access.DataThroughAsync(id, IOpenNegotiationsMetric.Definition.Key, filter.ServiceLine, cancellationToken);
         NegotiationClaimsResponse response = new(
             request.ProviderId,
             AttentionCatalog.OpenNegotiations,
-            new NegotiationTrackResponse(filter.Track.Key, filter.Track.Name),
+            new NegotiationTrackResponse(filter.Group.Key, filter.Group.Name),
             MetricEndpointSupport.ServiceLineName(filter.ServiceLine),
             FormatDate(result.SnapshotDate),
             through,
@@ -134,10 +134,10 @@ internal static class OpenNegotiationsEndpoints
             return TooMany();
         }
 
-        await AuditAsync(services.Audit, id, portalUserId, new AuditRead(AuditActions.ClaimsExport, AttentionCatalog.OpenNegotiations, default, result.Claims.Count, filter!.Track.Key), result, cancellationToken);
+        await AuditAsync(services.Audit, id, portalUserId, new AuditRead(AuditActions.ClaimsExport, AttentionCatalog.OpenNegotiations, default, result.Claims.Count, filter!.Group.Key), result, cancellationToken);
 
         string fileName = $"prism-needs-attention-open-negotiations-{time.GetUtcNow():yyyy-MM-dd}.csv";
-        string track = filter.Track.Name;
+        string track = filter.Group.Track;
         IReadOnlyList<NegotiationClaim> exported = result.Claims;
         return Results.Stream(
             async stream =>
@@ -199,8 +199,8 @@ internal static class OpenNegotiationsEndpoints
     private static async Task<(NegotiationClaimsFilter? Filter, IResult? Invalid)> ValidateAsync(
         int providerId, NegotiationQuery query, ProviderAccess access, OpenNegotiationsOptions options, CancellationToken cancellationToken)
     {
-        if (query.Track is not { Length: > 0 and <= OpenNegotiationsOptions.MaxNameLength } key
-            || options.Configured().FirstOrDefault(t => string.Equals(t.Key, key, StringComparison.Ordinal)) is not { } track)
+        if (query.Track is not { Length: > 0 and <= OpenNegotiationsOptions.MaxKeyLength } key
+            || options.Configured().FirstOrDefault(g => string.Equals(g.Key, key, StringComparison.Ordinal)) is not { } group)
         {
             return (null, Results.NotFound());
         }
@@ -216,7 +216,7 @@ internal static class OpenNegotiationsEndpoints
             return (null, MetricEndpointSupport.Invalid("division", error));
         }
 
-        return (new NegotiationClaimsFilter(track, serviceLine, selection.Division), null);
+        return (new NegotiationClaimsFilter(group, serviceLine, selection.Division), null);
     }
 
     private readonly record struct NegotiationQuery(string? Track, string? ServiceLine, string? Division);

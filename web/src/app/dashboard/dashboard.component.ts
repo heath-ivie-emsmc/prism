@@ -159,7 +159,7 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
           } @else if (negotiationsCard().empty) {
             <p class="tracks__empty">{{ noNegotiations() }}</p>
           } @else if (negotiationsCard().tracks.length) {
-            <ul class="tracks" aria-label="Open negotiations by track, most claims first">
+            <ul class="tracks" aria-label="Open negotiations by group, most claims first">
               @for (track of negotiationsCard().tracks; track track.key) {
                 <li class="tracks__row">
                   <span class="tracks__name">
@@ -509,7 +509,7 @@ export class DashboardComponent {
   );
 
   private readonly http = inject(HttpClient);
-  /** Open negotiations by track: what is open on the newest trip load for the Service Line and Reporting Division on screen. It takes no period. */
+  /** Open negotiations by configured group (a track or one step of a track): what is open on the newest trip load for the Service Line and Reporting Division on screen. It takes no period. */
   private readonly negotiationsResource = rxResource<OpenNegotiationsDto | null, { providerId: string; line: 'all' | 'air' | 'ground'; division: string | undefined; rev: number } | null>({
     params: () => {
       const providerId = this.providerId();
