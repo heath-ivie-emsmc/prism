@@ -187,4 +187,43 @@ public sealed class DrillLinkBuilderTests
 
         Assert.Empty(new DrillLinkBuilder(Breakdown, User(Permissions.DashboardView), "100", new DrillContext("202610", ServiceLineFilter.Ground, null, null), _ => airOnly).LinksFor("bls", "BLS"));
     }
+
+    [Fact]
+    public void A_negotiations_link_names_the_route_provider_the_track_and_the_filters_in_effect()
+    {
+        LinkResponse? link = DrillLinkBuilder.NegotiationsLink(User(Permissions.App, Permissions.DashboardView, Permissions.ClaimsView), "101", new NegotiationsLinkTarget("commercial-ins-review-appeal", ServiceLineFilter.Air, "north-base"), "Commercial Ins Review/Appeal");
+
+        Assert.NotNull(link);
+        Assert.Equal(
+            ("claims", "/api/v1/providers/101/claims/attention/open_negotiations?track=commercial-ins-review-appeal&serviceLine=air&division=north-base", "Open negotiations: Commercial Ins Review/Appeal"),
+            (link.Rel, link.Href, link.Title));
+    }
+
+    [Fact]
+    public void A_negotiations_link_for_every_service_line_and_division_has_only_the_track()
+    {
+        LinkResponse? link = DrillLinkBuilder.NegotiationsLink(User(Permissions.ClaimsView), "100", new NegotiationsLinkTarget("second-level-appeal", ServiceLineFilter.Both, null), "Second Level Appeal");
+
+        Assert.Equal("/api/v1/providers/100/claims/attention/open_negotiations?track=second-level-appeal", link?.Href);
+    }
+
+    [Fact]
+    public void A_negotiations_link_is_left_out_without_the_claims_permission() =>
+        Assert.Null(DrillLinkBuilder.NegotiationsLink(User(Permissions.App, Permissions.DashboardView), "100", new NegotiationsLinkTarget("second-level-appeal", ServiceLineFilter.Both, null), "Second Level Appeal"));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("Second Level Appeal")]
+    [InlineData("second-level-appeal&division=x")]
+    [InlineData("../x")]
+    [InlineData("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")]
+    public void A_negotiations_link_is_left_out_for_a_track_key_the_route_would_refuse(string trackKey) =>
+        Assert.Null(DrillLinkBuilder.NegotiationsLink(User(Permissions.ClaimsView), "100", new NegotiationsLinkTarget(trackKey, ServiceLineFilter.Both, null), "Whatever"));
+
+    [Theory]
+    [InlineData("North Base")]
+    [InlineData("north/base")]
+    [InlineData("")]
+    public void A_negotiations_link_is_left_out_for_a_division_key_the_route_would_refuse(string divisionKey) =>
+        Assert.Null(DrillLinkBuilder.NegotiationsLink(User(Permissions.ClaimsView), "100", new NegotiationsLinkTarget("second-level-appeal", ServiceLineFilter.Both, divisionKey), "Whatever"));
 }

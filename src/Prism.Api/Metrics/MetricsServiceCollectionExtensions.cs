@@ -40,6 +40,7 @@ public static class MetricsServiceCollectionExtensions
         services.AddSingleton<IValidateOptions<OpenNegotiationsOptions>, OpenNegotiationsOptionsValidator>();
         services.AddOptions<OpenNegotiationsOptions>().BindConfiguration(OpenNegotiationsOptions.SectionName).ValidateOnStart();
         services.AddSingleton<IClaimAttention, ClaimAttentionReader>();
+        services.AddSingleton<IOpenNegotiationClaims, OpenNegotiationClaimsReader>();
         services.AddExceptionHandler<WarehouseExceptionHandler>();
         return services;
     }

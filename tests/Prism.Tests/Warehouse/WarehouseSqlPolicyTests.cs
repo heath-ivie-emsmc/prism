@@ -178,7 +178,7 @@ public sealed class WarehouseSqlPolicyTests
     {
         // Discovers every SQL text the Infrastructure assembly holds (constants and static fields whose name ends in Sql), plus the claims query of every check.
         // Queries built at run time from these pieces are run through the same policy by NpgsqlWarehouse on every call, which the integration tests exercise.
-        List<(string Name, string Sql)> found = [.. DiscoverSql(), .. Enum.GetValues<AttentionPredicate>().Select(p => ($"ClaimAttentionSql.ClaimsSql({p})", ClaimAttentionSql.ClaimsSql(p)))];
+        List<(string Name, string Sql)> found = [.. DiscoverSql(), .. AttentionCatalog.PeriodChecks.Select(c => ($"ClaimAttentionSql.ClaimsSql({c.Predicate})", ClaimAttentionSql.ClaimsSql(c.Predicate)))];
 
         Assert.True(found.Count >= 20, $"Expected to find the catalog's SQL texts, found {found.Count}.");
         var offenders = new List<string>();

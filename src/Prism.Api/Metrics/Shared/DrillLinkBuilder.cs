@@ -1,6 +1,8 @@
 using System.Security.Claims;
+using Prism.Application.Attention;
 using Prism.Application.Auth;
 using Prism.Application.Metrics;
+using Prism.Application.Warehouse;
 using Prism.Infrastructure.Auth;
 
 namespace Prism.Api.Metrics;
@@ -20,6 +22,9 @@ public readonly record struct DrillContext(string? Period, ServiceLineFilter Ser
 /// </summary>
 public sealed class DrillLinkBuilder
 {
+    /// <summary>The relation of a link into a claim-level Attention Check.</summary>
+    public const string ClaimsRel = "claims";
+
     // Where each drill target lives under /providers/{providerId}/metrics/net-collections, what it needs, and which clicked values it accepts.
     // A template with {value} takes the clicked value as a path segment. One without it takes the value in the query, as the dimension the drill binds.
     private static readonly Dictionary<string, DrillRoute> Routes = new(StringComparer.Ordinal)
@@ -56,6 +61,21 @@ public sealed class DrillLinkBuilder
         }
 
         return links;
+    }
+
+    public static LinkResponse? NegotiationsLink(ClaimsPrincipal user, string routeProviderId, NegotiationsLinkTarget target, string title)
+    {
+        if (!user.HasClaim(SessionTokenIssuer.PermissionsClaim, Permissions.ClaimsView)
+            || !IsGroupKey(target.TrackKey)
+            || (target.DivisionKey is not null && (target.DivisionKey.Length > ReportingDivision.MaxKeyLength || !MetricEndpointSupport.DivisionKeyPattern().IsMatch(target.DivisionKey))))
+        {
+            return null;
+        }
+
+        string query = $"track={Uri.EscapeDataString(target.TrackKey)}"
+            + (target.ServiceLine == ServiceLineFilter.Both ? string.Empty : $"&serviceLine={MetricEndpointSupport.ServiceLineName(target.ServiceLine)}")
+            + (target.DivisionKey is null ? string.Empty : $"&division={Uri.EscapeDataString(target.DivisionKey)}");
+        return new LinkResponse(ClaimsRel, $"/api/v1/providers/{Uri.EscapeDataString(routeProviderId)}/claims/attention/{AttentionCatalog.OpenNegotiations}?{query}", $"Open negotiations: {title}");
     }
 
     private LinkResponse? Link(MetricDrill drill, string value, string valueName)
@@ -108,3 +128,5 @@ public sealed class DrillLinkBuilder
 
     private sealed record DrillRoute(string Template, string Permission, Func<string?, bool> Accepts);
 }
+
+public sealed record NegotiationsLinkTarget(string TrackKey, ServiceLineFilter ServiceLine, string? DivisionKey);

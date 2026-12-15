@@ -34,7 +34,7 @@ public sealed class ClaimAttentionReader(IWarehouse warehouse, IWarehouseProvide
         // An aggregate always returns one row; a period with no claims has no load date, and then the follow-up reads are skipped.
         if (rows.Count != 1 || rows[0].DataThrough is null)
         {
-            return new AttentionCounts(null, AttentionCatalog.Checks.Select(c => new AttentionCount(c.Key, 0)).ToList(), 0, EmptyCategories(), [], EmptyBands());
+            return new AttentionCounts(null, AttentionCatalog.PeriodChecks.Select(c => new AttentionCount(c.Key, 0)).ToList(), 0, EmptyCategories(), [], EmptyBands());
         }
 
         // The two follow-up reads only run when the period has claims, and use the same scope.

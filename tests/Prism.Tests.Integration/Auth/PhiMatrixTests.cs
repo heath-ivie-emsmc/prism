@@ -18,6 +18,8 @@ public sealed class PhiMatrixTests : IDisposable
     {
         ["/api/v1/providers/{providerId}/claims/attention/{checkKey}"] = Permissions.ClaimsView,
         ["/api/v1/providers/{providerId}/claims/attention/{checkKey}/export"] = Permissions.ClaimsView,
+        ["/api/v1/providers/{providerId}/claims/attention/open_negotiations"] = Permissions.ClaimsView,
+        ["/api/v1/providers/{providerId}/claims/attention/open_negotiations/export"] = Permissions.ClaimsView,
     };
 
     private readonly AuthTestFactory factory = new();

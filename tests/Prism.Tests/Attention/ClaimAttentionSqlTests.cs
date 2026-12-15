@@ -16,9 +16,9 @@ public sealed class ClaimAttentionSqlTests
     public static TheoryData<string> Queries()
     {
         var data = new TheoryData<string> { ClaimAttentionSql.CountsSql, ClaimAttentionSql.ReasonsSql, ClaimAttentionSql.FilingBandsSql };
-        foreach (AttentionPredicate predicate in Enum.GetValues<AttentionPredicate>())
+        foreach (AttentionCheck check in AttentionCatalog.PeriodChecks)
         {
-            data.Add(ClaimAttentionSql.ClaimsSql(predicate));
+            data.Add(ClaimAttentionSql.ClaimsSql(check.Predicate));
         }
 
         return data;

@@ -16,6 +16,7 @@ internal static class OpenNegotiationsEndpoints
                 + "A claim is in a track when its track name, cleaned and trimmed, equals a configured name ignoring case. Each claim has one current track, so rows never overlap, and `total` is computed from the rows. "
                 + "Rows are ordered by `claims`, highest first. A Provider with no claims in any configured track has no rows and a zero total. The figures are what is open now, so no period applies. "
                 + "`serviceLine` is `all` (default), `air` or `ground`. `division` limits the figures to one Reporting Division, using a `key` from the divisions route; an unknown key is a 400. "
+                + "Each row's `links` holds a `claims` link to the track's claim list, issued only to a caller with the claims permission; without it `links` is empty. "
                 + "Aggregates only: no patient, claim or payer detail. Returns 404 when the Provider is not one the caller may read in full.")
             .Produces<OpenNegotiationsResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -55,9 +56,18 @@ internal static class OpenNegotiationsEndpoints
             MetricOf(result.Metric),
             request.ProviderId,
             ServiceLineName(result.ServiceLine),
-            [.. result.Rows.Select(row => new OpenNegotiationsRowResponse(new NegotiationTrackResponse(row.Track.Key, row.Track.Name), row.Claims, row.BalanceDue))],
+            [.. result.Rows.Select(row => RowOf(row, user, request.ProviderId, filter, division))],
             new OpenNegotiationsTotalResponse(result.TotalClaims, result.TotalBalanceDue));
         return Results.Ok(response with { DataThrough = through, Division = division?.Key, DivisionName = division?.Name });
+    }
+
+    private static OpenNegotiationsRowResponse RowOf(OpenNegotiationsRow row, ClaimsPrincipal user, string routeProviderId, ServiceLineFilter serviceLine, ReportingDivision? division)
+    {
+        LinkResponse? claims = DrillLinkBuilder.NegotiationsLink(user, routeProviderId, new NegotiationsLinkTarget(row.Track.Key, serviceLine, division?.Key), row.Track.Name);
+        return new OpenNegotiationsRowResponse(new NegotiationTrackResponse(row.Track.Key, row.Track.Name), row.Claims, row.BalanceDue)
+        {
+            Links = claims is null ? [] : [claims],
+        };
     }
 }
 
@@ -82,6 +92,9 @@ public sealed record OpenNegotiationsResponse(
 
 public sealed record NegotiationTrackResponse(string Key, string Name);
 
-public sealed record OpenNegotiationsRowResponse(NegotiationTrackResponse Track, int Claims, decimal BalanceDue);
+public sealed record OpenNegotiationsRowResponse(NegotiationTrackResponse Track, int Claims, decimal BalanceDue)
+{
+    public IReadOnlyList<LinkResponse> Links { get; init; } = [];
+}
 
 public sealed record OpenNegotiationsTotalResponse(int Claims, decimal BalanceDue);

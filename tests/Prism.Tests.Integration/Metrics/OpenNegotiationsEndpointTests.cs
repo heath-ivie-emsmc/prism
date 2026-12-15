@@ -61,6 +61,33 @@ public sealed class OpenNegotiationsEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task With_the_claims_permission_each_row_links_to_its_claim_list_with_the_filters_in_effect()
+    {
+        (HttpStatusCode status, string text) = await GetRawAsync($"{Route}?serviceLine=air&division=rotor-base", Permissions.App, Permissions.DashboardView, Permissions.ClaimsView);
+        JsonElement[] rows = [.. JsonElement.Parse(text).GetProperty("rows").EnumerateArray()];
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        JsonElement link = Assert.Single(rows[0].GetProperty("links").EnumerateArray());
+        Assert.Equal(
+            ("claims", "/api/v1/providers/100/claims/attention/open_negotiations?track=commercial-ins-review-appeal&serviceLine=air&division=rotor-base", "Open negotiations: Commercial Ins Review/Appeal"),
+            (link.GetProperty("rel").GetString(), link.GetProperty("href").GetString(), link.GetProperty("title").GetString()));
+        Assert.Equal("/api/v1/providers/100/claims/attention/open_negotiations?track=second-level-appeal&serviceLine=air&division=rotor-base", Assert.Single(rows[1].GetProperty("links").EnumerateArray()).GetProperty("href").GetString());
+    }
+
+    [Fact]
+    public async Task Without_the_claims_permission_the_rows_have_their_figures_and_no_links()
+    {
+        (HttpStatusCode status, string text) = await GetRawAsync(Route, Permissions.App, Permissions.DashboardView);
+        JsonElement[] rows = [.. JsonElement.Parse(text).GetProperty("rows").EnumerateArray()];
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal(2, rows.Length);
+        Assert.All(rows, row => Assert.Equal(0, row.GetProperty("links").GetArrayLength()));
+        Assert.Equal(3, rows[0].GetProperty("claims").GetInt32());
+        Assert.DoesNotContain("claims/attention", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_rows_in_the_response_add_up_to_its_total()
     {
         (HttpStatusCode status, string text) = await GetRawAsync(Route);

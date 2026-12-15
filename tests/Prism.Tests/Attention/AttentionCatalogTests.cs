@@ -21,6 +21,7 @@ public sealed class AttentionCatalogTests
     [InlineData("denied")]
     [InlineData("needs_attention")]
     [InlineData("all")]
+    [InlineData("open_negotiations")]
     public void A_known_key_is_found(string key)
     {
         Assert.Equal(key, AttentionCatalog.Find(key)?.Key);
@@ -40,7 +41,22 @@ public sealed class AttentionCatalogTests
     [Fact]
     public void Every_predicate_has_a_check_and_the_tab_order_is_denied_needs_attention_all()
     {
-        Assert.Equal(["denied", "needs_attention", "all"], AttentionCatalog.Checks.Select(c => c.Key));
+        Assert.Equal(["denied", "needs_attention", "all"], AttentionCatalog.PeriodChecks.Select(c => c.Key));
         Assert.Equal(Enum.GetValues<AttentionPredicate>().Order(), AttentionCatalog.Checks.Select(c => c.Predicate).Order());
+    }
+
+    [Fact]
+    public void Open_negotiations_is_scoped_by_the_newest_load_and_is_not_a_tab()
+    {
+        AttentionCheck openNegotiations = AttentionCatalog.Find(AttentionCatalog.OpenNegotiations)!;
+
+        Assert.Equal((AttentionScope.NewestLoad, AttentionPredicate.InNegotiationTrack), (openNegotiations.Scope, openNegotiations.Predicate));
+        Assert.DoesNotContain(openNegotiations, AttentionCatalog.PeriodChecks);
+    }
+
+    [Fact]
+    public void The_period_checks_are_every_check_scoped_by_a_month()
+    {
+        Assert.Equal(AttentionCatalog.Checks.Where(c => c.Scope == AttentionScope.Period), AttentionCatalog.PeriodChecks);
     }
 }

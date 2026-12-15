@@ -85,6 +85,8 @@ internal static class ClaimAttentionEndpoints
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
             .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        OpenNegotiationsEndpoints.Map(group);
     }
 
     // Claim data must never sit in a browser or proxy cache.
@@ -142,7 +144,7 @@ internal static class ClaimAttentionEndpoints
     {
         (string providerId, string checkKey, string? period, string? serviceLine, string? group) = (request.ProviderId, request.CheckKey, request.Period, request.ServiceLine, request.Group);
         (int? page, int? pageSize) = (request.Page, request.PageSize);
-        if (await access.ResolveAsync(user, providerId, cancellationToken) is not { } id || AttentionCatalog.Find(checkKey) is not { } check)
+        if (await access.ResolveAsync(user, providerId, cancellationToken) is not { } id || AttentionCatalog.Find(checkKey) is not { Scope: AttentionScope.Period } check)
         {
             return Results.NotFound();
         }
@@ -184,7 +186,7 @@ internal static class ClaimAttentionEndpoints
         [AsParameters] ExportRequest request, ClaimsPrincipal user, ProviderAccess access, IClaimAttention claims, IAuditLog audit, TimeProvider time, CancellationToken cancellationToken)
     {
         (string providerId, string checkKey, string? period, string? serviceLine, string? group) = (request.ProviderId, request.CheckKey, request.Period, request.ServiceLine, request.Group);
-        if (await access.ResolveAsync(user, providerId, cancellationToken) is not { } id || AttentionCatalog.Find(checkKey) is not { } check)
+        if (await access.ResolveAsync(user, providerId, cancellationToken) is not { } id || AttentionCatalog.Find(checkKey) is not { Scope: AttentionScope.Period } check)
         {
             return Results.NotFound();
         }
@@ -292,7 +294,7 @@ internal static class ClaimAttentionEndpoints
             title: "Too many claims",
             detail: "More than 10,000 claims match. Narrow the period or Service Line.");
 
-    private static long? PortalUserId(ClaimsPrincipal user) =>
+    internal static long? PortalUserId(ClaimsPrincipal user) =>
         long.TryParse(user.FindFirstValue(SessionTokenIssuer.PortalUserIdClaim), CultureInfo.InvariantCulture, out long id) ? id : null;
 }
 
