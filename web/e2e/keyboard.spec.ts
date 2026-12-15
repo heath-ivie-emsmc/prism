@@ -504,7 +504,7 @@ test.describe('keyboard: open negotiations', () => {
     expect(indicator.visible, 'track link focus indicator').toBe(true);
 
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/check=open_negotiations&track=air-ins-review-appeal/);
+    await expect(page).toHaveURL(/check=open_negotiations&track=idr-claim-processing--idr-submitted/);
     await page.locator('app-open-negotiation-claims tbody tr').first().waitFor();
   });
 });
