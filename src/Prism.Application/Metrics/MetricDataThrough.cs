@@ -38,6 +38,7 @@ public static class MetricDataThrough
         "transport_mix_by_call_type" or "aircraft_performance" or "base_analysis" or "loaded_miles_by_aircraft" or "payer_mix_financial_effect" or "transports_by_pickup_location" => Trips,
         // The contribution Metrics read the ledger joined to the trip table, like the net cash breakdown.
         "cash_contribution_by_aircraft" or "cash_contribution_by_division" or "cash_contribution_by_payer" => Trips,
+        "open_negotiations" => Trips,
         _ => Trips,
     };
 }

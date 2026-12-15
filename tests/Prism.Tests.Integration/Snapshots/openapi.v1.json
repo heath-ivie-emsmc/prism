@@ -2372,6 +2372,102 @@
         }
       }
     },
+    "/api/v1/providers/{providerId}/metrics/net-collections/open-negotiations": {
+      "get": {
+        "tags": [
+          "Metrics"
+        ],
+        "summary": "Open negotiations by track",
+        "description": "Claims in the configured negotiation tracks (\u0060OpenNegotiations:Tracks\u0060) on the newest trip load: one row per track that has claims, with its \u0060track\u0060 (\u0060key\u0060 and display \u0060name\u0060), \u0060claims\u0060 and \u0060balanceDue\u0060 (USD, positive balances only, so a credit never reduces it). A claim is in a track when its track name, cleaned and trimmed, equals a configured name ignoring case. Each claim has one current track, so rows never overlap, and \u0060total\u0060 is computed from the rows. Rows are ordered by \u0060claims\u0060, highest first. A Provider with no claims in any configured track has no rows and a zero total. The figures are what is open now, so no period applies. \u0060serviceLine\u0060 is \u0060all\u0060 (default), \u0060air\u0060 or \u0060ground\u0060. \u0060division\u0060 limits the figures to one Reporting Division, using a \u0060key\u0060 from the divisions route; an unknown key is a 400. Aggregates only: no patient, claim or payer detail. Returns 404 when the Provider is not one the caller may read in full.",
+        "operationId": "GetOpenNegotiations",
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ServiceLine",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Division",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenNegotiationsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/providers/{providerId}/metrics/net-collections/periods": {
       "get": {
         "tags": [
@@ -8924,6 +9020,21 @@
         },
         "description": "What a Metric is: stable key, display name, meaning and unit."
       },
+      "NegotiationTrackResponse": {
+        "required": [
+          "key",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "NetCashBreakdownResponse": {
         "required": [
           "metric",
@@ -9667,6 +9778,108 @@
           }
         },
         "description": "The answers. Only \u0060answers\u0060 is read: a Persona or completion value in the body is ignored."
+      },
+      "OpenNegotiationsResponse": {
+        "required": [
+          "metric",
+          "providerId",
+          "serviceLine",
+          "rows",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/MetricResponse"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "serviceLine": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenNegotiationsRowResponse"
+            }
+          },
+          "total": {
+            "$ref": "#/components/schemas/OpenNegotiationsTotalResponse"
+          },
+          "dataThrough": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "division": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "divisionName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "OpenNegotiationsRowResponse": {
+        "required": [
+          "track",
+          "claims",
+          "balanceDue"
+        ],
+        "type": "object",
+        "properties": {
+          "track": {
+            "$ref": "#/components/schemas/NegotiationTrackResponse"
+          },
+          "claims": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "balanceDue": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "OpenNegotiationsTotalResponse": {
+        "required": [
+          "claims",
+          "balanceDue"
+        ],
+        "type": "object",
+        "properties": {
+          "claims": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "balanceDue": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
       },
       "OptionRequest": {
         "required": [

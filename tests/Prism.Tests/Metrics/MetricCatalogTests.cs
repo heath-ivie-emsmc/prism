@@ -158,6 +158,7 @@ public sealed class MetricCatalogTests
         ["cash_contribution_by_aircraft"] = "CashContributionMetricTests",
         ["cash_contribution_by_division"] = "CashContributionMetricTests",
         ["cash_contribution_by_payer"] = "CashContributionMetricTests",
+        ["open_negotiations"] = "OpenNegotiationsMetricTests",
         ["net_collections"] = "NetCollectionsMetricTests",
         ["what_changed"] = "WhatChangedDivisionTests",
     };

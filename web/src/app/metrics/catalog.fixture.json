@@ -371,6 +371,26 @@
       "drills": []
     },
     {
+      "key": "open_negotiations",
+      "status": "available",
+      "placeable": true,
+      "presentations": [
+        "tile",
+        "column",
+        "table"
+      ],
+      "serviceLines": [
+        "air",
+        "ground",
+        "both"
+      ],
+      "appliesTo": "both",
+      "divisionSupport": "supported",
+      "freshness": "dailyLoad",
+      "helpKey": "open_negotiations",
+      "drills": []
+    },
+    {
       "key": "payer_mix_detail",
       "status": "available",
       "placeable": false,

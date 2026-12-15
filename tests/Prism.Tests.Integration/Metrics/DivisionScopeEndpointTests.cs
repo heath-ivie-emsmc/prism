@@ -38,6 +38,7 @@ public sealed class DivisionScopeEndpointTests : IDisposable
         ["cash_contribution_by_aircraft"] = "cash-contribution/aircraft",
         ["cash_contribution_by_division"] = "cash-contribution/division",
         ["cash_contribution_by_payer"] = "cash-contribution/payer",
+        ["open_negotiations"] = "open-negotiations",
         // The net cash series is the route itself, and the Insight lives beside the Metrics, not under them ("~" is relative to the Provider).
         ["net_collections"] = "",
         ["what_changed"] = "~insights/what-changed",

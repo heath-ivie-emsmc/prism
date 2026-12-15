@@ -26,6 +26,7 @@ public sealed class MetricDataThroughTests
     [InlineData("cash_contribution_by_aircraft", ServiceLineFilter.Air, DataThroughSource.TripDetail)]
     [InlineData("cash_contribution_by_division", ServiceLineFilter.Both, DataThroughSource.TripDetail)]
     [InlineData("cash_contribution_by_payer", ServiceLineFilter.Ground, DataThroughSource.TripDetail)]
+    [InlineData("open_negotiations", ServiceLineFilter.Air, DataThroughSource.TripDetail)]
     [InlineData(MetricDataThrough.WhatChanged, ServiceLineFilter.Air, DataThroughSource.TripDetail)]
     [InlineData(MetricDataThrough.ClaimAttention, ServiceLineFilter.Both, DataThroughSource.TripDetail)]
     public void A_metric_reads_the_load_date_of_its_own_table(string key, ServiceLineFilter line, DataThroughSource expected) =>

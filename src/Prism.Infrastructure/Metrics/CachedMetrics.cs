@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Microsoft.Extensions.Options;
 using Prism.Application.Metrics;
 using Prism.Application.Warehouse;
 
@@ -190,4 +191,12 @@ public sealed class CachedCashContributionByPayerMetric(ICashContributionByPayer
 {
     public Task<CashContribution> GetContributionAsync(int providerId, ApPeriod period, ServiceLineFilter serviceLine, string? groupKey, ReportingDivision? division, CancellationToken cancellationToken) =>
         cache.Cached(ICashContributionByPayerMetric.Definition, providerId, serviceLine, ct => inner.GetContributionAsync(providerId, period, serviceLine, groupKey, division, ct), cancellationToken, period, serviceLine, groupKey, division?.Key);
+}
+
+public sealed class CachedOpenNegotiationsMetric(IOpenNegotiationsMetric inner, IMetricCache cache, IOptions<OpenNegotiationsOptions> options) : IOpenNegotiationsMetric
+{
+    private readonly string trackDigest = options.Value.TrackDigest();
+
+    public Task<OpenNegotiations> GetOpenNegotiationsAsync(int providerId, ServiceLineFilter serviceLine, ReportingDivision? division, CancellationToken cancellationToken) =>
+        cache.Cached(IOpenNegotiationsMetric.Definition, providerId, serviceLine, ct => inner.GetOpenNegotiationsAsync(providerId, serviceLine, division, ct), cancellationToken, serviceLine, division?.Key, trackDigest);
 }

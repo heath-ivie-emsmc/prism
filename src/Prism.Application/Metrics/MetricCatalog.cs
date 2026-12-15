@@ -181,6 +181,7 @@ public static class MetricCatalog
     private static readonly string[] TrendGroupAndDivision = [MetricDimensions.Period, MetricDimensions.Months, MetricDimensions.ServiceLine, MetricDimensions.Group, MetricDimensions.Division];
     private static readonly string[] PeriodAndDivision = [MetricDimensions.Period, MetricDimensions.Division];
     private static readonly string[] PeriodAndMonths = [MetricDimensions.Period, MetricDimensions.Months];
+    private static readonly string[] LineAndDivision = [MetricDimensions.ServiceLine, MetricDimensions.Division];
     private static readonly string[] MonthChoices = ["6", "12"];
 
     private static readonly WidgetPresentation Table = new("table", "Table", "table_rows", MediumUp, 6, 3, 12, 6, false);
@@ -279,6 +280,8 @@ public static class MetricCatalog
 
         Available(ITransportsByPickupLocationMetric.Definition, "transports", AllLines, PeriodGroupAndDivision, [Column(true), Donut(), Table]),
 
+        Available(IOpenNegotiationsMetric.Definition, "claims", AllLines, LineAndDivision, [Tile with { IsDefault = true }, Column(false), Table]),
+
         // A drill target only: reached from a payer group on payer mix, never placed on a Saved View, so it has no presentations of its own.
         Available(IPayerMixDetailMetric.Definition, "payer", AllLines, PayerMixDetailDimensions, []) with { Placeable = false },
 
@@ -290,7 +293,6 @@ public static class MetricCatalog
         Planned("expected_cash_by_payer", "Expected cash by payer", "Projected cash by payer class, spread over the months payers are expected to pay.", "USD", "payer"),
         Planned("payment_timing_by_payer", "Payment timing by payer", "How long each payer class usually takes to pay.", "days", "payer"),
         Planned("ar_days", "AR days", "Days in accounts receivable, with the trend.", "days", "claims"),
-        Planned("open_negotiations", "Open negotiations", "No Surprises Act negotiations that are open, close to expiring, or settled.", "negotiations", "claims"),
         Planned("claim_status_distribution", "Claim status distribution", "Claims by status: denied, IDR, patient due, in review, pending and paid.", "claims", "claims"),
         Planned("dollars_at_risk", "Dollars at risk", "Expected payment tied up in denied, negotiated and patient-due claims.", "USD", "claims"),
         Planned("denied_claims", "Denied claims", "Denied claims with payer, reason and deadline.", "claims", "claims", claimLevel: true),

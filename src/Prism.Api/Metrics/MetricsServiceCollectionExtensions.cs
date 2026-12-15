@@ -37,6 +37,8 @@ public static class MetricsServiceCollectionExtensions
         services.AddSingleton<IInsightService, CachedInsightService>();
         services.AddSingleton<IValidateOptions<FilingLimitOptions>, FilingLimitOptionsValidator>();
         services.AddOptions<FilingLimitOptions>().BindConfiguration(FilingLimitOptions.SectionName).ValidateOnStart();
+        services.AddSingleton<IValidateOptions<OpenNegotiationsOptions>, OpenNegotiationsOptionsValidator>();
+        services.AddOptions<OpenNegotiationsOptions>().BindConfiguration(OpenNegotiationsOptions.SectionName).ValidateOnStart();
         services.AddSingleton<IClaimAttention, ClaimAttentionReader>();
         services.AddExceptionHandler<WarehouseExceptionHandler>();
         return services;
@@ -66,4 +68,13 @@ internal sealed class FilingLimitOptionsValidator : IValidateOptions<FilingLimit
         options.IsValid()
             ? ValidateOptionsResult.Success
             : ValidateOptionsResult.Fail($"{FilingLimitOptions.SectionName} limits must be between {FilingLimitOptions.MinDays} and {FilingLimitOptions.MaxDays} days.");
+}
+
+internal sealed class OpenNegotiationsOptionsValidator : IValidateOptions<OpenNegotiationsOptions>
+{
+    public ValidateOptionsResult Validate(string? name, OpenNegotiationsOptions options)
+    {
+        IReadOnlyList<string> failures = options.Failures();
+        return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+    }
 }

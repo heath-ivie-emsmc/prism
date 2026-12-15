@@ -1,0 +1,87 @@
+using System.Security.Claims;
+using Prism.Application.Metrics;
+using Prism.Application.Warehouse;
+using static Prism.Api.Metrics.MetricEndpointSupport;
+
+namespace Prism.Api.Metrics;
+
+internal static class OpenNegotiationsEndpoints
+{
+    public static void Map(RouteGroupBuilder group) =>
+        group.MapGet("/open-negotiations", Route)
+            .WithName("GetOpenNegotiations")
+            .WithSummary("Open negotiations by track")
+            .WithDescription(
+                "Claims in the configured negotiation tracks (`OpenNegotiations:Tracks`) on the newest trip load: one row per track that has claims, with its `track` (`key` and display `name`), `claims` and `balanceDue` (USD, positive balances only, so a credit never reduces it). "
+                + "A claim is in a track when its track name, cleaned and trimmed, equals a configured name ignoring case. Each claim has one current track, so rows never overlap, and `total` is computed from the rows. "
+                + "Rows are ordered by `claims`, highest first. A Provider with no claims in any configured track has no rows and a zero total. The figures are what is open now, so no period applies. "
+                + "`serviceLine` is `all` (default), `air` or `ground`. `division` limits the figures to one Reporting Division, using a `key` from the divisions route; an unknown key is a 400. "
+                + "Aggregates only: no patient, claim or payer detail. Returns 404 when the Provider is not one the caller may read in full.")
+            .Produces<OpenNegotiationsResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+    public static async Task<IResult> Route(
+        [AsParameters] OpenNegotiationsRequest request,
+        ClaimsPrincipal user,
+        ProviderAccess access,
+        IOpenNegotiationsMetric metric,
+        CancellationToken cancellationToken)
+    {
+        if (await access.ResolveAggregateAsync(user, request.ProviderId, cancellationToken) is not { } id)
+        {
+            return Results.NotFound();
+        }
+
+        MetricCatalogEntry entry = MetricCatalog.Find(IOpenNegotiationsMetric.Definition.Key)!;
+        if (ResolveServiceLine(entry, request.ServiceLine, ServiceLineFilter.Both, out ServiceLineFilter filter) is { } invalidLine)
+        {
+            return invalidLine;
+        }
+
+        DivisionSelection selection = await access.ResolveDivisionAsync(id, request.Division, cancellationToken);
+        if (selection.Error is { } divisionError)
+        {
+            return Invalid("division", divisionError);
+        }
+
+        ReportingDivision? division = selection.Division;
+        string? through = await access.DataThroughAsync(id, IOpenNegotiationsMetric.Definition.Key, filter, cancellationToken);
+        OpenNegotiations result = await metric.GetOpenNegotiationsAsync(id, filter, division, cancellationToken);
+        OpenNegotiationsResponse response = new(
+            MetricOf(result.Metric),
+            request.ProviderId,
+            ServiceLineName(result.ServiceLine),
+            [.. result.Rows.Select(row => new OpenNegotiationsRowResponse(new NegotiationTrackResponse(row.Track.Key, row.Track.Name), row.Claims, row.BalanceDue))],
+            new OpenNegotiationsTotalResponse(result.TotalClaims, result.TotalBalanceDue));
+        return Results.Ok(response with { DataThrough = through, Division = division?.Key, DivisionName = division?.Name });
+    }
+}
+
+internal readonly record struct OpenNegotiationsRequest(
+    string ProviderId,
+    string? ServiceLine,
+    string? Division);
+
+public sealed record OpenNegotiationsResponse(
+    MetricResponse Metric,
+    string ProviderId,
+    string ServiceLine,
+    IReadOnlyList<OpenNegotiationsRowResponse> Rows,
+    OpenNegotiationsTotalResponse Total)
+{
+    public string? DataThrough { get; init; }
+
+    public string? Division { get; init; }
+
+    public string? DivisionName { get; init; }
+}
+
+public sealed record NegotiationTrackResponse(string Key, string Name);
+
+public sealed record OpenNegotiationsRowResponse(NegotiationTrackResponse Track, int Claims, decimal BalanceDue);
+
+public sealed record OpenNegotiationsTotalResponse(int Claims, decimal BalanceDue);
