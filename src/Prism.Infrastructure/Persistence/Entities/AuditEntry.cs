@@ -22,7 +22,10 @@ public sealed class AuditEntry
 
     public int RowCount { get; set; }
 
-    /// <summary>The aircraft-type key the read was narrowed to, or null for the whole period.</summary>
+    /// <summary>
+    /// What the read was narrowed to, or null: the aircraft-type key of a period check, or for Open AR the payer class id and, when an insurer payer was asked
+    /// for, a colon and its name.
+    /// </summary>
     public string? GroupKey { get; set; }
 
     /// <summary>Set by the database trigger. This is when the read happened.</summary>

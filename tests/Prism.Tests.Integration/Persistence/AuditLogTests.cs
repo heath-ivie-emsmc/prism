@@ -34,7 +34,7 @@ public sealed class AuditLogTests(PostgresFixture postgres) : IClassFixture<Post
             .SqlQuery<string>($"SELECT column_name AS \"Value\" FROM information_schema.columns WHERE table_name = 'audit_entry' ORDER BY ordinal_position")
             .ToListAsync(ct);
 
-        // group_key is the aircraft-type key (lowercase letters, digits and hyphens, at most 40) the endpoint validated; it is a catalog key, not claim detail.
+        // group_key is the aircraft-type key the endpoint validated (a catalog key), or for Open AR a payer class id and an allowlisted insurer's name: not claim detail.
         Assert.Equal(
             ["id", "provider_id", "portal_user_id", "action", "check_key", "period", "row_count", "created_at_timestamp", "updated_at_timestamp", "group_key"],
             columns);
@@ -73,5 +73,18 @@ public sealed class AuditLogTests(PostgresFixture postgres) : IClassFixture<Post
 
         AuditEntry row = await db.AuditEntries.AsNoTracking().SingleAsync(e => e.ProviderId == 4103, ct);
         Assert.Equal("fixed-wing", row.GroupKey);
+    }
+
+    [Fact]
+    public async Task An_open_ar_read_records_its_class_and_a_payer_name_of_the_longest_length()
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        await using PrismDbContext db = postgres.NewContext();
+        string groupKey = "123456789:" + new string('Y', 120);
+
+        await new AuditLog(db).WriteAsync(4104, 9004, new AuditRead(AuditActions.ClaimsList, "open_ar", new ApPeriod(2026, 12), 3, groupKey), ct);
+
+        AuditEntry row = await db.AuditEntries.AsNoTracking().SingleAsync(e => e.ProviderId == 4104, ct);
+        Assert.Equal(groupKey, row.GroupKey);
     }
 }

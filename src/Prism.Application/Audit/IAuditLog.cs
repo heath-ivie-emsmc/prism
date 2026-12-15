@@ -9,12 +9,16 @@ public static class AuditActions
     public const string ClaimsExport = "claims.export";
 }
 
-/// <summary>What one audited read touched: the kind (one of <see cref="AuditActions"/>), the Attention Check key from the catalog, the period, how many rows, and the aircraft-type key the read was narrowed to (a catalog key from the breakdown route, never free text).</summary>
+/// <summary>
+/// What one audited read touched: the kind (one of <see cref="AuditActions"/>), the Attention Check key from the catalog, the period, how many rows, and what the
+/// read was narrowed to: for a period check the aircraft-type key (a catalog key from the breakdown route, never free text); for Open AR the payer class id and,
+/// when an insurer payer was asked for and matched, a colon and the payer's cleaned name (an allowlisted insurer, never a Patient or Facility class payer).
+/// </summary>
 public sealed record AuditRead(string Action, string CheckKey, ApPeriod Period, int Rows, string? GroupKey = null);
 
 /// <summary>
 /// Writes the audit record for a read of claim-level data. A record says who read what kind of data for which Provider, period and check,
-/// and how many rows. It never holds a claim reference, a name, an amount or a filter value.
+/// and how many rows. It never holds a claim reference, a person's name or an amount; the only filter values are a catalog key, a payer class id and an insurer's name.
 /// </summary>
 public interface IAuditLog
 {
