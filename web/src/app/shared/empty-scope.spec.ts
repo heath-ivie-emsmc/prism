@@ -24,6 +24,12 @@ describe('the empty-state sentence', () => {
     expect(isNarrowed({ line: 'all', divisionApplied: false, labels: AIR })).toBe(false);
   });
 
+  it('leaves the period out when there is none, for a Metric that shows what is open now', () => {
+    expect(emptyMessage('open negotiations', '', 'No open negotiations', { line: 'ground', divisionApplied: true, divisionName: 'North', labels: defaultLabels('both') })).toBe(
+      'No open negotiations for North under Ground only. Try All reporting divisions or Air + ground.',
+    );
+  });
+
   it('uses the Label when the division name is not known yet', () => {
     expect(say({ divisionApplied: true })).toBe('No net cash collected for the chosen base location in September 2026. Try All bases.');
   });

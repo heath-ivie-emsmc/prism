@@ -8,7 +8,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../axe';
 import { DashboardFilterContext } from '../dashboard/dashboard-filter-context';
-import { BASE, METRIC_REPLIES, MANAGE, PROVIDER, answer, bootstrap, settle, viewDto } from './saved-views.testing';
+import { BASE, CATALOG, METRIC_REPLIES, MANAGE, NET_CASH, PROVIDER, answer, bootstrap, settle, viewDto } from './saved-views.testing';
 import { ViewBuilderComponent } from './view-builder.component';
 
 const VIEWS = `${BASE}/saved-views`;
@@ -24,7 +24,7 @@ interface Harness {
   component: ViewBuilderComponent;
 }
 
-async function open(options: { id?: string | null; permissions?: string[]; view?: object | number; docked?: boolean; confirm?: boolean; closed?: unknown } = {}): Promise<Harness> {
+async function open(options: { id?: string | null; permissions?: string[]; view?: object | number; docked?: boolean; confirm?: boolean; closed?: unknown; replies?: Record<string, object> } = {}): Promise<Harness> {
   const params = new BehaviorSubject(convertToParamMap(options.id ? { id: options.id } : {}));
   const dialogs = { confirm: vi.fn(() => of(options.confirm ?? true)), open: vi.fn(() => ({ afterClosed: () => of(options.closed) })) };
   const http = bootstrap({
@@ -44,7 +44,7 @@ async function open(options: { id?: string | null; permissions?: string[]; view?
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
   const fixture = TestBed.createComponent(ViewBuilderComponent);
-  const replies: Record<string, object | (() => object)> = { ...METRIC_REPLIES };
+  const replies: Record<string, object | (() => object)> = { ...METRIC_REPLIES, ...options.replies };
   if (options.id && typeof options.view !== 'number') {
     replies[`${VIEWS}/${options.id}`] = options.view ?? viewDto();
   }
@@ -558,5 +558,19 @@ describe('ViewBuilderComponent: filters', () => {
     expect(h.root.querySelector('#division-reason')?.textContent).toContain("can't be split by");
     expect(h.root.querySelector('#division-reason')?.textContent).toContain('Not applied yet: Net cash collected');
     expect(h.root.querySelector('#division-reason')?.textContent).not.toContain('the metrics on this view');
+  });
+
+  it('notes that the period does not apply to an open negotiations widget on the view', async () => {
+    const negotiations = { ...NET_CASH, key: 'open_negotiations', name: 'Open negotiations', dimensions: ['serviceLine', 'division'], context: { divisionSupport: 'supported' as const } };
+    const widgets = [{ id: 'a', metricKey: 'net_collections', presentation: 'line', x: 0, y: 0, w: 6, h: 3 }, { id: 'b', metricKey: 'open_negotiations', presentation: 'table', x: 6, y: 0, w: 6, h: 3 }];
+    const h = await open({ id: '5', view: viewDto({ layout: { version: 1, density: 'comfortable', widgets } }), replies: { [`${BASE}/metrics/catalog`]: { ...CATALOG, metrics: [...CATALOG.metrics, negotiations] }, [`${BASE}/metrics/net-collections/open-negotiations`]: { rows: [], total: { claims: 0, balanceDue: 0 } } } });
+
+    expect(h.root.querySelector('app-filter-bar .filters__note')?.textContent).toContain('Period not applied to Open negotiations');
+  });
+
+  it('adds no period note when every widget on the view follows the period', async () => {
+    const h = await open({ id: '5' });
+
+    expect(h.root.querySelector('app-filter-bar .filters__note')).toBeNull();
   });
 });

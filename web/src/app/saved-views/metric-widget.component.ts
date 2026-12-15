@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { ChartColors, ChartComponent } from '../charts/chart.component';
 import { DashboardFilterContext } from '../dashboard/dashboard-filter-context';
 import { drillLinkName } from '../metrics/drill-link';
-import { metricDivisionSupport } from '../metrics/metric-catalog.service';
+import { metricDivisionSupport, metricIgnoresPeriod } from '../metrics/metric-catalog.service';
 import { coversLine, metricAppliesTo } from '../metrics/shared/applies-to';
 import { DataFreshnessService } from '../shared/data-freshness.service';
 import { EmptyScope, emptyMessage } from '../shared/empty-scope';
@@ -255,7 +255,9 @@ export class MetricWidgetComponent {
   protected readonly appliesTo = computed(() => metricAppliesTo(this.metric()));
   /** The page's Service Line is one the Metric does not cover (an air-only Metric under Ground only, or the reverse). It is never fetched: the API would answer 400. */
   protected readonly unsupported = computed(() => !this.metric().serviceLines.includes(this.filters.serviceLine()) || !coversLine(this.appliesTo(), this.filters.serviceLine()));
-  protected readonly ready = computed(() => !!this.filters.providerId() && !!this.filters.endPeriod() && !this.filters.periodsLoading());
+  /** The Metric shows what is open now: no period is asked for or waited on, and none is named when it is empty. */
+  private readonly ignoresPeriod = computed(() => metricIgnoresPeriod(this.metric()));
+  protected readonly ready = computed(() => !!this.filters.providerId() && (this.ignoresPeriod() || (!!this.filters.endPeriod() && !this.filters.periodsLoading())));
   protected readonly isTile = computed(() => this.widget().presentation === 'tile');
   protected readonly periodLabel = computed(() => this.filters.periods().find((p) => p.value === this.filters.endPeriod())?.label ?? 'this period');
 
@@ -268,15 +270,17 @@ export class MetricWidgetComponent {
     const splitByLine = this.filters.showServiceLineToggle() && this.appliesTo() === 'both' && this.metric().key !== NOT_SPLIT_BY_LINE;
     return { line: splitByLine ? line : null, divisionApplied: this.divisionApplied(), divisionName: this.filters.selectedDivisionName(), labels: this.filters.labels() };
   });
-  protected readonly emptyText = computed(() =>
-    emptyMessage(this.metric().name.toLowerCase(), this.periodLabel(), `No ${this.metric().name.toLowerCase()} data for ${this.periodLabel()}.`, this.emptyScope()),
-  );
+  protected readonly emptyText = computed(() => {
+    const name = this.metric().name.toLowerCase();
+    if (this.ignoresPeriod()) return emptyMessage(name, '', `No ${name}.`, this.emptyScope());
+    return emptyMessage(name, this.periodLabel(), `No ${name} data for ${this.periodLabel()}.`, this.emptyScope());
+  });
 
   /** The query, or null when the widget cannot or should not load yet. The key changes only when something the Metric depends on changes. */
   private readonly query = computed<WidgetQuery | null>(() => {
     const providerId = this.filters.providerId();
-    const period = this.filters.endPeriod();
-    if (this.unavailable() || this.unsupported() || !providerId || !period || this.filters.periodsLoading()) {
+    const period = this.ignoresPeriod() ? '' : this.filters.endPeriod();
+    if (this.unavailable() || this.unsupported() || !providerId || !this.ready()) {
       return null;
     }
     const months = Number(this.widget().options?.['months'] ?? this.metric().options.find((o) => o.key === 'months')?.default ?? 6);
@@ -308,7 +312,7 @@ export class MetricWidgetComponent {
   protected readonly tableRows = computed(() => {
     const data = this.data();
     if (!data) return [];
-    return data.table.rows.map((cells, i) => ({ cells, drill: this.drillAt(data, i) }));
+    return data.table.rows.map((cells, i) => ({ cells, drill: data.rowLinks ? rowLinkAt(data, i) : this.drillAt(data, i) }));
   });
   /** The Metric's further tables, with each row's first cell split off as its header, worked out once so the template calls nothing. */
   protected readonly extraTables = computed(() =>
@@ -351,4 +355,10 @@ export class MetricWidgetComponent {
       untracked(() => this.status.emit(state));
     });
   }
+}
+
+/** A table row's own link, for a table that is not in the order of the categories. */
+function rowLinkAt(data: WidgetData, index: number): { commands: readonly string[]; queryParams: Record<string, string>; name: string } | null {
+  const link = data.rowLinks?.[index];
+  return link ? { commands: link.commands, queryParams: { ...link.queryParams }, name: link.name } : null;
 }

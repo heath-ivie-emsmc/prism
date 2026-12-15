@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../axe';
-import { BASE, bootstrap, settle } from '../saved-views/saved-views.testing';
+import { BASE, CATALOG, NET_CASH, bootstrap, settle } from '../saved-views/saved-views.testing';
 import { HomeComponent } from './home.component';
 
 const LAYOUT = {
@@ -35,14 +35,14 @@ const SAVED = {
 };
 const HOME = `${BASE}/home`;
 
-async function create(home: object | 'error') {
+async function create(home: object | 'error', replies: Record<string, object> = {}) {
   const http = bootstrap();
   const fixture = TestBed.createComponent(HomeComponent);
   fixture.detectChanges();
   const request = http.expectOne(HOME);
   if (home === 'error') request.flush('no', { status: 500, statusText: 'Server Error' });
   else request.flush(home);
-  await settle(fixture, http, { [`${BASE}/saved-views/7`]: SAVED }, false);
+  await settle(fixture, http, { [`${BASE}/saved-views/7`]: SAVED, ...replies }, false);
   return { fixture, http, root: fixture.nativeElement as HTMLElement };
 }
 
@@ -128,6 +128,23 @@ describe('HomeComponent', () => {
     await tick(fixture);
 
     expect((fixture.nativeElement as HTMLElement).querySelector('app-dashboard')).not.toBeNull();
+  });
+
+  it('notes that the period does not apply to an open negotiations widget on the page', async () => {
+    const negotiations = { ...NET_CASH, key: 'open_negotiations', name: 'Open negotiations', dimensions: ['serviceLine', 'division'], context: { divisionSupport: 'supported' as const } };
+    const widgets = [...LAYOUT.widgets, { id: 'w2', metricKey: 'open_negotiations', presentation: 'table', x: 6, y: 0, w: 6, h: 3 }];
+    const { root } = await create({ ...PERSONA, layout: { ...LAYOUT, widgets } }, {
+      [`${BASE}/metrics/catalog`]: { ...CATALOG, metrics: [...CATALOG.metrics, negotiations] },
+      [`${BASE}/metrics/net-collections/open-negotiations`]: { rows: [], total: { claims: 0, balanceDue: 0 } },
+    });
+
+    expect(root.querySelector('app-filter-bar .filters__note')?.textContent).toContain('Period not applied to Open negotiations');
+  });
+
+  it('adds no period note when every widget on the page follows the period', async () => {
+    const { root } = await create(PERSONA);
+
+    expect(root.querySelector('app-filter-bar .filters__note')).toBeNull();
   });
 
   it('has no axe violations on a Persona page', async () => {

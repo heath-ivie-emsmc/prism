@@ -105,14 +105,16 @@ export interface KpiDelta {
       overflow: hidden;
       clip-path: inset(50%);
     }
-    /* The card body is a flex column that may shrink its children, and in a short full screen window a shrunk picture would spill over the lines below it. */
+    /* The card body is a flex column that may shrink its children, and in a short full screen window a shrunk picture would spill over the lines below it. The picture takes
+       any spare height instead, so a tile beside a taller one keeps its lines below level with that tile's. */
     .kpi__visual {
-      flex: none;
+      flex: 1 0 auto;
       margin: 0.75rem 0;
       min-height: 3rem;
     }
     /* Full screen: the picture is a fixed height in the page, so it is told to be tall, and the tile centres what it holds. */
     .kpi__visual--expanded {
+      flex: none;
       --chart-height: 55dvh;
       margin-block: 1.5rem;
     }

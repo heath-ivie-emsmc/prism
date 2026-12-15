@@ -1,6 +1,6 @@
 import type { ElementHandle } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { lastAnnouncement, openDashboard, expandHelp, openDashboardWithNotice, openDashboardHelp, openMetricView, openMetricViewNotFound, openNeedsAttention, openPayerDetail, openPayerMixPage, openProjection, openView, openAdmin, openAdminPersonas, openProviderUsers, openAdminCustomers, openSettings, openHome, openWelcome, openTemplates, openPushDialog, SIX_METRICS, openMetricViewGroundOnly, openSixMetricView, openEmptyDivisionView, CONTRIBUTION_METRICS } from './support';
+import { lastAnnouncement, openDashboard, expandHelp, openDashboardWithNotice, openDashboardHelp, openMetricView, openMetricViewNotFound, openNeedsAttention, openPayerDetail, openPayerMixPage, openProjection, openView, openAdmin, openAdminPersonas, openProviderUsers, openAdminCustomers, openSettings, openHome, openWelcome, openTemplates, openPushDialog, SIX_METRICS, openMetricViewGroundOnly, openSixMetricView, openEmptyDivisionView, CONTRIBUTION_METRICS, openDashboardNegotiations, openOpenNegotiations } from './support';
 
 /** Everything works without a mouse (WCAG 2.1.1, 2.1.2, 2.4.3, 2.4.7, 2.4.11). */
 /**
@@ -464,7 +464,7 @@ test.describe('keyboard: division kept under a Service Line without it', () => {
 });
 
 test.describe('keyboard: payer mix and its drill target', () => {
-  for (const [name, open, least = 3] of [['payer mix', openPayerMixPage], ['payer breakdown', openPayerDetail], ['metric view', openMetricView, 1], ['metric view, not found', openMetricViewNotFound, 1], ...SIX_METRICS.map((m) => [`metric view, ${m.name}`, (p: import('@playwright/test').Page) => openMetricView(p, m.key), 1] as const), ['metric view, air-only Metric under Ground only', openMetricViewGroundOnly, 1], ['saved view, the six new Metrics', openSixMetricView, 3], ['saved view, a division with no transports under the line (empty widgets)', openEmptyDivisionView, 1], ...CONTRIBUTION_METRICS.map((m) => [`metric view, ${m.name}`, (p: import('@playwright/test').Page) => openMetricView(p, m.key), 1] as const), ['saved view, the contribution Metrics', (p: import('@playwright/test').Page) => openSixMetricView(p, 'c'), 3]] as const) {
+  for (const [name, open, least = 3] of [['payer mix', openPayerMixPage], ['payer breakdown', openPayerDetail], ['metric view', openMetricView, 1], ['metric view, not found', openMetricViewNotFound, 1], ...SIX_METRICS.map((m) => [`metric view, ${m.name}`, (p: import('@playwright/test').Page) => openMetricView(p, m.key), 1] as const), ['metric view, air-only Metric under Ground only', openMetricViewGroundOnly, 1], ['saved view, the six new Metrics', openSixMetricView, 3], ['saved view, a division with no transports under the line (empty widgets)', openEmptyDivisionView, 1], ...CONTRIBUTION_METRICS.map((m) => [`metric view, ${m.name}`, (p: import('@playwright/test').Page) => openMetricView(p, m.key), 1] as const), ['saved view, the contribution Metrics', (p: import('@playwright/test').Page) => openSixMetricView(p, 'c'), 3], ['metric view, Open negotiations', (p: import('@playwright/test').Page) => openMetricView(p, 'open_negotiations', 'line=air'), 3], ['open negotiations, the claims of a track', (p: import('@playwright/test').Page) => openOpenNegotiations(p), 3], ['open negotiations, no claims in the track', (p: import('@playwright/test').Page) => openOpenNegotiations(p, 'empty'), 1], ['open negotiations, without the claims permission', (p: import('@playwright/test').Page) => openOpenNegotiations(p, 'noClaims'), 1], ['open negotiations, too many claims to list (422)', (p: import('@playwright/test').Page) => openOpenNegotiations(p, 'tooMany'), 1]] as const) {
     test(`${name}: Tab reaches every control with a visible focus indicator and nothing traps focus`, async ({ page }) => {
       await open(page);
 
@@ -486,6 +486,27 @@ test.describe('keyboard: payer mix and its drill target', () => {
       expect(missing, 'controls with no visible focus indicator').toEqual([]);
     });
   }
+});
+
+test.describe('keyboard: open negotiations', () => {
+  test('every track link on the card is reached by Tab with a visible focus, and Enter opens its claims', async ({ page }) => {
+    await openDashboardNegotiations(page);
+    const links = page.locator('app-kpi-card .tracks a');
+    const target = links.nth(1);
+
+    let reached = false;
+    for (let i = 0; i < 80 && !reached; i++) {
+      await page.keyboard.press('Tab');
+      reached = await target.evaluate((el) => el === document.activeElement);
+    }
+    expect(reached, 'the second track link is reachable by Tab').toBe(true);
+    const indicator = await focusIndicator((await target.elementHandle()) as ElementHandle<Element>);
+    expect(indicator.visible, 'track link focus indicator').toBe(true);
+
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/check=open_negotiations&track=air-ins-review-appeal/);
+    await page.locator('app-open-negotiation-claims tbody tr').first().waitFor();
+  });
 });
 
 test.describe('keyboard: help panel, drill and notice', () => {

@@ -1,5 +1,5 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -12,6 +12,7 @@ import { AuthService } from '../auth/auth.service';
 import { apPeriodEnd, apPeriodLabel, formatDate } from '../dashboard/dashboard-format';
 import { SegmentedControlComponent } from '../dashboard/segmented-control.component';
 import { NetCollectionsService } from '../metrics/net-collections.service';
+import { OPEN_NEGOTIATIONS_CHECK, isDivisionKey, isTrackKey } from '../metrics/drill-link';
 import { NetCollectionsPeriodsDto } from '../metrics/net-collections/net-collections.dto';
 import { LoadProblemComponent } from '../shared/load-problem.component';
 import { SkeletonComponent } from '../shared/skeleton.component';
@@ -23,7 +24,11 @@ import {
   AttentionClaimsDto, AttentionCountsDto, AttentionQuery, AttentionService, CLAIMS_PERMISSION,
 } from './attention.service';
 import { AttentionSummaryComponent } from './attention-summary.component';
+import { OpenNegotiationClaimsComponent } from './open-negotiation-claims.component';
 import { SendToCseData, SendToCseDrawerComponent } from './send-to-cse-drawer.component';
+
+/** The Metric page of open negotiations: its table links each track to its claims. */
+const OPEN_NEGOTIATIONS_VIEW = '/dashboard/metrics/open_negotiations';
 
 interface ClaimsParams extends AttentionQuery {
   readonly check: string;
@@ -40,7 +45,7 @@ interface ClaimsParams extends AttentionQuery {
   selector: 'app-needs-attention',
   imports: [
     AttentionSummaryComponent, EmsBadgeComponent, EmsBreadcrumbsComponent, EmsButtonDirective, EmsChipComponent, EmsIconComponent, EmsPaginationComponent, EmsSelectComponent, LoadProblemComponent,
-    MatCheckboxModule, ReactiveFormsModule, SegmentedControlComponent, SkeletonComponent,
+    MatCheckboxModule, OpenNegotiationClaimsComponent, ReactiveFormsModule, SegmentedControlComponent, SkeletonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -50,12 +55,24 @@ interface ClaimsParams extends AttentionQuery {
       <header class="page__header">
         <div class="page__title">
           <h1 tabindex="-1">{{ providerName() }}</h1>
-          <p class="page__subtitle">Needs attention@if (dataThrough()) { · Data through {{ dataThrough() }} }</p>
+          <p class="page__subtitle">{{ negotiations() ? 'Needs attention · Open negotiations' : 'Needs attention' }}@if (dataThrough()) { · Data through {{ dataThrough() }} }</p>
         </div>
-        <form class="page__filters" aria-label="Needs attention filters" (submit)="$event.preventDefault()">
-          <ems-select class="page__select" label="Period" [options]="periods()" [formControl]="period" [clearable]="false" />
-        </form>
+        @if (!negotiations()) {
+          <form class="page__filters" aria-label="Needs attention filters" (submit)="$event.preventDefault()">
+            <ems-select class="page__select" label="Period" [options]="periods()" [formControl]="period" [clearable]="false" />
+          </form>
+        }
       </header>
+
+      @if (negotiations()) {
+        @if (!allowed()) {
+          <section class="app-panel claims" aria-label="Open negotiations">
+            <p class="claims__note"><strong>You don't have access to claim details.</strong><br />Ask your administrator for the claims permission to review claims here.</p>
+          </section>
+        } @else {
+          <app-open-negotiation-claims [providerId]="providerId() ?? ''" [track]="track()" [line]="negotiationsLine()" [division]="negotiationsDivision()" />
+        }
+      } @else {
 
       @if (allowed() && counts()) {
         <app-attention-summary [counts]="counts()" [periodLabel]="periodLabel()" />
@@ -164,6 +181,7 @@ interface ClaimsParams extends AttentionQuery {
           </footer>
         }
       </section>
+      }
     </main>
   `,
   styles: `
@@ -364,19 +382,31 @@ export class NeedsAttentionComponent {
   protected readonly period = new FormControl<string>('', { nonNullable: true });
 
   private readonly query = toSignal(
-    this.route.queryParamMap.pipe(map((q) => ({ check: safeCheck(q.get('check')), period: q.get('period') ?? '', line: q.get('line'), group: safeGroup(q.get('group')) }))),
-    { initialValue: { check: 'denied', period: '', line: null as string | null, group: null as string | null } },
+    this.route.queryParamMap.pipe(
+      map((q) => ({ check: safeCheck(q.get('check')), period: q.get('period') ?? '', line: q.get('line'), group: safeGroup(q.get('group')), track: q.get('track'), division: q.get('division') })),
+    ),
+    { initialValue: { check: 'denied', period: '', line: null as string | null, group: null as string | null, track: null as string | null, division: null as string | null } },
   );
 
   protected readonly check = computed(() => this.query().check);
   protected readonly line = computed<'air' | 'ground'>(() => (this.query().line === 'ground' ? 'ground' : 'air'));
   private readonly group = computed(() => this.query().group);
   protected readonly providerName = computed(() => this.auth.activeProvider()?.name ?? '');
-  private readonly providerId = computed(() => this.auth.activeProviderId());
+  protected readonly providerId = computed(() => this.auth.activeProviderId());
+  /** The open negotiations check is the newest trip load, not a month: it has its own list and no period, tabs or summary. */
+  protected readonly negotiations = computed(() => this.check() === OPEN_NEGOTIATIONS_CHECK);
+  /** The open negotiations filters from the address, kept only when valid; a malformed one is never sent. */
+  protected readonly track = computed(() => (isTrackKey(this.query().track) ? this.query().track! : ''));
+  protected readonly negotiationsLine = computed<'air' | 'ground' | null>(() => (this.query().line === 'air' || this.query().line === 'ground' ? (this.query().line as 'air' | 'ground') : null));
+  protected readonly negotiationsDivision = computed(() => {
+    const division = this.query().division;
+    return isDivisionKey(division) ? division : null;
+  });
+  private readonly negotiationsView = viewChild(OpenNegotiationClaimsComponent);
   protected readonly allowed = computed(() => this.auth.can(CLAIMS_PERMISSION));
 
   private readonly periodsResource = rxResource<NetCollectionsPeriodsDto | null, string | null>({
-    params: () => this.providerId(),
+    params: () => (this.negotiations() ? null : this.providerId()),
     stream: ({ params }) => (params ? this.netCollections.periods(params) : of(null)),
   });
   private readonly periodList = computed(() => (this.periodsResource.hasValue() ? this.periodsResource.value() : null)?.periods ?? []);
@@ -387,7 +417,7 @@ export class NeedsAttentionComponent {
   private readonly base = computed<AttentionQuery | null>(() => {
     const providerId = this.providerId();
     const period = this.month();
-    return this.allowed() && providerId && period ? { providerId, period, line: this.line(), group: this.group() } : null;
+    return this.allowed() && !this.negotiations() && providerId && period ? { providerId, period, line: this.line(), group: this.group() } : null;
   });
 
   /** Back to the first page whenever what is being asked about changes. */
@@ -417,7 +447,9 @@ export class NeedsAttentionComponent {
   protected readonly tabs = computed(() => tabOptions(this.counts()?.counts ?? FALLBACK_TABS));
   protected readonly tabName = computed(() => (this.counts()?.counts ?? FALLBACK_TABS).find((c) => c.key === this.check())?.name ?? 'Denied');
   protected readonly tabCount = computed(() => this.counts()?.counts.find((c) => c.key === this.check())?.count ?? this.total());
+  /** The open negotiations panel shows its own load date, so the page adds no month-end stamp beside it. */
   protected readonly dataThrough = computed(() => {
+    if (this.negotiations()) return '';
     const through = this.dto()?.dataThrough ?? this.counts()?.dataThrough ?? apPeriodEnd(this.periodList()[0]?.period ?? '');
     return through ? formatDate(through) : '';
   });
@@ -440,7 +472,14 @@ export class NeedsAttentionComponent {
   protected readonly canDownload = computed(() => this.allowed() && !this.downloading() && this.total() > 0);
   protected readonly downloadLabel = computed(() => downloadName(this.tabName(), this.tabCount()));
 
-  protected readonly crumbs = computed<EmsBreadcrumb[]>(() => [{ label: 'Dashboard', link: '/dashboard', icon: 'home' }, { label: 'Needs attention' }]);
+  protected readonly crumbs = computed<EmsBreadcrumb[]>(() => (this.negotiations() ? this.negotiationsTrail() : [{ label: 'Dashboard', link: '/dashboard', icon: 'home' }, { label: 'Needs attention' }]));
+
+  /** Dashboard, then Open negotiations (its own page, on the link's Service Line), then the track. The track name comes from the response, never from the address. */
+  private readonly negotiationsTrail = computed<EmsBreadcrumb[]>(() => {
+    const metric = this.router.createUrlTree([OPEN_NEGOTIATIONS_VIEW], { queryParams: { line: this.negotiationsLine() ?? 'all' } });
+    const name = this.negotiationsView()?.dto()?.track?.name;
+    return [{ label: 'Dashboard', link: '/dashboard', icon: 'home' }, { label: 'Open negotiations', link: metric as unknown as string }, { label: name ?? 'Track' }];
+  });
 
   constructor() {
     effect(() => {

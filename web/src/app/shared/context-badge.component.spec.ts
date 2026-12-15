@@ -53,6 +53,11 @@ describe('ContextBadgeComponent', () => {
     expect(render({ serviceLine: 'air', divisionApplied: true, divisionKey: 'summit' }).textContent).toBe('Air · Summit Base');
   });
 
+  it('names the division the response gives, as text, over the loaded list', () => {
+    withContext(undefined);
+    expect(render({ serviceLine: 'ground', divisionApplied: true, divisionKey: 'summit', divisionName: 'North <b>base</b>' }).textContent).toBe('Ground · North <b>base</b>');
+  });
+
   it('keeps the Label wording for all divisions, and when the key is not in the list', () => {
     withContext('summit');
     expect(render({ serviceLine: 'air' }).textContent).toBe('Air · All bases');

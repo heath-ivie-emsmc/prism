@@ -13,6 +13,16 @@ export function metricDivisionSupport(metric: CatalogMetricDto): DivisionSupport
   return metric.context?.divisionSupport ?? (metric.dimensions.includes('division') ? 'supported' : 'none');
 }
 
+/** True when the Metric shows what is open now: its entry lists the filters it honors, and the period is not one of them. */
+export function metricIgnoresPeriod(metric: CatalogMetricDto): boolean {
+  return metric.dimensions.length > 0 && !metric.dimensions.includes('period');
+}
+
+/** The names of the Metrics the period filter does not change, for the note beside the filters. */
+export function namesIgnoringPeriod(metrics: readonly CatalogMetricDto[]): string[] {
+  return metrics.filter(metricIgnoresPeriod).map((m) => m.name);
+}
+
 /** The Metric Catalog for the active Provider, loaded once and shared by every page that needs to know what a Metric supports. */
 @Injectable({ providedIn: 'root' })
 export class MetricCatalogService {

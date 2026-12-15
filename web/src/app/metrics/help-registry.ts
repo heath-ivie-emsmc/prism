@@ -18,6 +18,7 @@ import { TRANSPORTS_BY_PICKUP_LOCATION_HELP } from './transports-by-pickup-locat
 import { CASH_CONTRIBUTION_BY_AIRCRAFT_HELP } from './cash-contribution-by-aircraft/help.en';
 import { CASH_CONTRIBUTION_BY_DIVISION_HELP } from './cash-contribution-by-division/help.en';
 import { CASH_CONTRIBUTION_BY_PAYER_HELP } from './cash-contribution-by-payer/help.en';
+import { OPEN_NEGOTIATIONS_HELP } from './open-negotiations/help.en';
 
 /** Help text by Metric key. A spec checks every Metric in the catalog fixture has an entry. */
 export const METRIC_HELP: Readonly<Record<string, MetricHelp>> = {
@@ -39,5 +40,6 @@ export const METRIC_HELP: Readonly<Record<string, MetricHelp>> = {
   cash_contribution_by_aircraft: CASH_CONTRIBUTION_BY_AIRCRAFT_HELP,
   cash_contribution_by_division: CASH_CONTRIBUTION_BY_DIVISION_HELP,
   cash_contribution_by_payer: CASH_CONTRIBUTION_BY_PAYER_HELP,
+  open_negotiations: OPEN_NEGOTIATIONS_HELP,
   ...Object.fromEntries(Object.entries(DRILL_TARGETS).map(([key, target]) => [key, target.help])),
 };

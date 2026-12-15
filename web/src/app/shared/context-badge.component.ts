@@ -23,7 +23,9 @@ import { AppliesTo, appliesToText } from '../metrics/shared/applies-to';
 export class ContextBadgeComponent {
   private readonly filters = inject(DashboardFilterContext);
   /** The warehouse name of the chosen division, or '' when it is not in the loaded list (the Label wording is used then). */
-  private readonly divisionName = computed(() => {
+  private readonly loadedDivisionName = computed(() => {
+    const named = this.divisionName();
+    if (named) return named;
     const key = this.divisionKey() ?? this.filters.divisionKey();
     return key ? (this.filters.divisionName(key) ?? '') : '';
   });
@@ -33,6 +35,8 @@ export class ContextBadgeComponent {
   readonly divisionApplied = input(false);
   /** The chosen division's key when the page takes it from the address. Without it the shared filter's choice is used. */
   readonly divisionKey = input<string | undefined>(undefined);
+  /** The division's name when the response names the one it applied (text only). It wins over the name looked up from the loaded list. */
+  readonly divisionName = input<string | undefined>(undefined);
   readonly labels = input<Labels | null>(null);
   /** The Metric's own scope. "Air only" and "Ground only" are shown beside the badge, and they decide the line the badge names, since such a Metric covers that line whatever the page filter says. "Air and ground" shows nothing unless `showBoth` is set. */
   readonly appliesTo = input<AppliesTo | null>(null);
@@ -55,6 +59,6 @@ export class ContextBadgeComponent {
     // The Labels passed in belong to the page filter. When the Metric overrides the line, the default Labels of the line in effect apply.
     const labels = (line === this.serviceLine() ? this.labels() : null) ?? defaultLabels(line === 'air' ? 'air' : 'both');
     const lineText = { all: 'All service lines', air: 'Air', ground: 'Ground' }[line];
-    return `${lineText} · ${this.divisionApplied() ? (this.divisionName() || `Selected ${labels.reportingDivision.toLowerCase()}`) : labels.allReportingDivisions}`;
+    return `${lineText} · ${this.divisionApplied() ? (this.loadedDivisionName() || `Selected ${labels.reportingDivision.toLowerCase()}`) : labels.allReportingDivisions}`;
   });
 }

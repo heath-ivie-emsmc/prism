@@ -28,6 +28,7 @@ describe('WidgetDataService', () => {
     ['cash_contribution_by_aircraft', `${NET}/cash-contribution/aircraft`, (r) => expect([r.params.get('period'), r.params.get('months'), r.params.get('serviceLine'), r.params.get('group')]).toEqual(['202610', null, 'air', null])],
     ['cash_contribution_by_division', `${NET}/cash-contribution/division`, (r) => expect([r.params.get('period'), r.params.get('months'), r.params.get('serviceLine'), r.params.get('group')]).toEqual(['202610', null, 'air', null])],
     ['cash_contribution_by_payer', `${NET}/cash-contribution/payer`, (r) => expect([r.params.get('period'), r.params.get('months'), r.params.get('serviceLine'), r.params.get('group')]).toEqual(['202610', null, 'air', null])],
+    ['open_negotiations', `${NET}/open-negotiations`, (r) => expect([r.params.get('period'), r.params.get('months'), r.params.get('serviceLine'), r.params.get('division')]).toEqual([null, null, 'air', null])],
   ];
 
   it.each(routes)('draws %s through its own route with the page filters', (key, url, check) => {

@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 import type { Page } from '@playwright/test';
-import { axeViolations, chooseNetCashView, expandHelp, layoutErrors, openDashboard, openDashboardWithNotice, openDashboardHelp, openViewHelp, openMetricView, openMetricViewNotFound, openNeedsAttention, openBreakdownPage, openPayerDetail, openPayerMixPage, openProjection, openSavedViews, openAdmin, openAdminPersonas, openProviderUsers, openAdminCustomers, openSettings, openHome, openWelcome, openTemplates, openPushDialog, openTemplateEditor, openTransportsFullScreen, openView, SIX_METRICS, openMetricViewGroundOnly, openPaletteUnderGround, openEmptyDivisionView, openSixMetricView, CONTRIBUTION_METRICS, openInsightNewKinds } from './support';
+import { axeViolations, chooseNetCashView, expandHelp, layoutErrors, openDashboard, openDashboardWithNotice, openDashboardHelp, openViewHelp, openMetricView, openMetricViewNotFound, openNeedsAttention, openBreakdownPage, openPayerDetail, openPayerMixPage, openProjection, openSavedViews, openAdmin, openAdminPersonas, openProviderUsers, openAdminCustomers, openSettings, openHome, openWelcome, openTemplates, openPushDialog, openTemplateEditor, openTransportsFullScreen, openView, SIX_METRICS, openMetricViewGroundOnly, openPaletteUnderGround, openEmptyDivisionView, openSixMetricView, CONTRIBUTION_METRICS, openInsightNewKinds, openDashboardNegotiations, openOpenNegotiations } from './support';
 
 /** WCAG 2.2 AA beyond the static page: other states, other pages, user settings. Every test also gates on axe. */
 test.describe('accessibility', () => {
@@ -534,6 +534,18 @@ const TRUST_STATES: { name: string; open: (p: Page) => Promise<void> }[] = [
   { name: 'payer mix, newer insight card kinds', open: (p: Page) => openInsightNewKinds(p) },
   { name: 'saved view, chosen division with no transports under the line (empty widgets)', open: (p: Page) => openEmptyDivisionView(p) },
   { name: 'palette, air-only Metrics under Ground only', open: (p: Page) => openPaletteUnderGround(p) },
+  { name: 'dashboard, open negotiations by track', open: (p: Page) => openDashboardNegotiations(p) },
+  { name: 'dashboard, open negotiations without links', open: (p: Page) => openDashboardNegotiations(p, 'noLinks') },
+  { name: 'dashboard, no open negotiations', open: (p: Page) => openDashboardNegotiations(p, 'empty') },
+  { name: 'dashboard, open negotiations unavailable', open: (p: Page) => openDashboardNegotiations(p, 'fail') },
+  { name: 'metric view, Open negotiations', open: (p: Page) => openMetricView(p, 'open_negotiations', 'line=air') },
+  { name: 'open negotiations, the claims of a track', open: (p: Page) => openOpenNegotiations(p) },
+  { name: 'open negotiations, with a division', open: (p: Page) => openOpenNegotiations(p, 'division') },
+  { name: 'open negotiations, no claims in the track', open: (p: Page) => openOpenNegotiations(p, 'empty') },
+  { name: 'open negotiations, no track in the address', open: (p: Page) => openOpenNegotiations(p, 'noTrack') },
+  { name: 'open negotiations, without the claims permission', open: (p: Page) => openOpenNegotiations(p, 'noClaims') },
+  { name: 'open negotiations, claims unavailable (503)', open: (p: Page) => openOpenNegotiations(p, 'fail') },
+  { name: 'open negotiations, too many claims to list (422)', open: (p: Page) => openOpenNegotiations(p, 'tooMany') },
 ];
 
 test.describe('accessibility: trust cues and the breakdown page', () => {

@@ -1,4 +1,4 @@
-import { metricDivisionSupport } from '../metrics/metric-catalog.service';
+import { metricDivisionSupport, namesIgnoringPeriod } from '../metrics/metric-catalog.service';
 import { coverageReason, metricAppliesTo } from '../metrics/shared/applies-to';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -141,7 +141,7 @@ interface Step {
           <ems-message state="neutral">Shared by {{ ownerName() ?? 'a colleague' }}. You can view it or save your own copy. Figures show the data you have access to.</ems-message>
         }
 
-        <app-filter-bar label="View filters" [divisionUnavailable]="!anyDivisionSupport()" [divisionIgnoredBy]="divisionIgnoredBy()" />
+        <app-filter-bar label="View filters" [divisionUnavailable]="!anyDivisionSupport()" [divisionIgnoredBy]="divisionIgnoredBy()" [periodIgnoredBy]="periodIgnoredBy()" />
         <p class="builder__hint">Filters apply to every metric on this page. They aren't saved with the view.</p>
 
         @if (editing()) {
@@ -395,6 +395,7 @@ export class ViewBuilderComponent {
   });
   protected readonly anyDivisionSupport = computed(() => this.widgetMetrics().some((m) => metricDivisionSupport(m) === 'supported'));
   protected readonly divisionIgnoredBy = computed(() => this.widgetMetrics().filter((m) => !this.anyDivisionSupport() || metricDivisionSupport(m) === 'none').map((m) => m.name));
+  protected readonly periodIgnoredBy = computed(() => namesIgnoringPeriod(this.widgetMetrics()));
 
   private readonly viewResource = rxResource<LoadedView | null, { providerId: string; id: number } | null>({
     params: () => {

@@ -11,11 +11,12 @@ import { FilterBarComponent } from './filter-bar.component';
 
 @Component({
   imports: [FilterBarComponent],
-  template: `<app-filter-bar [divisionUnavailable]="unavailable()" [divisionIgnoredBy]="ignored()" />`,
+  template: `<app-filter-bar [divisionUnavailable]="unavailable()" [divisionIgnoredBy]="ignored()" [periodIgnoredBy]="periodIgnored()" />`,
 })
 class HostComponent {
   readonly unavailable = signal(false);
   readonly ignored = signal<readonly string[]>([]);
+  readonly periodIgnored = signal<readonly string[]>([]);
 }
 
 describe('FilterBarComponent Reporting Division note', () => {
@@ -60,5 +61,31 @@ describe('FilterBarComponent Reporting Division note', () => {
     fixture.componentInstance.ignored.set(['Clean claim rate']);
     fixture.detectChanges();
     expect(root.querySelector('#division-reason')!.textContent).toContain("Clean claim rate can't be split by Base location");
+  });
+
+  it('names the metrics the period does not apply to, and says nothing when there are none', async () => {
+    const { fixture, root } = await create();
+    expect(root.querySelector('.filters__note')).toBeNull();
+
+    fixture.componentInstance.periodIgnored.set(['Open negotiations']);
+    fixture.detectChanges();
+    expect(root.querySelector('.filters__note')!.textContent).toBe('Period not applied to Open negotiations: it shows what is open now.');
+  });
+
+  it('ties the period note to the Period select, and only while there is a note', async () => {
+    const { fixture, root } = await create();
+    const period = () => [...root.querySelectorAll('ems-select')].find((s) => s.classList.contains('filters__select'))!.querySelector('input[role="combobox"]')!;
+    expect(period().getAttribute('aria-describedby')).toBeNull();
+
+    fixture.componentInstance.periodIgnored.set(['Open negotiations']);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(period().getAttribute('aria-describedby')).toBe('period-note');
+    expect(root.querySelector('#period-note')!.textContent).toContain('Period not applied');
+
+    fixture.componentInstance.periodIgnored.set([]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(period().getAttribute('aria-describedby')).toBeNull();
   });
 });

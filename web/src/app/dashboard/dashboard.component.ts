@@ -1,5 +1,7 @@
 import { AuthService } from '../auth/auth.service';
+import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import {
@@ -10,11 +12,14 @@ import {
 import { ContextBadgeComponent } from '../shared/context-badge.component';
 import { FreshnessStampComponent } from '../shared/freshness-stamp.component';
 import { DataFreshnessService } from '../shared/data-freshness.service';
-import { MetricCatalogService } from '../metrics/metric-catalog.service';
+import { MetricCatalogService, namesIgnoringPeriod } from '../metrics/metric-catalog.service';
 import { DashboardFilterContext } from './dashboard-filter-context';
 import { NetCollectionsService } from '../metrics/net-collections.service';
 import { CleanClaimRateDto } from '../metrics/clean-claim-rate/clean-claim-rate.dto';
 import { TransportVolumeDto } from '../metrics/transport-volume/transport-volume.dto';
+import { OpenNegotiationsDto } from '../metrics/open-negotiations/open-negotiations.dto';
+import { fetchOpenNegotiations } from '../metrics/open-negotiations/open-negotiations.loader';
+import { OPEN_NOW_NOTE, noNegotiationsText, toNegotiationsCard } from '../metrics/open-negotiations/open-negotiations';
 import { FilterBarComponent } from './filter-bar.component';
 import { frameContext } from '../shared/fullscreen';
 import { KpiCardComponent } from './kpi-card.component';
@@ -30,7 +35,7 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
 /** The top of the dashboard: Provider, Data Through, and the filters. The metrics below it arrive with the first Metric Catalog slice. */
 @Component({
   selector: 'app-dashboard',
-  imports: [ContextBadgeComponent, FreshnessStampComponent, EmsBreadcrumbsComponent, EmsButtonDirective, FilterBarComponent, KpiCardComponent, NetCashPanelComponent, ProjectionPanelComponent, SegmentedControlComponent, SkeletonComponent],
+  imports: [ContextBadgeComponent, FreshnessStampComponent, EmsBreadcrumbsComponent, EmsButtonDirective, FilterBarComponent, KpiCardComponent, NetCashPanelComponent, ProjectionPanelComponent, RouterLink, SegmentedControlComponent, SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="dashboard">
@@ -46,14 +51,13 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
           <app-context-badge [serviceLine]="badgeLine()" [divisionApplied]="pageDivisionApplied()" [labels]="labels()" />
         </div>
 
-        <app-filter-bar label="Dashboard filters" [divisionIgnoredBy]="divisionIgnoredBy()" />
+        <app-filter-bar label="Dashboard filters" [divisionIgnoredBy]="divisionIgnoredBy()" [periodIgnoredBy]="periodIgnoredBy()" />
       </header>
 
       @if (noAccess()) {
         <p class="dashboard__no-access" role="status"><strong>You don't have access to the dashboard for this organization.</strong><br />Ask your administrator to give you a role.</p>
       }
 
-      <!-- Net cash, transports, loaded miles, clean claim rate and the projection are real. The Open negotiation tile is layout only: placeholder content until the Metric Catalog serves it. -->
       <section class="dashboard__overview" aria-label="Key metrics">
         <app-net-cash-panel class="dashboard__cash" [dataThrough]="dataThroughIso()" [division]="divisionKey() ?? null" [labels]="labels()" [periodsLoading]="periodsLoading()" [providerId]="providerId()" [endPeriod]="endPeriod()" [serviceLine]="serviceLine()" [periodsError]="periodsError()" (retryPeriods)="retryPeriods()" />
 
@@ -144,17 +148,35 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
           }
         </app-kpi-card>
 
-        <app-kpi-card
-          title="Open negotiation"
-          value="7"
-          [delta]="{ direction: 'up', text: '3 settled in Oct at 92% of expected' }"
-          footnote="No Surprises Act, 30-day window. 2 close this month (highlighted), then go to IDR"
-        >
-          <div class="dots" role="img" aria-label="7 open negotiations, 2 closing this month">
-            @for (closing of negotiations; track $index) {
-              <span class="dots__dot" [class.dots__dot--closing]="closing"></span>
-            }
-          </div>
+        <app-kpi-card [dataThrough]="negotiationsThrough()" [serviceLine]="badgeLine()" [labels]="labels()" [divisionApplied]="negotiationsDivisionApplied()" title="Open negotiations" helpKey="open_negotiations" [value]="negotiationsCard().value" unit="claims" [footnote]="negotiationsCard().footnote" [caveat]="openNowNote" [loading]="negotiationsLoading()">
+          @if (negotiationsLoading()) {
+            <app-skeleton height="4.75rem" />
+          } @else if (negotiationsFailed()) {
+            <p class="card-problem" role="status">
+              We can't load this right now.
+              <button emsButton="flat" type="button" (click)="retryNegotiations()">Try again</button>
+            </p>
+          } @else if (negotiationsCard().empty) {
+            <p class="tracks__empty">{{ noNegotiations() }}</p>
+          } @else if (negotiationsCard().tracks.length) {
+            <ul class="tracks" aria-label="Open negotiations by track, most claims first">
+              @for (track of negotiationsCard().tracks; track track.key) {
+                <li class="tracks__row">
+                  <span class="tracks__name">
+                    @if (track.route; as route) {
+                      <a [routerLink]="route.commands" [queryParams]="route.queryParams" [attr.aria-label]="track.linkName">{{ track.name }}</a>
+                    } @else {
+                      {{ track.name }}
+                    }
+                  </span>
+                  <span class="tracks__figures">{{ track.claims }} · {{ track.balance }}</span>
+                </li>
+              }
+            </ul>
+          }
+          @if (!negotiationsLoading() && !negotiationsFailed() && !negotiationsThrough()) {
+            <app-context-badge class="tracks__badge" [serviceLine]="badgeLine()" [divisionApplied]="negotiationsDivisionApplied()" [labels]="labels()" />
+          }
         </app-kpi-card>
         </div>
       </section>
@@ -351,19 +373,48 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
       line-height: var(--ems-line-height-small);
       color: var(--ems-text-muted);
     }
-    .dots {
+    .tracks {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--ems-font-size-small);
+      line-height: var(--ems-line-height-small);
+    }
+    .tracks__row {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.375rem;
+      justify-content: space-between;
+      gap: 0 0.75rem;
+      min-width: 0;
     }
-    .dots__dot {
-      width: 1rem;
-      height: 1rem;
-      border-radius: 4px;
-      background: var(--ems-surface-neutral-strong);
+    .tracks__name {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
-    .dots__dot--closing {
-      background: var(--ems-surface-accent-citrus);
+    /* A link is at least 24px high (WCAG 2.5.8), and the row lines up with the figures beside it. */
+    .tracks__name a {
+      display: inline-block;
+      min-height: 1.5rem;
+      padding-block: 0.125rem;
+      color: var(--ems-text-link, inherit);
+    }
+    .tracks__figures {
+      color: var(--ems-text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding-block: 0.125rem;
+    }
+    /* Without a Data Through date the frame draws no foot, so the card keeps its scope statement here. */
+    .tracks__badge {
+      margin-top: 0.5rem;
+    }
+    .tracks__empty {
+      margin: 0;
+      color: var(--ems-text-muted);
+      line-height: var(--ems-line-height-body);
     }
   `,
 })
@@ -379,7 +430,7 @@ export class DashboardComponent {
   protected readonly divisionKey = this.filters.divisionKey;
 
   /** The Metrics the dashboard cards show, whose catalog entries say how each treats the Reporting Division filter. */
-  private static readonly METRICS = ['net_collections', 'net_cash_projection', 'transport_volume', 'clean_claim_rate'] as const;
+  private static readonly METRICS = ['net_collections', 'net_cash_projection', 'transport_volume', 'clean_claim_rate', 'open_negotiations'] as const;
   /** The Transports and Loaded miles tiles share one Metric. They are narrowed only when it honors the Division and one is selected. */
   protected readonly transportsDivisionApplied = computed(() => this.divisionKey() !== undefined && this.catalog.honorsDivision('transport_volume'));
   protected readonly pageDivisionApplied = computed(() => this.divisionKey() !== undefined);
@@ -393,8 +444,8 @@ export class DashboardComponent {
 
   protected readonly crumbs = CRUMBS;
 
-  // Placeholder visuals, replaced with Metric Catalog data.
-  protected readonly negotiations = [true, true, false, false, false, false, false];
+  /** The cards that show what is open now, so the period filter does not change them. Empty until the catalog loads. */
+  protected readonly periodIgnoredBy = computed(() => namesIgnoringPeriod(DashboardComponent.METRICS.flatMap((key) => this.catalog.metrics().get(key) ?? [])));
   protected readonly mileUnits: readonly SegmentOption<MileUnit>[] = [
     { value: 'statute', label: 'Statute' },
     { value: 'nautical', label: 'Nautical' },
@@ -456,6 +507,38 @@ export class DashboardComponent {
   protected readonly cleanCaveat = computed(() =>
     [this.cleanCard().latestNote, this.serviceLine() === 'both' ? '' : 'Covers all service lines: the data is not split by air or ground.'].filter(Boolean).join(' '),
   );
+
+  private readonly http = inject(HttpClient);
+  /** Open negotiations by track: what is open on the newest trip load for the Service Line and Reporting Division on screen. It takes no period. */
+  private readonly negotiationsResource = rxResource<OpenNegotiationsDto | null, { providerId: string; line: 'all' | 'air' | 'ground'; division: string | undefined; rev: number } | null>({
+    params: () => {
+      const providerId = this.providerId();
+      const line = this.serviceLine();
+      return providerId ? { providerId, line: line === 'both' ? 'all' : line, division: this.divisionKey(), rev: this.freshness.revision() } : null;
+    },
+    stream: ({ params }) => (params ? fetchOpenNegotiations(this.http, params.providerId, params.line, params.division) : of(null)),
+  });
+  private readonly negotiationsValue = computed(() => (this.negotiationsResource.hasValue() ? this.negotiationsResource.value() : null));
+  protected readonly negotiationsLoading = computed(() => this.negotiationsResource.isLoading());
+  protected readonly negotiationsFailed = computed(() => this.negotiationsResource.error() !== undefined);
+  protected readonly negotiationsCard = computed(() => toNegotiationsCard(this.negotiationsValue()));
+  /** The load date the open negotiations answer gives, or none: another table's date is never shown for it. */
+  protected readonly negotiationsThrough = computed(() => this.negotiationsValue()?.dataThrough ?? null);
+  protected readonly negotiationsDivisionApplied = computed(() => this.divisionKey() !== undefined && this.catalog.honorsDivision('open_negotiations'));
+  /** Names the Service Line and division that narrowed an empty answer, the way the widgets do. */
+  protected readonly noNegotiations = computed(() =>
+    noNegotiationsText({
+      line: this.filters.showServiceLineToggle() ? this.badgeLine() : null,
+      divisionApplied: this.negotiationsDivisionApplied(),
+      divisionName: this.filters.selectedDivisionName(),
+      labels: this.labels(),
+    }),
+  );
+  protected readonly openNowNote = OPEN_NOW_NOTE;
+
+  protected retryNegotiations(): void {
+    this.negotiationsResource.reload();
+  }
 
   protected retryClean(): void {
     this.clean.reload();

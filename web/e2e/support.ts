@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { LayoutIssue, analyzeLayout } from './layout-analysis';
-import { MOCK_ME, PERSONA_LAYOUT, whatChangedFor } from './fixtures';
+import { MOCK_ME, PERSONA_LAYOUT, openNegotiationsFor, whatChangedFor } from './fixtures';
 
 /** The window sizes every page is checked at: small phone to wide desktop, plus a phone turned sideways. */
 export const SIZES = [
@@ -181,6 +181,68 @@ export async function openNeedsAttention(page: Page, query = 'check=denied&perio
   await page.goto(`/dashboard/needs-attention?${query}`);
   await page.locator('app-needs-attention h1').waitFor();
   await page.locator('app-needs-attention .claims tbody tr').first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(300);
+}
+
+/**
+ * The dashboard with the Open negotiations card in a given state: `ready` (four tracks, each linked), `noLinks` (a user without the claims permission: the
+ * API issues no links), `empty` (no configured track has claims) or `fail` (503 with server text that must not be shown).
+ */
+export async function openDashboardNegotiations(page: Page, state: 'ready' | 'noLinks' | 'empty' | 'fail' = 'ready'): Promise<void> {
+  const route = /\/api\/v1\/providers\/[^/]+\/metrics\/net-collections\/open-negotiations(\?.*)?$/;
+  if (state === 'noLinks') {
+    await page.route(route, (r) => r.fulfill({ json: openNegotiationsFor('air', null, false) }));
+  }
+  if (state === 'empty') {
+    await page.route(route, (r) => r.fulfill({ json: { ...openNegotiationsFor('air', null), rows: [], total: { claims: 0, balanceDue: 0 } } }));
+  }
+  if (state === 'fail') {
+    await page.route(route, (r) => r.fulfill({ status: 503, json: { title: 'Host=secret.internal Password=hunter2' } }));
+  }
+  await openDashboard(page);
+  const shown = { ready: '.tracks a', noLinks: '.tracks__row', empty: '.tracks__empty', fail: '.card-problem' }[state];
+  await page.locator('app-kpi-card', { hasText: 'Open negotiations' }).locator(shown).first().waitFor();
+  await page.waitForTimeout(200);
+}
+
+/**
+ * The open negotiations check on the claims review page, as a track link opens it. `state`: `ready` (four claims, one with markup in its payer),
+ * `division` (with a division whose name is hostile text), `empty` (no claims in the track), `noTrack` (no track in the address, so nothing is asked),
+ * `noClaims` (a user without the claims permission: nothing is asked), `fail` (503 with server text that must not be shown) or `tooMany` (422: more than 10,000).
+ */
+export async function openOpenNegotiations(page: Page, state: 'ready' | 'division' | 'empty' | 'noTrack' | 'noClaims' | 'fail' | 'tooMany' = 'ready'): Promise<void> {
+  const route = /\/api\/v1\/providers\/[^/]+\/claims\/attention\/open_negotiations(\?.*)?$/;
+  if (state === 'empty') {
+    await page.route(route, (r) =>
+      r.fulfill({ json: { providerId: '526', check: 'open_negotiations', track: { key: 'second-level-appeal', name: 'Second Level Appeal' }, serviceLine: 'air', snapshotDate: '2026-11-22', dataThrough: '2026-11-22', total: 0, balanceDue: 0, page: 1, pageSize: 25, claims: [] } }),
+    );
+  }
+  if (state === 'fail') {
+    await page.route(route, (r) => r.fulfill({ status: 503, json: { title: 'Host=secret.internal Password=hunter2' } }));
+  }
+  if (state === 'tooMany') {
+    await page.route(route, (r) => r.fulfill({ status: 422, json: { title: 'Too many claims', detail: 'Host=secret.internal' } }));
+  }
+  if (state === 'noClaims') {
+    const providers = MOCK_ME.providers.map((p) => ({ ...p, permissions: p.permissions.filter((x) => x !== 'prism.claims.view') }));
+    await page.route('**/api/v1/me', (r) => r.fulfill({ json: { ...MOCK_ME, providers } }));
+  }
+  const addresses: Record<string, string> = {
+    division: 'check=open_negotiations&track=commercial-ins-review-appeal&line=air&division=x-img',
+    empty: 'check=open_negotiations&track=second-level-appeal&line=air',
+    noTrack: 'check=open_negotiations',
+  };
+  await page.goto(`/dashboard/needs-attention?${addresses[state] ?? 'check=open_negotiations&track=commercial-ins-review-appeal&line=air'}`);
+  await page.locator('app-needs-attention h1').waitFor();
+  const shown: Record<string, string> = {
+    noClaims: 'app-needs-attention .claims__note',
+    fail: 'app-open-negotiation-claims app-load-problem',
+    empty: 'app-open-negotiation-claims ems-message',
+    noTrack: 'app-open-negotiation-claims ems-message',
+    tooMany: 'app-open-negotiation-claims ems-message',
+  };
+  await page.locator(shown[state] ?? 'app-open-negotiation-claims tbody tr').first().waitFor();
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
 }

@@ -127,6 +127,95 @@ describe('MetricWidgetComponent', () => {
     expect(root.querySelector('app-chart')).toBeNull();
   });
 
+  describe('open negotiations', () => {
+    const [, COLUMN, TABLE] = NET_CASH.presentations;
+    const TILE = { key: 'tile', name: 'Tile', icon: 'pin', sizes: ['S', 'M', 'L'], minWidth: 3, minHeight: 2, maxWidth: 6, maxHeight: 3, isDefault: true };
+    const METRIC = {
+      ...NET_CASH, key: 'open_negotiations', name: 'Open negotiations', dimensions: ['serviceLine', 'division'], context: { divisionSupport: 'supported' as const },
+      presentations: [TILE, { ...COLUMN!, isDefault: false }, TABLE!], options: [],
+    };
+    const link = (track: string) => [{ rel: 'claims', href: `/api/v1/providers/526/claims/attention/open_negotiations?track=${track}`, title: 'Open negotiations' }];
+    const REPLY = {
+      metric: { key: 'open_negotiations', name: 'Open negotiations', description: 'd', unit: 'claims' },
+      providerId: '526',
+      serviceLine: 'air',
+      rows: [
+        { track: { key: 'second-level-appeal', name: 'Second Level Appeal' }, claims: 9, balanceDue: 900, links: link('second-level-appeal') },
+        { track: { key: 'air-ins-review-appeal', name: 'Air Ins Review/Appeal' }, claims: 2, balanceDue: 200, links: [] },
+      ],
+      total: { claims: 11, balanceDue: 1100 },
+      dataThrough: '2026-12-14',
+    };
+
+    it('links each table row through its own server link, A to Z with the total last, whatever the chart order', async () => {
+      const { root } = await create(widget('a', 0, 0, { metricKey: 'open_negotiations', presentation: 'table' }), METRIC, { ...METRIC_REPLIES, [`${NET}/open-negotiations`]: REPLY });
+
+      const heads = [...root.querySelectorAll('tbody th')].map((th) => [th.textContent!.trim(), th.querySelector('a')?.getAttribute('href') ?? null, th.querySelector('a')?.getAttribute('aria-label') ?? null]);
+      expect(heads).toEqual([
+        ['Air Ins Review/Appeal', null, null],
+        ['Second Level Appeal', '/dashboard/needs-attention?check=open_negotiations&track=second-level-appeal', 'View the claims in Second Level Appeal'],
+        ['All tracks', null, null],
+      ]);
+      expect(await axeViolations(root)).toEqual([]);
+    });
+
+    it('offers no drill under the column chart', async () => {
+      const { root } = await create(widget('a', 0, 0, { metricKey: 'open_negotiations', presentation: 'column', options: {} }), METRIC, { ...METRIC_REPLIES, [`${NET}/open-negotiations`]: REPLY });
+
+      expect(root.querySelector('app-chart')).not.toBeNull();
+      expect(root.querySelector('.widget__drills')).toBeNull();
+      expect(root.querySelectorAll('a[href*="needs-attention"]')).toHaveLength(0);
+    });
+
+    it('says "No open negotiations" when no track has claims, not that the period has no data', async () => {
+      const { root } = await create(widget('a', 0, 0, { metricKey: 'open_negotiations', presentation: 'table' }), METRIC, {
+        ...METRIC_REPLIES,
+        [`${NET}/open-negotiations`]: { ...REPLY, rows: [], total: { claims: 0, balanceDue: 0 } },
+      });
+
+      expect(root.querySelector('[data-testid="widget-empty"]')!.textContent!.trim()).toBe('No open negotiations under Air only. Try Air + ground.');
+    });
+
+    it('names the division that narrowed an empty answer, with no period', async () => {
+      const empty = { ...REPLY, rows: [], total: { claims: 0, balanceDue: 0 } };
+      const { fixture, http, root } = await create(widget('a', 0, 0, { metricKey: 'open_negotiations', presentation: 'table' }), METRIC, { ...METRIC_REPLIES, [`${NET}/open-negotiations`]: empty });
+
+      TestBed.inject(DashboardFilterContext).division.setValue('summit');
+      await settle(fixture, http, { ...METRIC_REPLIES, [`${NET}/open-negotiations`]: empty });
+
+      expect(root.querySelector('[data-testid="widget-empty"]')!.textContent!.trim()).toBe('No open negotiations for Summit Base under Air only. Try All bases or Air + ground.');
+    });
+
+    it('sends no period and does not ask again when the period changes', async () => {
+      const { fixture, http } = await create(widget('a', 0, 0, { metricKey: 'open_negotiations', presentation: 'table' }), METRIC, { ...METRIC_REPLIES, [`${NET}/open-negotiations`]: REPLY });
+
+      TestBed.inject(DashboardFilterContext).period.setValue('202609');
+      for (let i = 0; i < 4; i += 1) {
+        await Promise.resolve();
+        fixture.detectChanges();
+        TestBed.tick();
+      }
+
+      expect(http.match((r) => r.url === `${NET}/open-negotiations`)).toHaveLength(0);
+    });
+
+    it('asks without waiting for the period list, and sends no period', async () => {
+      const http = bootstrap();
+      const fixture = TestBed.createComponent(MetricWidgetComponent);
+      fixture.componentRef.setInput('widget', widget('a', 0, 0, { metricKey: 'open_negotiations', presentation: 'table' }));
+      fixture.componentRef.setInput('metric', METRIC);
+      for (let i = 0; i < 4; i += 1) {
+        await Promise.resolve();
+        fixture.detectChanges();
+        TestBed.tick();
+      }
+
+      const request = http.expectOne((r) => r.url === `${NET}/open-negotiations`);
+      expect(request.request.params.has('period')).toBe(false);
+      expect(request.request.params.has('endPeriod')).toBe(false);
+    });
+  });
+
   it('shows a placeholder, and fetches nothing, for a metric it cannot draw', async () => {
     const planned = CATALOG.metrics.find((m) => m.key === 'ar_days')!;
     const { root, http } = await create(widget('a', 0, 0, { metricKey: 'ar_days' }), planned, {});

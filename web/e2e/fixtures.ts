@@ -555,6 +555,10 @@ async function mockNetCollections(page: import('@playwright/test').Page): Promis
       },
     });
   });
+  await page.route(/\/api\/v1\/providers\/[^/]+\/metrics\/net-collections\/open-negotiations(\?.*)?$/, (route) => {
+    const url = new URL(route.request().url());
+    return route.fulfill({ json: openNegotiationsFor(url.searchParams.get('serviceLine'), url.searchParams.get('division')) });
+  });
   await page.route(/\/api\/v1\/providers\/[^/]+\/metrics\/net-collections\/clean-claims(\?.*)?$/, (route) => {
     const end = new URL(route.request().url()).searchParams.get('endPeriod') ?? '202610';
     return route.fulfill({
@@ -655,7 +659,7 @@ const TILE = (d: boolean) => pres('tile', 'Tile', 'pin', d, ['S', 'M', 'L'], [3,
 const DIVISION_SUPPORTED = new Set([
   'net_collections', 'payer_mix', 'transport_volume', 'payment_age', 'cash_per_transport_by_payer',
   'transport_mix_by_call_type', 'aircraft_performance', 'base_analysis', 'loaded_miles_by_aircraft', 'payer_mix_financial_effect', 'transports_by_pickup_location',
-  'cash_contribution_by_aircraft', 'cash_contribution_by_division', 'cash_contribution_by_payer',
+  'cash_contribution_by_aircraft', 'cash_contribution_by_division', 'cash_contribution_by_payer', 'open_negotiations',
 ]);
 /** Metrics about one Service Line only. The API answers 400 for the other line, and the catalog says so in context.appliesTo. */
 const AIR_ONLY = new Set(['aircraft_performance', 'loaded_miles_by_aircraft', 'cash_contribution_by_aircraft']);
@@ -696,6 +700,7 @@ export const CATALOG = {
     available('cash_contribution_by_aircraft', 'Cash contribution by aircraft', 'The change in net cash for each tail number, adding up to the total change.', 'USD', 'fleet', [TABLE(true), COLUMN(false)]),
     available('cash_contribution_by_division', 'Cash contribution by reporting division', 'The change in net cash for each reporting division, adding up to the total change.', 'USD', 'fleet', [TABLE(true), COLUMN(false)]),
     available('cash_contribution_by_payer', 'Cash contribution by payer', 'The change in net cash for each payer group, adding up to the total change.', 'USD', 'payer', [TABLE(true), COLUMN(false)]),
+    { ...available('open_negotiations', 'Open negotiations', 'Claims open in the configured negotiation tracks, with the balance due in each.', 'claims', 'claims', [TILE(true), COLUMN(false), TABLE(false)]), dimensions: ['serviceLine', 'division'] },
     { ...planned('what_changed', 'What changed', 'A written summary of the findings behind a change in net cash.', 'text', 'insights'), status: 'available' },
     planned('ar_days', 'AR days', 'Days in accounts receivable, with the trend.', 'days', 'claims'),
     planned('denied_claims', 'Denied claims', 'Denied claims with payer, reason and deadline.', 'claims', 'claims', true),
@@ -830,6 +835,59 @@ export async function mockNoDeniedClaims(page: Page): Promise<void> {
   );
 }
 
+/** The `claims` link the API puts on a track row for a user with the claims permission. */
+function negotiationLinks(track: string, serviceLine: string | null, division: string | null) {
+  const query = `track=${track}${serviceLine && serviceLine !== 'all' ? `&serviceLine=${serviceLine}` : ''}${division ? `&division=${division}` : ''}`;
+  return [{ rel: 'claims', href: `/api/v1/providers/526/claims/attention/open_negotiations?${query}`, title: 'Open negotiations' }];
+}
+
+/** The open negotiations tracks the mocked API answers with, highest count first, as the API orders them. */
+export const NEGOTIATION_TRACKS = [
+  { key: 'commercial-ins-review-appeal', name: 'Commercial Ins Review/Appeal', claims: 14, balanceDue: 186_420.75 },
+  { key: 'air-ins-review-appeal', name: 'Air Ins Review/Appeal', claims: 9, balanceDue: 241_300 },
+  { key: 'medicaid-review-appeal', name: 'Medicaid Review/Appeal', claims: 6, balanceDue: 12_840.5 },
+  { key: 'second-level-appeal', name: 'Second Level Appeal', claims: 2, balanceDue: 3_100 },
+];
+
+/** The open negotiations Metric for the Service Line and division asked. */
+export function openNegotiationsFor(serviceLine: string | null, division: string | null, links = true) {
+  const rows = NEGOTIATION_TRACKS.map((t) => ({ track: { key: t.key, name: t.name }, claims: t.claims, balanceDue: t.balanceDue, links: links ? negotiationLinks(t.key, serviceLine, division) : [] }));
+  return {
+    metric: { key: 'open_negotiations', name: 'Open negotiations', description: 'Claims open in the configured negotiation tracks, with the balance due in each.', unit: 'claims' },
+    providerId: '526',
+    serviceLine: serviceLine ?? 'all',
+    rows,
+    total: { claims: rows.reduce((sum, r) => sum + r.claims, 0), balanceDue: rows.reduce((sum, r) => sum + r.balanceDue, 0) },
+    dataThrough: DATA_THROUGH,
+    division,
+    divisionName: division ? (division === 'x-img' ? HOSTILE_NAME : 'Sky Harbor base') : null,
+  };
+}
+
+const negotiationClaim = (id: number, over: Record<string, unknown> = {}) => ({
+  id: String(id), claimRef: `RW-77${id}`, serviceDate: '2026-09-14', payer: 'AETNA', payerCategory: 'Commercial', reportingDivision: 'Sky Harbor base',
+  track: 'Commercial Ins Review/Appeal', step: 'Sent Appeal Letter', lastActionDate: '2026-11-18', balanceDue: 18_400, ...over,
+});
+
+/** The claims of one track, largest balance due first: one with markup in its payer, one with no date of service, step or last action. */
+export const NEGOTIATION_CLAIMS = [
+  negotiationClaim(1, { balanceDue: 42_850.5 }),
+  negotiationClaim(2, { payer: HOSTILE_NAME, balanceDue: 18_400, step: 'Account Review' }),
+  negotiationClaim(3, { serviceDate: null, step: '', lastActionDate: null, reportingDivision: 'Not recorded', balanceDue: 6_200 }),
+  negotiationClaim(4, { payerCategory: null, balanceDue: 0 }),
+];
+
+/** The open negotiations claim list for a track from the address, as the API answers on the newest trip load. */
+export function negotiationClaimsFor(track: string, division: string | null, serviceLine: string | null = null) {
+  const known = NEGOTIATION_TRACKS.find((t) => t.key === track);
+  return {
+    providerId: '526', check: 'open_negotiations', track: { key: track, name: known?.name ?? track }, serviceLine: serviceLine ?? 'all', snapshotDate: DATA_THROUGH, dataThrough: DATA_THROUGH,
+    total: NEGOTIATION_CLAIMS.length, balanceDue: NEGOTIATION_CLAIMS.reduce((sum, c) => sum + c.balanceDue, 0), page: 1, pageSize: 25,
+    claims: NEGOTIATION_CLAIMS.map((c) => ({ ...c, track: known?.name ?? track })),
+    division, divisionName: division ? (division === 'x-img' ? HOSTILE_NAME : 'Sky Harbor base') : null,
+  };
+}
+
 /** The claims-needing-attention routes: counts, a list per check, and the CSV export. */
 async function mockClaims(page: Page): Promise<void> {
   const base = /\/api\/v1\/providers\/[^/]+\/claims\/attention\//;
@@ -848,6 +906,10 @@ async function mockClaims(page: Page): Promise<void> {
       },
     }),
   );
+  await page.route(new RegExp(`${base.source}open_negotiations(\\?.*)?$`), (route) => {
+    const url = new URL(route.request().url());
+    return route.fulfill({ json: negotiationClaimsFor(url.searchParams.get('track') ?? '', url.searchParams.get('division'), url.searchParams.get('serviceLine')) });
+  });
   await page.route(new RegExp(`${base.source}[a-z_]+/export(\\?.*)?$`), (route) => {
     const check = /attention\/([a-z_]+)\/export/.exec(route.request().url())![1]!;
     return route.fulfill({

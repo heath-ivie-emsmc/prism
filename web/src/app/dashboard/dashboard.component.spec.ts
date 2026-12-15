@@ -48,6 +48,7 @@ describe('DashboardComponent header', () => {
     entry('net_cash_projection', 'Projected net cash', 'none'),
     entry('transport_volume', 'Transports and loaded miles', 'supported'),
     entry('clean_claim_rate', 'Clean claim rate', 'none'),
+    { ...entry('open_negotiations', 'Open negotiations', 'supported'), dimensions: ['serviceLine', 'division'] },
   ];
   const PROVIDER = { providers: [{ id: '526', name: 'Seminole County Fire Department', facilityCount: 0, permissions: ['prism.dashboard.view'] }] };
 
@@ -86,8 +87,23 @@ describe('DashboardComponent header', () => {
     ],
   };
 
+  const negotiationsLink = (track: string) => [{ rel: 'claims', href: `/api/v1/providers/526/claims/attention/open_negotiations?track=${track}&serviceLine=air`, title: 'Open negotiations' }];
+  const NEGOTIATIONS = {
+    metric: { key: 'open_negotiations', name: 'Open negotiations', description: 'd', unit: 'claims' },
+    providerId: '526',
+    serviceLine: 'air',
+    rows: [
+      { track: { key: 'air-ins-review-appeal', name: 'Air Ins Review/Appeal' }, claims: 9, balanceDue: 120_500, links: negotiationsLink('air-ins-review-appeal') },
+      { track: { key: 'second-level-appeal', name: 'Second Level Appeal' }, claims: 3, balanceDue: 8_250.25, links: [] },
+    ],
+    total: { claims: 12, balanceDue: 128_750.25 },
+    dataThrough: '2026-12-14',
+    division: null,
+    divisionName: null,
+  };
+
   /** What the transports route answers in a test: the sample, a body the test chose, or a 503. Reset for every test. */
-  let volumeAnswer: { body?: object; fails?: boolean; hold?: boolean; clean?: object; cleanFails?: boolean } = {};
+  let volumeAnswer: { body?: object; fails?: boolean; hold?: boolean; clean?: object; cleanFails?: boolean; negotiations?: object; negotiationsFail?: boolean } = {};
   beforeEach(() => (volumeAnswer = {}));
 
   /** Answers any transports request the page has made. The two tiles share one request, and most tests are about something else. */
@@ -104,6 +120,10 @@ describe('DashboardComponent header', () => {
     for (const request of TestBed.inject(HttpTestingController).match((r) => r.url === `${BASE}/transports`)) {
       if (volumeAnswer.fails) request.flush({ title: 'x' }, { status: 503, statusText: 'Service Unavailable' });
       else request.flush(volumeAnswer.body ?? VOLUME);
+    }
+    for (const request of TestBed.inject(HttpTestingController).match((r) => r.url === `${BASE}/open-negotiations`)) {
+      if (volumeAnswer.negotiationsFail) request.flush({ title: 'x' }, { status: 503, statusText: 'Service Unavailable' });
+      else request.flush(volumeAnswer.negotiations ?? NEGOTIATIONS);
     }
     for (const request of TestBed.inject(HttpTestingController).match((r) => r.url === `${BASE}/clean-claims`)) {
       if (volumeAnswer.cleanFails) request.flush({ title: 'x' }, { status: 503, statusText: 'Service Unavailable' });
@@ -428,8 +448,108 @@ describe('DashboardComponent header', () => {
     expect(tiles[0]).toContain('Transports');
     expect(tiles[1]).toContain('Loaded miles');
     expect(tiles[2]).toContain('Clean claim rate');
-    expect(tiles[3]).toContain('Open negotiation');
+    expect(tiles[3]).toContain('Open negotiations');
     expect(root.querySelector('app-projection-panel h2')?.textContent).toContain('projection');
+  });
+
+  it('shows the real open negotiations: the total, each track by count with its balance due, and no placeholder figures', async () => {
+    const { root, http } = await createWithData();
+
+    const tile = root.querySelectorAll('app-kpi-card')[3]!;
+    const text = tile.textContent!.replace(/\s+/g, ' ');
+    expect(tile.querySelector('.kpi__value')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('12 claims');
+    expect(text).toContain('$128,750.25 balance due');
+    expect([...tile.querySelectorAll('.tracks__row')].map((r) => [r.querySelector('.tracks__name')!.textContent!.trim(), r.querySelector('.tracks__figures')!.textContent!.trim()])).toEqual([
+      ['Air Ins Review/Appeal', '9 claims · $120,500.00'],
+      ['Second Level Appeal', '3 claims · $8,250.25'],
+    ]);
+    expect(text).toContain('The period does not apply');
+    expect(text).not.toContain('30-day window');
+    expect(tile.querySelector('.dots')).toBeNull();
+    expect(tile.querySelector('app-freshness-stamp')!.textContent).toContain('Data through');
+    expect(tile.querySelector('app-context-badge')!.textContent).toContain('Air');
+    expect(tile.querySelectorAll('app-context-badge')).toHaveLength(1);
+    expect(tile.querySelector('app-metric-help')).not.toBeNull();
+    const request = http.match((r) => r.url === `${BASE}/open-negotiations`);
+    expect(request).toHaveLength(0);
+  });
+
+  it('links a track to its claims only through the server-issued link, and leaves a track without one as text', async () => {
+    const { root } = await createWithData();
+
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('app-kpi-card .tracks a')];
+    expect(links).toHaveLength(1);
+    expect(links[0]!.getAttribute('href')).toBe('/dashboard/needs-attention?check=open_negotiations&track=air-ins-review-appeal&line=air');
+    expect(links[0]!.getAttribute('aria-label')).toBe('View the claims in Air Ins Review/Appeal');
+    expect(root.querySelectorAll('app-kpi-card .tracks__row')[1]!.querySelector('a')).toBeNull();
+  });
+
+  it('asks for open negotiations for the Service Line and division on screen, with no period', async () => {
+    const { fixture, http } = await createWithData();
+    http.match(() => true);
+
+    TestBed.inject(DashboardFilterContext).division.setValue('summit');
+    for (let i = 0; i < 3; i++) {
+      await Promise.resolve();
+      fixture.detectChanges();
+      TestBed.tick();
+    }
+
+    const request = http.match((r) => r.url === `${BASE}/open-negotiations`).at(-1)!;
+    expect(request.request.params.get('serviceLine')).toBe('air');
+    expect(request.request.params.get('division')).toBe('summit');
+    expect(request.request.params.has('period')).toBe(false);
+    expect(request.request.params.has('endPeriod')).toBe(false);
+  });
+
+  it('says "No open negotiations", with a zero rather than a blank, when no configured track has claims', async () => {
+    volumeAnswer = { negotiations: { ...NEGOTIATIONS, rows: [], total: { claims: 0, balanceDue: 0 } } };
+    const { root } = await createWithData();
+
+    const tile = root.querySelectorAll('app-kpi-card')[3]!;
+    expect(tile.querySelector('.tracks__empty')!.textContent!.trim()).toBe('No open negotiations under Air only. Try Air + ground.');
+    expect(tile.querySelector('.kpi__value')!.textContent).toContain('0');
+    expect(tile.querySelector('.tracks')).toBeNull();
+  });
+
+  it('names the division that narrowed an empty open negotiations answer, starting with "No open negotiations"', async () => {
+    volumeAnswer = { negotiations: { ...NEGOTIATIONS, rows: [], total: { claims: 0, balanceDue: 0 } } };
+    const { fixture, root } = await createWithData();
+
+    TestBed.inject(DashboardFilterContext).division.setValue('summit');
+    await settle(fixture);
+
+    const tile = root.querySelectorAll('app-kpi-card')[3]!;
+    expect(tile.querySelector('.tracks__empty')!.textContent!.trim()).toMatch(/^No open negotiations for \S.*\. Try All /);
+  });
+
+  it('shows no Data Through on the open negotiations card when its answer has none, never the date of another table', async () => {
+    volumeAnswer = { negotiations: { ...NEGOTIATIONS, dataThrough: null } };
+    const { root } = await createWithData();
+
+    const tile = root.querySelectorAll('app-kpi-card')[3]!;
+    expect(tile.textContent).not.toContain('Data through');
+    expect(tile.querySelectorAll('app-context-badge')).toHaveLength(1);
+    expect(tile.querySelector('app-context-badge')!.textContent).toContain('Air');
+    expect(root.querySelectorAll('app-kpi-card')[2]!.querySelector('app-freshness-stamp')!.textContent).toContain('Data through');
+  });
+
+  it('says open negotiations cannot load, with a retry that asks again', async () => {
+    volumeAnswer = { negotiationsFail: true };
+    const { root, fixture } = await createWithData();
+
+    const tile = () => root.querySelectorAll('app-kpi-card')[3]!;
+    expect(tile().textContent).toContain("We can't load this right now");
+    volumeAnswer = {};
+    tile().querySelector<HTMLButtonElement>('.card-problem button')!.click();
+    await settle(fixture);
+    expect(tile().querySelectorAll('.tracks__row')).toHaveLength(2);
+  });
+
+  it('notes beside the filters that the period does not apply to open negotiations', async () => {
+    const { root } = await createWithData();
+
+    expect(root.querySelector('app-filter-bar .filters__note')!.textContent).toContain('Period not applied to Open negotiations');
   });
 
   it('switches the net cash panel between a chart and a table with the chart type control', async () => {

@@ -11,6 +11,11 @@ export interface WidgetTable {
   readonly rows: readonly (readonly string[])[];
 }
 
+/** A table row's link to a page, with the accessible name that says what it opens. */
+export interface WidgetRowLink extends DrillRoute {
+  readonly name: string;
+}
+
 export interface WidgetSeries {
   readonly name: string;
   readonly values: readonly (number | null)[];
@@ -22,6 +27,8 @@ export interface WidgetData {
   readonly table: WidgetTable;
   /** More tables of the same Metric, shown under the first in the table presentation (a payer timing table, a latest-month split). */
   readonly extraTables?: readonly WidgetTable[];
+  /** Where each row of `table` leads, in the order of its rows, when the table is not in the order of `categories`. Null for a row with no link. Navigation only: never saved with a view. */
+  readonly rowLinks?: readonly (WidgetRowLink | null)[];
   readonly categories: readonly string[];
   /** When each category is a payer group, its key, in the order of `categories`, so a payer keeps one colour on every chart. */
   readonly categoryKeys?: readonly string[];

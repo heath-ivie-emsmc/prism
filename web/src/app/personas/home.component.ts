@@ -17,7 +17,7 @@ import { Observable, catchError, map, of } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { DashboardComponent } from '../dashboard/dashboard.component';
 import { FilterBarComponent } from '../dashboard/filter-bar.component';
-import { metricDivisionSupport } from '../metrics/metric-catalog.service';
+import { metricDivisionSupport, namesIgnoringPeriod } from '../metrics/metric-catalog.service';
 import { GridCanvasComponent } from '../saved-views/grid-canvas.component';
 import { CatalogDto, CatalogMetricDto, SavedViewLayout } from '../saved-views/layout.model';
 import { SavedViewsService } from '../saved-views/saved-views.service';
@@ -100,6 +100,7 @@ const STANDARD: HomePageDto = { source: 'default', layout: null, savedViewId: nu
           label="Dashboard filters"
           [divisionUnavailable]="!anyDivisionSupport()"
           [divisionIgnoredBy]="divisionIgnoredBy()"
+          [periodIgnoredBy]="periodIgnoredBy()"
         />
         <h2 class="cdk-visually-hidden">Metrics on this page</h2>
         @if (layoutResource.error() !== undefined || catalogResource.error() !== undefined) {
@@ -230,6 +231,7 @@ export class HomeComponent {
       .filter((m) => !this.anyDivisionSupport() || metricDivisionSupport(m) === 'none')
       .map((m) => m.name),
   );
+  protected readonly periodIgnoredBy = computed(() => namesIgnoringPeriod(this.widgetMetrics()));
 
   protected retry(): void {
     this.layoutResource.reload();

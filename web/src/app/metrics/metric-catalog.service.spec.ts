@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { AuthService } from '../auth/auth.service';
 import { CatalogMetricDto } from '../saved-views/layout.model';
-import { MetricCatalogService, metricDivisionSupport } from './metric-catalog.service';
+import { MetricCatalogService, metricDivisionSupport, metricIgnoresPeriod, namesIgnoringPeriod } from './metric-catalog.service';
 
 const metric = (key: string, over: Partial<CatalogMetricDto> = {}): CatalogMetricDto => ({
   key, name: key, description: 'd', unit: 'x', category: 'cash', status: 'available', placeable: true, claimLevel: false,
@@ -17,6 +17,28 @@ describe('metricDivisionSupport', () => {
     expect(metricDivisionSupport(metric('a', { context: { divisionSupport: 'none' }, dimensions: ['division'] }))).toBe('none');
     expect(metricDivisionSupport(metric('a', { dimensions: ['division'] }))).toBe('supported');
     expect(metricDivisionSupport(metric('a'))).toBe('none');
+  });
+});
+
+describe('metricIgnoresPeriod', () => {
+  it('is true for a Metric whose filters leave out the period', () => {
+    expect(metricIgnoresPeriod(metric('open_negotiations', { dimensions: ['serviceLine', 'division'] }))).toBe(true);
+  });
+
+  it('is false for a Metric filtered by the period', () => {
+    expect(metricIgnoresPeriod(metric('net_collections', { dimensions: ['period', 'serviceLine'] }))).toBe(false);
+  });
+
+  it('is false for an entry that lists no filters at all, so no claim is made about it', () => {
+    expect(metricIgnoresPeriod(metric('what_changed'))).toBe(false);
+  });
+});
+
+describe('namesIgnoringPeriod', () => {
+  it('names only the Metrics the period does not change', () => {
+    const metrics = [metric('a', { name: 'Net cash collected', dimensions: ['period'] }), metric('b', { name: 'Open negotiations', dimensions: ['serviceLine'] })];
+
+    expect(namesIgnoringPeriod(metrics)).toEqual(['Open negotiations']);
   });
 });
 

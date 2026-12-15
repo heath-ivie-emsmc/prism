@@ -17,6 +17,7 @@ import { TRANSPORTS_BY_PICKUP_LOCATION_RENDERER } from './transports-by-pickup-l
 import { CASH_CONTRIBUTION_BY_AIRCRAFT_RENDERER } from './cash-contribution-by-aircraft/cash-contribution-by-aircraft.renderer';
 import { CASH_CONTRIBUTION_BY_DIVISION_RENDERER } from './cash-contribution-by-division/cash-contribution-by-division.renderer';
 import { CASH_CONTRIBUTION_BY_PAYER_RENDERER } from './cash-contribution-by-payer/cash-contribution-by-payer.renderer';
+import { OPEN_NEGOTIATIONS_RENDERER } from './open-negotiations/open-negotiations.renderer';
 
 /** Widens a typed renderer so renderers for different response shapes can share one map. The key picks the pair, so loader and mapper always agree. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -43,6 +44,7 @@ export const METRIC_RENDERERS: Readonly<Record<string, MetricRenderer<any>>> = {
   cash_contribution_by_aircraft: entry(CASH_CONTRIBUTION_BY_AIRCRAFT_RENDERER),
   cash_contribution_by_division: entry(CASH_CONTRIBUTION_BY_DIVISION_RENDERER),
   cash_contribution_by_payer: entry(CASH_CONTRIBUTION_BY_PAYER_RENDERER),
+  open_negotiations: entry(OPEN_NEGOTIATIONS_RENDERER),
 };
 
 /** The renderer for a Metric key, or undefined when a widget cannot draw it. */

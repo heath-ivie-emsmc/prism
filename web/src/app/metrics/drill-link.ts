@@ -22,6 +22,21 @@ const KEY = /^[a-z0-9-]{1,40}$/;
 const PERIOD = /^\d{6}$/;
 const DIVISION = /^[A-Za-z0-9_-]{1,64}$/;
 
+/** True for a Reporting Division key as the API issues it: letters, digits, underscores and hyphens, at most 64. Anything else is dropped, never passed on. */
+export function isDivisionKey(value: string | null | undefined): value is string {
+  return DIVISION.test(value ?? '');
+}
+
+/** True for a month written yyyyMM that the API accepts: years 2000 to 2100 and months 1 to 12, as `ApPeriod.TryParse` checks. */
+export function isApPeriod(period: string): boolean {
+  if (!PERIOD.test(period)) {
+    return false;
+  }
+  const year = Number(period.slice(0, 4));
+  const month = Number(period.slice(4, 6));
+  return year >= 2000 && year <= 2100 && month >= 1 && month <= 12;
+}
+
 /**
  * The known drill targets, by the API path they come from (after `/api/v1/providers/{providerId}/metrics/`). A path that is not listed is rejected,
  * so a link can never send the reader anywhere the SPA does not already have a page for. Add a target here and in `routeOf`.
@@ -45,7 +60,7 @@ export function parseDrillHref(href: string, fallbackGroup = ''): ParsedDrill | 
     ...(payerKey ? { payerKey } : {}),
     ...(PERIOD.test(period) ? { period } : {}),
     ...(line === 'air' || line === 'ground' ? { line } : {}),
-    ...(DIVISION.test(division) ? { division } : {}),
+    ...(isDivisionKey(division) ? { division } : {}),
   };
 }
 
@@ -76,6 +91,46 @@ export function drillRoute(links: readonly LinkDto[] | undefined, fallbackGroup 
 /** The accessible name of a link to a payer group's breakdown. */
 export const drillLinkName = (name: string): string => `View ${name} breakdown`;
 
+/** The SPA page of the claims needing attention, which also shows the Open AR check. */
+export const NEEDS_ATTENTION_PAGE = '/dashboard/needs-attention';
+
+/** The key of the open negotiations Attention Check. */
+export const OPEN_NEGOTIATIONS_CHECK = 'open_negotiations';
+
+const NEGOTIATIONS_HREF = /^\/api\/v1\/providers\/[^/?#]{1,64}\/claims\/attention\/open_negotiations\?([^#]{1,300})$/;
+const TRACK = /^[a-z0-9-]{1,40}$/;
+
+/** True for a negotiation track key as the API issues it: lower-case letters, digits and hyphens, at most 40. Anything else is dropped, never sent. */
+export function isTrackKey(value: string | null | undefined): value is string {
+  return TRACK.test(value ?? '');
+}
+
+/**
+ * The SPA route of the first `claims` link in a list when it is an open negotiations link the API issued (a track key and, optionally, a Service Line and a
+ * Reporting Division key), or null. The review page takes the check and its filters from the address, so only these validated values are carried.
+ */
+export function negotiationsRoute(links: readonly LinkDto[] | undefined): DrillRoute | null {
+  const href = links?.find((l) => l.rel === 'claims')?.href ?? '';
+  const match = href.length <= MAX_HREF ? NEGOTIATIONS_HREF.exec(href) : null;
+  if (!match) {
+    return null;
+  }
+  const query = new URLSearchParams(match[1]);
+  const track = query.get('track');
+  const line = query.get('serviceLine');
+  const division = query.get('division');
+  if (!isTrackKey(track) || (line !== null && line !== 'air' && line !== 'ground') || (division !== null && !isDivisionKey(division))) {
+    return null;
+  }
+  return {
+    commands: [NEEDS_ATTENTION_PAGE],
+    queryParams: { check: OPEN_NEGOTIATIONS_CHECK, track, ...(line !== null ? { line } : {}), ...(division !== null ? { division } : {}) },
+  };
+}
+
+/** The accessible name of a link to one track's claims. */
+export const negotiationsLinkName = (track: string): string => `View the claims in ${track}`;
+
 /**
  * The page a Metric key already has, given the query parameters of a generic Metric view address, or null when the key has no page of its own
  * (or the address lacks what the page needs). Only the keys with a page are listed. Each value is checked before it reaches the route.
@@ -87,7 +142,7 @@ export function metricPageRoute(key: string, get: (name: string) => string | nul
   const scope = {
     ...(PERIOD.test(period) ? { period } : {}),
     ...(line === 'air' || line === 'ground' ? { line } : {}),
-    ...(DIVISION.test(division) ? { division } : {}),
+    ...(isDivisionKey(division) ? { division } : {}),
   } as const;
   const group = get('group') ?? '';
   const payerKey = get('payerKey') ?? '';

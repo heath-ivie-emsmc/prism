@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, mockNoDeniedClaims, test } from './fixtures';
-import { REPORT_DIR, SCHEMES, SIZES, axeViolations, chooseNetCashView, layoutErrors, expandHelp, openDashboard, openDashboardWithNotice, openDashboardHelp, openViewHelp, openMetricView, openMetricViewNotFound, openNeedsAttention, openPayerDetail, openBreakdownPage, openProjection, openTransportsFullScreen, openPayerMixPage, openSavedViews, openView, openAdmin, openAdminPersonas, openProviderUsers, openAdminCustomers, openSettings, openHome, openWelcome, openTemplates, openPushDialog, openTemplateEditor, SIX_METRICS, openMetricViewGroundOnly, openPaletteUnderGround, openEmptyDivisionView, openSixMetricView, CONTRIBUTION_METRICS, openInsightNewKinds } from './support';
+import { REPORT_DIR, SCHEMES, SIZES, axeViolations, chooseNetCashView, layoutErrors, expandHelp, openDashboard, openDashboardWithNotice, openDashboardHelp, openViewHelp, openMetricView, openMetricViewNotFound, openNeedsAttention, openPayerDetail, openBreakdownPage, openProjection, openTransportsFullScreen, openPayerMixPage, openSavedViews, openView, openAdmin, openAdminPersonas, openProviderUsers, openAdminCustomers, openSettings, openHome, openWelcome, openTemplates, openPushDialog, openTemplateEditor, SIX_METRICS, openMetricViewGroundOnly, openPaletteUnderGround, openEmptyDivisionView, openSixMetricView, CONTRIBUTION_METRICS, openInsightNewKinds, openDashboardNegotiations, openOpenNegotiations } from './support';
 
 /**
  * Responsive layout and accessibility of the dashboard at every window size, light and dark. In a real browser it checks that:
@@ -337,6 +337,19 @@ const PAYER_PAGES = [
   { name: 'insight-new-card-kinds', open: (p: import('@playwright/test').Page) => openInsightNewKinds(p) },
   { name: 'view-empty-division', open: (p: import('@playwright/test').Page) => openEmptyDivisionView(p) },
   { name: 'palette-under-ground', open: (p: import('@playwright/test').Page) => openPaletteUnderGround(p) },
+  // Open negotiations: the card with tracks, with no links, empty and failed; its Metric page; and the claim list of a track in each state.
+  { name: 'open-negotiations-card', open: (p: import('@playwright/test').Page) => openDashboardNegotiations(p) },
+  { name: 'open-negotiations-card-no-links', open: (p: import('@playwright/test').Page) => openDashboardNegotiations(p, 'noLinks') },
+  { name: 'open-negotiations-card-empty', open: (p: import('@playwright/test').Page) => openDashboardNegotiations(p, 'empty') },
+  { name: 'open-negotiations-card-failed', open: (p: import('@playwright/test').Page) => openDashboardNegotiations(p, 'fail') },
+  { name: 'metric-view-open-negotiations', open: (p: import('@playwright/test').Page) => openMetricView(p, 'open_negotiations', 'line=air') },
+  { name: 'open-negotiations-claims', open: (p: import('@playwright/test').Page) => openOpenNegotiations(p) },
+  { name: 'open-negotiations-claims-division', open: (p: import('@playwright/test').Page) => openOpenNegotiations(p, 'division') },
+  { name: 'open-negotiations-claims-empty', open: (p: import('@playwright/test').Page) => openOpenNegotiations(p, 'empty') },
+  { name: 'open-negotiations-claims-no-track', open: (p: import('@playwright/test').Page) => openOpenNegotiations(p, 'noTrack') },
+  { name: 'open-negotiations-claims-no-claims-permission', open: (p: import('@playwright/test').Page) => openOpenNegotiations(p, 'noClaims') },
+  { name: 'open-negotiations-claims-503', open: (p: import('@playwright/test').Page) => openOpenNegotiations(p, 'fail') },
+  { name: 'open-negotiations-claims-too-many', open: (p: import('@playwright/test').Page) => openOpenNegotiations(p, 'tooMany') },
 ] as const;
 for (const state of PAYER_PAGES) {
   for (const scheme of SCHEMES) {

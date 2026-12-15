@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
+import type { NegotiationClaimsDto, NegotiationsQuery } from './open-negotiations';
 
 /** The permission that gates claim-level data. The API checks it too; the browser only uses it to decide what to show. */
 export const CLAIMS_PERMISSION = 'prism.claims.view';
@@ -118,7 +119,20 @@ export class AttentionService {
       .pipe(map((response) => ({ blob: response.body ?? new Blob(), fileName: fileNameOf(response, check) })));
   }
 
-  private base(query: AttentionQuery): string {
+  /** One page of the claims in one negotiation track on the newest trip load. */
+  negotiations(query: NegotiationsQuery, page: number, pageSize: number): Observable<NegotiationClaimsDto> {
+    const params = this.negotiationParams(query).set('page', page).set('pageSize', pageSize);
+    return this.http.get<NegotiationClaimsDto>(`${this.base(query)}/open_negotiations`, { params });
+  }
+
+  /** The same claims as a CSV file. */
+  exportNegotiations(query: NegotiationsQuery): Observable<DownloadedFile> {
+    return this.http
+      .get(`${this.base(query)}/open_negotiations/export`, { params: this.negotiationParams(query), observe: 'response', responseType: 'blob' })
+      .pipe(map((response) => ({ blob: response.body ?? new Blob(), fileName: fileNameOf(response, 'open_negotiations') })));
+  }
+
+  private base(query: { readonly providerId: string }): string {
     return `/api/v1/providers/${encodeURIComponent(query.providerId)}/claims/attention`;
   }
 
@@ -126,6 +140,12 @@ export class AttentionService {
     let params = new HttpParams().set('period', query.period).set('serviceLine', query.line);
     if (query.group) params = params.set('group', query.group);
     return params;
+  }
+
+  private negotiationParams(query: NegotiationsQuery): HttpParams {
+    let params = new HttpParams().set('track', query.track);
+    if (query.line) params = params.set('serviceLine', query.line);
+    return query.division ? params.set('division', query.division) : params;
   }
 }
 
