@@ -10,7 +10,7 @@ internal static class OpenNegotiationsEndpoints
     public static void Map(RouteGroupBuilder group) =>
         group.MapGet("/open-negotiations", Route)
             .WithName("GetOpenNegotiations")
-            .WithSummary("Open negotiations by configured group")
+            .WithSummary("IDR and open negotiations by configured group")
             .WithDescription(
                 "Claims in the configured negotiation groups (`OpenNegotiations:Groups`) on the newest trip load: one row per group that has claims, with the group in `track` (`key` and display `name`), `claims` and `balanceDue` (USD, positive balances only, so a credit never reduces it). "
                 + "A group is either a whole track or one step of a track (`track > step`); its name is the track name for a whole track and the step name for a step, followed by its track in parentheses (`Step (Track)`) when the step name would repeat another group's name; names always come from configuration. "

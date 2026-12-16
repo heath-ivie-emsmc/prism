@@ -48,7 +48,7 @@ describe('DashboardComponent header', () => {
     entry('net_cash_projection', 'Projected net cash', 'none'),
     entry('transport_volume', 'Transports and loaded miles', 'supported'),
     entry('clean_claim_rate', 'Clean claim rate', 'none'),
-    { ...entry('open_negotiations', 'Open negotiations', 'supported'), dimensions: ['serviceLine', 'division'] },
+    { ...entry('open_negotiations', 'IDR and open negotiations', 'supported'), dimensions: ['serviceLine', 'division'] },
   ];
   const PROVIDER = { providers: [{ id: '526', name: 'Seminole County Fire Department', facilityCount: 0, permissions: ['prism.dashboard.view'] }] };
 
@@ -87,9 +87,9 @@ describe('DashboardComponent header', () => {
     ],
   };
 
-  const negotiationsLink = (track: string) => [{ rel: 'claims', href: `/api/v1/providers/526/claims/attention/open_negotiations?track=${track}&serviceLine=air`, title: 'Open negotiations' }];
+  const negotiationsLink = (track: string) => [{ rel: 'claims', href: `/api/v1/providers/526/claims/attention/open_negotiations?track=${track}&serviceLine=air`, title: 'IDR and open negotiations' }];
   const NEGOTIATIONS = {
-    metric: { key: 'open_negotiations', name: 'Open negotiations', description: 'd', unit: 'claims' },
+    metric: { key: 'open_negotiations', name: 'IDR and open negotiations', description: 'd', unit: 'claims' },
     providerId: '526',
     serviceLine: 'air',
     rows: [
@@ -448,7 +448,7 @@ describe('DashboardComponent header', () => {
     expect(tiles[0]).toContain('Transports');
     expect(tiles[1]).toContain('Loaded miles');
     expect(tiles[2]).toContain('Clean claim rate');
-    expect(tiles[3]).toContain('Open negotiations');
+    expect(tiles[3]).toContain('IDR and open negotiations');
     expect(root.querySelector('app-projection-panel h2')?.textContent).toContain('projection');
   });
 
@@ -464,7 +464,6 @@ describe('DashboardComponent header', () => {
       ['Second Level Appeal', '3 claims · $8,250.25'],
     ]);
     expect(text).toContain('The period does not apply');
-    expect(text).not.toContain('30-day window');
     expect(tile.querySelector('.dots')).toBeNull();
     expect(tile.querySelector('app-freshness-stamp')!.textContent).toContain('Data through');
     expect(tile.querySelector('app-context-badge')!.textContent).toContain('Air');
@@ -502,17 +501,17 @@ describe('DashboardComponent header', () => {
     expect(request.request.params.has('endPeriod')).toBe(false);
   });
 
-  it('says "No open negotiations", with a zero rather than a blank, when no configured track has claims', async () => {
+  it('says "No open negotiations or IDR claims", with a zero rather than a blank, when no configured track has claims', async () => {
     volumeAnswer = { negotiations: { ...NEGOTIATIONS, rows: [], total: { claims: 0, balanceDue: 0 } } };
     const { root } = await createWithData();
 
     const tile = root.querySelectorAll('app-kpi-card')[3]!;
-    expect(tile.querySelector('.tracks__empty')!.textContent!.trim()).toBe('No open negotiations under Air only. Try Air + ground.');
+    expect(tile.querySelector('.tracks__empty')!.textContent!.trim()).toBe('No open negotiations or IDR claims under Air only. Try Air + ground.');
     expect(tile.querySelector('.kpi__value')!.textContent).toContain('0');
     expect(tile.querySelector('.tracks')).toBeNull();
   });
 
-  it('names the division that narrowed an empty open negotiations answer, starting with "No open negotiations"', async () => {
+  it('names the division that narrowed an empty open negotiations answer, starting with "No open negotiations or IDR claims"', async () => {
     volumeAnswer = { negotiations: { ...NEGOTIATIONS, rows: [], total: { claims: 0, balanceDue: 0 } } };
     const { fixture, root } = await createWithData();
 
@@ -520,7 +519,7 @@ describe('DashboardComponent header', () => {
     await settle(fixture);
 
     const tile = root.querySelectorAll('app-kpi-card')[3]!;
-    expect(tile.querySelector('.tracks__empty')!.textContent!.trim()).toMatch(/^No open negotiations for \S.*\. Try All /);
+    expect(tile.querySelector('.tracks__empty')!.textContent!.trim()).toMatch(/^No open negotiations or IDR claims for \S.*\. Try All /);
   });
 
   it('shows no Data Through on the open negotiations card when its answer has none, never the date of another table', async () => {
@@ -549,7 +548,7 @@ describe('DashboardComponent header', () => {
   it('notes beside the filters that the period does not apply to open negotiations', async () => {
     const { root } = await createWithData();
 
-    expect(root.querySelector('app-filter-bar .filters__note')!.textContent).toContain('Period not applied to Open negotiations');
+    expect(root.querySelector('app-filter-bar .filters__note')!.textContent).toContain('Period not applied to IDR and open negotiations');
   });
 
   it('switches the net cash panel between a chart and a table with the chart type control', async () => {

@@ -25,8 +25,8 @@ describe('the empty-state sentence', () => {
   });
 
   it('leaves the period out when there is none, for a Metric that shows what is open now', () => {
-    expect(emptyMessage('open negotiations', '', 'No open negotiations', { line: 'ground', divisionApplied: true, divisionName: 'North', labels: defaultLabels('both') })).toBe(
-      'No open negotiations for North under Ground only. Try All reporting divisions or Air + ground.',
+    expect(emptyMessage('open negotiations or IDR claims', '', 'No open negotiations or IDR claims', { line: 'ground', divisionApplied: true, divisionName: 'North', labels: defaultLabels('both') })).toBe(
+      'No open negotiations or IDR claims for North under Ground only. Try All reporting divisions or Air + ground.',
     );
   });
 

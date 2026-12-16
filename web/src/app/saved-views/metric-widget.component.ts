@@ -7,6 +7,7 @@ import { ChartColors, ChartComponent } from '../charts/chart.component';
 import { DashboardFilterContext } from '../dashboard/dashboard-filter-context';
 import { drillLinkName } from '../metrics/drill-link';
 import { metricDivisionSupport, metricIgnoresPeriod } from '../metrics/metric-catalog.service';
+import { noNegotiationsText } from '../metrics/open-negotiations/open-negotiations';
 import { coversLine, metricAppliesTo } from '../metrics/shared/applies-to';
 import { DataFreshnessService } from '../shared/data-freshness.service';
 import { EmptyScope, emptyMessage } from '../shared/empty-scope';
@@ -24,6 +25,7 @@ export type WidgetStatus = 'loading' | 'ready' | 'failed' | 'idle';
 
 /** The Metric whose warehouse table has no Service Line, so the page's line narrows nothing for it (see its help text). */
 const NOT_SPLIT_BY_LINE = 'clean_claim_rate';
+const OPEN_NEGOTIATIONS = 'open_negotiations';
 const CHART_KINDS: ReadonlySet<string> = new Set(['line', 'column', 'stacked', 'donut']);
 
 /**
@@ -271,6 +273,7 @@ export class MetricWidgetComponent {
     return { line: splitByLine ? line : null, divisionApplied: this.divisionApplied(), divisionName: this.filters.selectedDivisionName(), labels: this.filters.labels() };
   });
   protected readonly emptyText = computed(() => {
+    if (this.metric().key === OPEN_NEGOTIATIONS) return noNegotiationsText(this.emptyScope());
     const name = this.metric().name.toLowerCase();
     if (this.ignoresPeriod()) return emptyMessage(name, '', `No ${name}.`, this.emptyScope());
     return emptyMessage(name, this.periodLabel(), `No ${name} data for ${this.periodLabel()}.`, this.emptyScope());

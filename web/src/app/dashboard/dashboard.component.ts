@@ -148,7 +148,7 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
           }
         </app-kpi-card>
 
-        <app-kpi-card [dataThrough]="negotiationsThrough()" [serviceLine]="badgeLine()" [labels]="labels()" [divisionApplied]="negotiationsDivisionApplied()" title="Open negotiations" helpKey="open_negotiations" [value]="negotiationsCard().value" unit="claims" [footnote]="negotiationsCard().footnote" [caveat]="openNowNote" [loading]="negotiationsLoading()">
+        <app-kpi-card [dataThrough]="negotiationsThrough()" [serviceLine]="badgeLine()" [labels]="labels()" [divisionApplied]="negotiationsDivisionApplied()" title="IDR and open negotiations" helpKey="open_negotiations" [value]="negotiationsCard().value" unit="claims" [footnote]="negotiationsCard().footnote" [caveat]="openNowNote" [loading]="negotiationsLoading()">
           @if (negotiationsLoading()) {
             <app-skeleton height="4.75rem" />
           } @else if (negotiationsFailed()) {
@@ -159,7 +159,7 @@ const CRUMBS: EmsBreadcrumb[] = [{ label: 'Dashboard' }];
           } @else if (negotiationsCard().empty) {
             <p class="tracks__empty">{{ noNegotiations() }}</p>
           } @else if (negotiationsCard().tracks.length) {
-            <ul class="tracks" aria-label="Open negotiations by group, most claims first">
+            <ul class="tracks" aria-label="IDR and open negotiations by group, most claims first">
               @for (track of negotiationsCard().tracks; track track.key) {
                 <li class="tracks__row">
                   <span class="tracks__name">

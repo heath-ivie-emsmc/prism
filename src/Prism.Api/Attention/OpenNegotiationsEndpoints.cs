@@ -152,7 +152,7 @@ internal static class OpenNegotiationsEndpoints
 
     private static readonly string[] CsvHeader =
     [
-        "Claim", "Service date", "Payer", "Payer category", "Reporting division", "Track", "Step", "Last action date", "Balance due",
+        "Claim", "Service date", "Payer", "Payer category", "Track", "Step", "Last action date", "Reporting division", "Balance due",
     ];
 
     private static async Task AuditAsync(IAuditLog audit, int providerId, long portalUserId, AuditRead read, NegotiationClaims result, CancellationToken cancellationToken)
@@ -169,10 +169,10 @@ internal static class OpenNegotiationsEndpoints
         FormatDate(c.ServiceDate) ?? "",
         c.Payer,
         c.PayerCategory ?? "",
-        c.ReportingDivision,
         track,
         c.Step,
         FormatDate(c.LastActionDate) ?? "",
+        c.ReportingDivision,
         CsvCell.Number(c.BalanceDue),
     ];
 

@@ -131,14 +131,14 @@ describe('HomeComponent', () => {
   });
 
   it('notes that the period does not apply to an open negotiations widget on the page', async () => {
-    const negotiations = { ...NET_CASH, key: 'open_negotiations', name: 'Open negotiations', dimensions: ['serviceLine', 'division'], context: { divisionSupport: 'supported' as const } };
+    const negotiations = { ...NET_CASH, key: 'open_negotiations', name: 'IDR and open negotiations', dimensions: ['serviceLine', 'division'], context: { divisionSupport: 'supported' as const } };
     const widgets = [...LAYOUT.widgets, { id: 'w2', metricKey: 'open_negotiations', presentation: 'table', x: 6, y: 0, w: 6, h: 3 }];
     const { root } = await create({ ...PERSONA, layout: { ...LAYOUT, widgets } }, {
       [`${BASE}/metrics/catalog`]: { ...CATALOG, metrics: [...CATALOG.metrics, negotiations] },
       [`${BASE}/metrics/net-collections/open-negotiations`]: { rows: [], total: { claims: 0, balanceDue: 0 } },
     });
 
-    expect(root.querySelector('app-filter-bar .filters__note')?.textContent).toContain('Period not applied to Open negotiations');
+    expect(root.querySelector('app-filter-bar .filters__note')?.textContent).toContain('Period not applied to IDR and open negotiations');
   });
 
   it('adds no period note when every widget on the page follows the period', async () => {

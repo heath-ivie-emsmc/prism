@@ -55,7 +55,7 @@ interface ClaimsParams extends AttentionQuery {
       <header class="page__header">
         <div class="page__title">
           <h1 tabindex="-1">{{ providerName() }}</h1>
-          <p class="page__subtitle">{{ negotiations() ? 'Needs attention · Open negotiations' : 'Needs attention' }}@if (dataThrough()) { · Data through {{ dataThrough() }} }</p>
+          <p class="page__subtitle">{{ negotiations() ? 'Needs attention · IDR and open negotiations' : 'Needs attention' }}@if (dataThrough()) { · Data through {{ dataThrough() }} }</p>
         </div>
         @if (!negotiations()) {
           <form class="page__filters" aria-label="Needs attention filters" (submit)="$event.preventDefault()">
@@ -66,7 +66,7 @@ interface ClaimsParams extends AttentionQuery {
 
       @if (negotiations()) {
         @if (!allowed()) {
-          <section class="app-panel claims" aria-label="Open negotiations">
+          <section class="app-panel claims" aria-label="IDR and open negotiations">
             <p class="claims__note"><strong>You don't have access to claim details.</strong><br />Ask your administrator for the claims permission to review claims here.</p>
           </section>
         } @else {
@@ -474,11 +474,11 @@ export class NeedsAttentionComponent {
 
   protected readonly crumbs = computed<EmsBreadcrumb[]>(() => (this.negotiations() ? this.negotiationsTrail() : [{ label: 'Dashboard', link: '/dashboard', icon: 'home' }, { label: 'Needs attention' }]));
 
-  /** Dashboard, then Open negotiations (its own page, on the link's Service Line), then the group. The group name comes from the response, never from the address. */
+  /** Dashboard, then IDR and open negotiations (its own page, on the link's Service Line), then the group. The group name comes from the response, never from the address. */
   private readonly negotiationsTrail = computed<EmsBreadcrumb[]>(() => {
     const metric = this.router.createUrlTree([OPEN_NEGOTIATIONS_VIEW], { queryParams: { line: this.negotiationsLine() ?? 'all' } });
     const name = this.negotiationsView()?.dto()?.track?.name;
-    return [{ label: 'Dashboard', link: '/dashboard', icon: 'home' }, { label: 'Open negotiations', link: metric as unknown as string }, { label: name ?? 'Group' }];
+    return [{ label: 'Dashboard', link: '/dashboard', icon: 'home' }, { label: 'IDR and open negotiations', link: metric as unknown as string }, { label: name ?? 'Group' }];
   });
 
   constructor() {

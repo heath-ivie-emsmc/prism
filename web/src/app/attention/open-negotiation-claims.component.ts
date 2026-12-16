@@ -62,9 +62,9 @@ interface NegotiationsParams extends NegotiationsQuery {
       @if (tooManyText()) {
         <ems-message state="neutral">{{ tooManyText() }}</ems-message>
       } @else if (loadError() !== undefined) {
-        <app-load-problem [error]="loadError()" subject="the open negotiation claims" (retry)="retry()" />
+        <app-load-problem [error]="loadError()" subject="the IDR and open negotiation claims" (retry)="retry()" />
       } @else if (loading() && !dto()) {
-        <span class="cdk-visually-hidden" role="status">Loading open negotiation claims</span>
+        <span class="cdk-visually-hidden" role="status">Loading IDR and open negotiation claims</span>
         <div class="claims__skeleton" aria-hidden="true">
           <app-skeleton height="3rem" />
           <app-skeleton height="3rem" />
@@ -79,9 +79,10 @@ interface NegotiationsParams extends NegotiationsQuery {
               <tr>
                 <th scope="col">Claim</th>
                 <th scope="col">Payer</th>
+                <th scope="col">Track</th>
+                <th scope="col">Step</th>
+                <th scope="col">Last action date</th>
                 <th scope="col">{{ labels().reportingDivision }}</th>
-                <th scope="col">Track and step</th>
-                <th scope="col">Last action</th>
                 <th scope="col" class="num">Balance due</th>
               </tr>
             </thead>
@@ -96,12 +97,10 @@ interface NegotiationsParams extends NegotiationsQuery {
                     <span class="cell__main">{{ row.payer }}</span>
                     <span class="cell__sub">{{ row.payerCategory }}</span>
                   </td>
-                  <td class="cell">{{ row.division }}</td>
-                  <td class="cell">
-                    <span class="cell__main">{{ row.track }}</span>
-                    <span class="cell__sub">Step: {{ row.step }}</span>
-                  </td>
+                  <td class="cell">{{ row.track }}</td>
+                  <td class="cell">{{ row.step }}</td>
                   <td class="cell">{{ row.lastAction }}</td>
+                  <td class="cell">{{ row.division }}</td>
                   <td class="num">{{ row.balance }}</td>
                 </tr>
               }
@@ -110,7 +109,7 @@ interface NegotiationsParams extends NegotiationsQuery {
         </div>
         <footer class="claims__footer">
           <p class="claims__note">Sorted by balance due, largest first. Balance due is what is still owed. Showing {{ rows().length }} of {{ total() }} claims.</p>
-          <ems-pagination itemLabel="claims" label="Open negotiation pages" [length]="total()" [page]="page()" [pageSize]="pageSize()" (changed)="changePage($event)" />
+          <ems-pagination itemLabel="claims" label="IDR and open negotiation pages" [length]="total()" [page]="page()" [pageSize]="pageSize()" (changed)="changePage($event)" />
         </footer>
       }
     </section>

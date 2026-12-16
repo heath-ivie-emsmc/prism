@@ -561,11 +561,11 @@ describe('ViewBuilderComponent: filters', () => {
   });
 
   it('notes that the period does not apply to an open negotiations widget on the view', async () => {
-    const negotiations = { ...NET_CASH, key: 'open_negotiations', name: 'Open negotiations', dimensions: ['serviceLine', 'division'], context: { divisionSupport: 'supported' as const } };
+    const negotiations = { ...NET_CASH, key: 'open_negotiations', name: 'IDR and open negotiations', dimensions: ['serviceLine', 'division'], context: { divisionSupport: 'supported' as const } };
     const widgets = [{ id: 'a', metricKey: 'net_collections', presentation: 'line', x: 0, y: 0, w: 6, h: 3 }, { id: 'b', metricKey: 'open_negotiations', presentation: 'table', x: 6, y: 0, w: 6, h: 3 }];
     const h = await open({ id: '5', view: viewDto({ layout: { version: 1, density: 'comfortable', widgets } }), replies: { [`${BASE}/metrics/catalog`]: { ...CATALOG, metrics: [...CATALOG.metrics, negotiations] }, [`${BASE}/metrics/net-collections/open-negotiations`]: { rows: [], total: { claims: 0, balanceDue: 0 } } } });
 
-    expect(h.root.querySelector('app-filter-bar .filters__note')?.textContent).toContain('Period not applied to Open negotiations');
+    expect(h.root.querySelector('app-filter-bar .filters__note')?.textContent).toContain('Period not applied to IDR and open negotiations');
   });
 
   it('adds no period note when every widget on the view follows the period', async () => {

@@ -7,14 +7,14 @@ const count = new Intl.NumberFormat('en-US');
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
 /** The sentence shown when no configured track has claims. Never a blank or a dash. */
-export const NO_OPEN_NEGOTIATIONS = 'No open negotiations';
+export const NO_OPEN_NEGOTIATIONS = 'No open negotiations or IDR claims';
 
 /** Why the period filter changes nothing here. */
 export const OPEN_NOW_NOTE = 'What is open on the newest load. The period does not apply.';
 
-/** The empty sentence, naming the Service Line and division that narrowed it: "No open negotiations for North under Ground only. Try ...". No period: it does not apply. */
+/** The empty sentence, naming the Service Line and division that narrowed it: "No open negotiations or IDR claims for North under Ground only. Try ...". No period: it does not apply. */
 export function noNegotiationsText(scope: EmptyScope): string {
-  return emptyMessage('open negotiations', '', `${NO_OPEN_NEGOTIATIONS}.`, scope);
+  return emptyMessage('open negotiations or IDR claims', '', `${NO_OPEN_NEGOTIATIONS}.`, scope);
 }
 
 /** One track row, worked out for a template. The name is warehouse-configured text, bound as text only. */

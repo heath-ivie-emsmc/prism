@@ -34,7 +34,7 @@ export function isNarrowed(scope: EmptyScope): boolean {
  * The sentence for an empty answer. With no narrowing filter it is `plain` as it always was. Otherwise it names the scope and what to try:
  * "No net cash collected for Mercy Flights - Ground Critical Care under Air only in September 2026. Try All bases or Air + ground."
  * `subject` is lower case ("net cash collected"). One place, so a widget, a Metric page and a dashboard panel say the same thing.
- * An empty `period` leaves the period out, for a Metric that shows what is open now: "No open negotiations under Ground only. Try Air + ground."
+ * An empty `period` leaves the period out, for a Metric that shows what is open now: "No open negotiations or IDR claims under Ground only. Try Air + ground."
  */
 export function emptyMessage(subject: string, period: string, plain: string, scope: EmptyScope): string {
   const { division, line } = narrowedBy(scope);

@@ -36,9 +36,9 @@ describe('metricIgnoresPeriod', () => {
 
 describe('namesIgnoringPeriod', () => {
   it('names only the Metrics the period does not change', () => {
-    const metrics = [metric('a', { name: 'Net cash collected', dimensions: ['period'] }), metric('b', { name: 'Open negotiations', dimensions: ['serviceLine'] })];
+    const metrics = [metric('a', { name: 'Net cash collected', dimensions: ['period'] }), metric('b', { name: 'IDR and open negotiations', dimensions: ['serviceLine'] })];
 
-    expect(namesIgnoringPeriod(metrics)).toEqual(['Open negotiations']);
+    expect(namesIgnoringPeriod(metrics)).toEqual(['IDR and open negotiations']);
   });
 });
 

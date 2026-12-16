@@ -409,8 +409,8 @@ public sealed class OpenNegotiationClaimsEndpointTests(PostgresFixture postgres)
         Assert.Matches(@"^prism-needs-attention-open-negotiations-\d{4}-\d{2}-\d{2}\.csv$", response.Content.Headers.ContentDisposition?.FileName ?? "");
         string[] lines = text.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
         Assert.Equal(2, lines.Length);
-        Assert.Equal("\"Claim\",\"Service date\",\"Payer\",\"Payer category\",\"Reporting division\",\"Track\",\"Step\",\"Last action date\",\"Balance due\"", lines[0]);
-        Assert.Equal("\"'=1+1\",\"2026-10-09\",\"'+PAY\",\"'@CAT\",\"'-DIV\",\"'=Formula Track\",\"'=STEP\",\"2026-12-12\",\"1.00\"", lines[1]);
+        Assert.Equal("\"Claim\",\"Service date\",\"Payer\",\"Payer category\",\"Track\",\"Step\",\"Last action date\",\"Reporting division\",\"Balance due\"", lines[0]);
+        Assert.Equal("\"'=1+1\",\"2026-10-09\",\"'+PAY\",\"'@CAT\",\"'=Formula Track\",\"'=STEP\",\"2026-12-12\",\"'-DIV\",\"1.00\"", lines[1]);
         Assert.Equal(new AuditCall(100, 7, AuditActions.ClaimsExport, "open_negotiations", "202612", 1, "formula-track"), Assert.Single(factory.Audit.Calls));
         response.Dispose();
     }
@@ -425,7 +425,7 @@ public sealed class OpenNegotiationClaimsEndpointTests(PostgresFixture postgres)
         Assert.Equal(HttpStatusCode.OK, status);
         string[] lines = text.Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
         Assert.Equal(2, lines.Length);
-        Assert.Equal("\"'@\"\"R\"\"\",\"2026-10-10\",\"'=HYPERLINK(\"\"http://x\"\")\",\"'-\"\"C\"\"\",\"'=1\"\"D\"\"\",\"'@\"\"Quoted\"\" Track\",\"'+\"\"S\"\"\",\"2026-12-13\",\"2.00\"", lines[1]);
+        Assert.Equal("\"'@\"\"R\"\"\",\"2026-10-10\",\"'=HYPERLINK(\"\"http://x\"\")\",\"'-\"\"C\"\"\",\"'@\"\"Quoted\"\" Track\",\"'+\"\"S\"\"\",\"2026-12-13\",\"'=1\"\"D\"\"\",\"2.00\"", lines[1]);
     }
 
     [Fact]

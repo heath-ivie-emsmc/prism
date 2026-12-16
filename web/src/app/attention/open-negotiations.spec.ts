@@ -37,8 +37,8 @@ describe('open negotiations helpers', () => {
   });
 
   it('names the track from the response and counts every match', () => {
-    expect(negotiationsHeading(DTO)).toBe('Open negotiations: Commercial Ins Review/Appeal');
-    expect(negotiationsHeading(null)).toBe('Open negotiations');
+    expect(negotiationsHeading(DTO)).toBe('IDR and open negotiations: Commercial Ins Review/Appeal');
+    expect(negotiationsHeading(null)).toBe('IDR and open negotiations');
     expect(negotiationsCount(DTO)).toBe('2 claims, $750.00 balance due');
   });
 
@@ -85,22 +85,23 @@ describe('NeedsAttentionComponent with the open negotiations check', () => {
   it('lists the claims with every column, the stamp and the open-now note, with no period, tabs or summary', async () => {
     const { root, http } = await open('check=open_negotiations&track=commercial-ins-review-appeal');
 
-    expect(root.querySelector('h2')!.textContent).toContain('Open negotiations: Commercial Ins Review/Appeal');
+    expect(root.querySelector('h2')!.textContent).toContain('IDR and open negotiations: Commercial Ins Review/Appeal');
     expect(root.textContent).toContain('2 claims, $750.00 balance due');
     expect(root.querySelector('app-freshness-stamp')!.textContent).toContain('Data through');
     expect(root.textContent).toContain('The period does not apply');
     expect(root.querySelector('ems-select')).toBeNull();
     expect(root.querySelector('app-segmented-control')).toBeNull();
     expect(root.querySelector('app-attention-summary')).toBeNull();
-    expect([...root.querySelectorAll('thead th')].map((th) => th.textContent!.trim())).toEqual(['Claim', 'Payer', 'Base location', 'Track and step', 'Last action', 'Balance due']);
+    expect([...root.querySelectorAll('thead th')].map((th) => th.textContent!.trim())).toEqual(['Claim', 'Payer', 'Track', 'Step', 'Last action date', 'Base location', 'Balance due']);
+    expect([...root.querySelectorAll('tbody tr:first-child td')].slice(1, 5).map((td) => td.textContent!.trim())).toEqual(['Commercial Ins Review/Appeal', 'Sent Appeal Letter', '12/01/2026', 'North']);
     const first = root.querySelector('tbody tr')!.textContent!.replace(/\s+/g, ' ');
-    for (const text of ['RW-1001', 'Service date 10/02/2026', 'BLUE CROSS', 'Insurance', 'North', 'Commercial Ins Review/Appeal', 'Step: Sent Appeal Letter', '12/01/2026', '$500.00']) {
+    for (const text of ['RW-1001', 'Service date 10/02/2026', 'BLUE CROSS', 'Insurance', 'North', 'Commercial Ins Review/Appeal', 'Sent Appeal Letter', '12/01/2026', '$500.00']) {
       expect(first).toContain(text);
     }
     expect(root.querySelector('tbody img')).toBeNull();
     expect(root.textContent).toContain(HOSTILE);
     expect(root.querySelector('ems-pagination')).not.toBeNull();
-    expect(root.querySelector('button[aria-label^="Download CSV for Open negotiations"]')).not.toBeNull();
+    expect(root.querySelector('button[aria-label^="Download CSV for IDR and open negotiations"]')).not.toBeNull();
     expect(http.match((r) => r.url.endsWith('/claims/attention/counts'))).toHaveLength(0);
     expect(await axeViolations(root)).toEqual([]);
   });
@@ -112,12 +113,12 @@ describe('NeedsAttentionComponent with the open negotiations check', () => {
     expect(root.querySelector('.page__subtitle')!.textContent).not.toContain('Data through');
   });
 
-  it('shows the trail Dashboard, Open negotiations, then the track named by the response', async () => {
+  it('shows the trail Dashboard, IDR and open negotiations, then the track named by the response', async () => {
     const { root } = await open('check=open_negotiations&track=commercial-ins-review-appeal&line=air');
 
     expect(crumbsOf(root)).toEqual([
       ['Dashboard', '/dashboard'],
-      ['Open negotiations', '/dashboard/metrics/open_negotiations?line=air'],
+      ['IDR and open negotiations', '/dashboard/metrics/open_negotiations?line=air'],
       ['Commercial Ins Review/Appeal', null],
     ]);
   });
@@ -151,7 +152,7 @@ describe('NeedsAttentionComponent with the open negotiations check', () => {
 
     expect(root.textContent).toContain('North <b>base</b>');
     expect(root.querySelector('app-open-negotiation-claims b')).toBeNull();
-    expect(crumbsOf(root)[1]).toEqual(['Open negotiations', '/dashboard/metrics/open_negotiations?line=ground']);
+    expect(crumbsOf(root)[1]).toEqual(['IDR and open negotiations', '/dashboard/metrics/open_negotiations?line=ground']);
   });
 
   it('asks for every Service Line when the link named none, and crumbs back to all lines', async () => {
@@ -163,7 +164,7 @@ describe('NeedsAttentionComponent with the open negotiations check', () => {
     expect(request.request.params.has('division')).toBe(false);
     request.flush(DTO);
     await settle(fixture, http, {});
-    expect(crumbsOf(fixture.nativeElement as HTMLElement)[1]).toEqual(['Open negotiations', '/dashboard/metrics/open_negotiations?line=all']);
+    expect(crumbsOf(fixture.nativeElement as HTMLElement)[1]).toEqual(['IDR and open negotiations', '/dashboard/metrics/open_negotiations?line=all']);
   });
 
   it('drops a malformed track or division from the address: nothing is asked without a track, and a bad division is never sent', async () => {

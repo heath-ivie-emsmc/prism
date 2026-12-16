@@ -72,16 +72,16 @@ export function toNegotiationRow(claim: NegotiationClaimDto): NegotiationRowView
     payer: claim.payer,
     payerCategory: claim.payerCategory ?? '',
     division: claim.reportingDivision,
-    track: claim.track,
+    track: claim.track || 'Not recorded',
     step: claim.step || 'Not recorded',
     lastAction: claim.lastActionDate ? formatDate(claim.lastActionDate) : 'Not recorded',
     balance: formatMoney(claim.balanceDue),
   };
 }
 
-/** "Open negotiations: Open Negotiation Submitted". The group name comes from the response, never from the address. */
+/** "IDR and open negotiations: Open Negotiation Submitted". The group name comes from the response, never from the address. */
 export function negotiationsHeading(dto: NegotiationClaimsDto | null): string {
-  return dto?.track?.name ? `Open negotiations: ${dto.track.name}` : 'Open negotiations';
+  return dto?.track?.name ? `IDR and open negotiations: ${dto.track.name}` : 'IDR and open negotiations';
 }
 
 /** "5 claims, $990.00 balance due". */
@@ -99,7 +99,7 @@ export function negotiationsScopeNote(dto: NegotiationClaimsDto | null): string 
 
 /** The sentence shown instead of the list: no group in the address, or no claims. Empty when there are rows. */
 export function negotiationsUnavailable(dto: NegotiationClaimsDto | null, hasTrack: boolean): string {
-  if (!hasTrack) return 'Choose a group on the Open negotiations card to see its claims.';
+  if (!hasTrack) return 'Choose a group on the IDR and open negotiations card to see its claims.';
   if (!dto || dto.claims.length > 0) return '';
   return dto.total > 0 ? 'There are no claims on this page.' : 'No claims are open in this group on the newest load.';
 }

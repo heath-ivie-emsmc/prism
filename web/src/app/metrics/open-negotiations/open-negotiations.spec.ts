@@ -6,7 +6,7 @@ import { OpenNegotiationsDto, OpenNegotiationsRowDto } from './open-negotiations
 import { fromOpenNegotiations } from './open-negotiations.widget';
 
 const HOSTILE = '<img src=x onerror=alert(1)>';
-const link = (href: string) => [{ rel: 'claims', href, title: 'Open negotiations' }];
+const link = (href: string) => [{ rel: 'claims', href, title: 'IDR and open negotiations' }];
 const claimsLink = (track: string, extra = '') => link(`/api/v1/providers/526/claims/attention/open_negotiations?track=${track}${extra}`);
 const row = (key: string, name: string, claims: number, balanceDue: number, withLink = true): OpenNegotiationsRowDto => ({
   track: { key, name },
@@ -15,7 +15,7 @@ const row = (key: string, name: string, claims: number, balanceDue: number, with
   ...(withLink ? { links: claimsLink(key) } : { links: [] }),
 });
 const DTO: OpenNegotiationsDto = {
-  metric: { key: 'open_negotiations', name: 'Open negotiations', description: 'd', unit: 'claims' },
+  metric: { key: 'open_negotiations', name: 'IDR and open negotiations', description: 'd', unit: 'claims' },
   providerId: '526',
   serviceLine: 'all',
   rows: [row('medicaid-review-appeal', 'Medicaid Review/Appeal', 12, 18_400.5), row('air-ins-review-appeal', 'Air Ins Review/Appeal', 7, 96_000), row('commercial-ins-review-appeal', 'Commercial Ins Review/Appeal', 7, 41_250)],
@@ -62,12 +62,12 @@ describe('negotiationsRoute', () => {
 
 describe('noNegotiationsText', () => {
   it('is the plain sentence, with a full stop, when no filter narrowed the answer', () => {
-    expect(noNegotiationsText({ line: null, divisionApplied: false, labels: defaultLabels('air') })).toBe('No open negotiations.');
+    expect(noNegotiationsText({ line: null, divisionApplied: false, labels: defaultLabels('air') })).toBe('No open negotiations or IDR claims.');
   });
 
   it('names the Service Line and division that narrowed it, with no period', () => {
     expect(noNegotiationsText({ line: 'ground', divisionApplied: true, divisionName: 'North', labels: defaultLabels('both') })).toBe(
-      'No open negotiations for North under Ground only. Try All reporting divisions or Air + ground.',
+      'No open negotiations or IDR claims for North under Ground only. Try All reporting divisions or Air + ground.',
     );
   });
 });

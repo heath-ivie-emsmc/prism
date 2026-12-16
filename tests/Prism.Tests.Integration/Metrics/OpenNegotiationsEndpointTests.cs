@@ -69,7 +69,7 @@ public sealed class OpenNegotiationsEndpointTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, status);
         JsonElement link = Assert.Single(rows[0].GetProperty("links").EnumerateArray());
         Assert.Equal(
-            ("claims", "/api/v1/providers/100/claims/attention/open_negotiations?track=commercial-ins-review-appeal&serviceLine=air&division=rotor-base", "Open negotiations: Commercial Ins Review/Appeal"),
+            ("claims", "/api/v1/providers/100/claims/attention/open_negotiations?track=commercial-ins-review-appeal&serviceLine=air&division=rotor-base", "IDR and open negotiations: Commercial Ins Review/Appeal"),
             (link.GetProperty("rel").GetString(), link.GetProperty("href").GetString(), link.GetProperty("title").GetString()));
         Assert.Equal("/api/v1/providers/100/claims/attention/open_negotiations?track=second-level-appeal&serviceLine=air&division=rotor-base", Assert.Single(rows[1].GetProperty("links").EnumerateArray()).GetProperty("href").GetString());
     }

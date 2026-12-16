@@ -131,12 +131,12 @@ describe('MetricWidgetComponent', () => {
     const [, COLUMN, TABLE] = NET_CASH.presentations;
     const TILE = { key: 'tile', name: 'Tile', icon: 'pin', sizes: ['S', 'M', 'L'], minWidth: 3, minHeight: 2, maxWidth: 6, maxHeight: 3, isDefault: true };
     const METRIC = {
-      ...NET_CASH, key: 'open_negotiations', name: 'Open negotiations', dimensions: ['serviceLine', 'division'], context: { divisionSupport: 'supported' as const },
+      ...NET_CASH, key: 'open_negotiations', name: 'IDR and open negotiations', dimensions: ['serviceLine', 'division'], context: { divisionSupport: 'supported' as const },
       presentations: [TILE, { ...COLUMN!, isDefault: false }, TABLE!], options: [],
     };
-    const link = (track: string) => [{ rel: 'claims', href: `/api/v1/providers/526/claims/attention/open_negotiations?track=${track}`, title: 'Open negotiations' }];
+    const link = (track: string) => [{ rel: 'claims', href: `/api/v1/providers/526/claims/attention/open_negotiations?track=${track}`, title: 'IDR and open negotiations' }];
     const REPLY = {
-      metric: { key: 'open_negotiations', name: 'Open negotiations', description: 'd', unit: 'claims' },
+      metric: { key: 'open_negotiations', name: 'IDR and open negotiations', description: 'd', unit: 'claims' },
       providerId: '526',
       serviceLine: 'air',
       rows: [
@@ -167,13 +167,13 @@ describe('MetricWidgetComponent', () => {
       expect(root.querySelectorAll('a[href*="needs-attention"]')).toHaveLength(0);
     });
 
-    it('says "No open negotiations" when no track has claims, not that the period has no data', async () => {
+    it('says "No open negotiations or IDR claims" when no track has claims, not that the period has no data', async () => {
       const { root } = await create(widget('a', 0, 0, { metricKey: 'open_negotiations', presentation: 'table' }), METRIC, {
         ...METRIC_REPLIES,
         [`${NET}/open-negotiations`]: { ...REPLY, rows: [], total: { claims: 0, balanceDue: 0 } },
       });
 
-      expect(root.querySelector('[data-testid="widget-empty"]')!.textContent!.trim()).toBe('No open negotiations under Air only. Try Air + ground.');
+      expect(root.querySelector('[data-testid="widget-empty"]')!.textContent!.trim()).toBe('No open negotiations or IDR claims under Air only. Try Air + ground.');
     });
 
     it('names the division that narrowed an empty answer, with no period', async () => {
@@ -183,7 +183,7 @@ describe('MetricWidgetComponent', () => {
       TestBed.inject(DashboardFilterContext).division.setValue('summit');
       await settle(fixture, http, { ...METRIC_REPLIES, [`${NET}/open-negotiations`]: empty });
 
-      expect(root.querySelector('[data-testid="widget-empty"]')!.textContent!.trim()).toBe('No open negotiations for Summit Base under Air only. Try All bases or Air + ground.');
+      expect(root.querySelector('[data-testid="widget-empty"]')!.textContent!.trim()).toBe('No open negotiations or IDR claims for Summit Base under Air only. Try All bases or Air + ground.');
     });
 
     it('sends no period and does not ask again when the period changes', async () => {

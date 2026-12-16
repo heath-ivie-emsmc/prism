@@ -700,7 +700,7 @@ export const CATALOG = {
     available('cash_contribution_by_aircraft', 'Cash contribution by aircraft', 'The change in net cash for each tail number, adding up to the total change.', 'USD', 'fleet', [TABLE(true), COLUMN(false)]),
     available('cash_contribution_by_division', 'Cash contribution by reporting division', 'The change in net cash for each reporting division, adding up to the total change.', 'USD', 'fleet', [TABLE(true), COLUMN(false)]),
     available('cash_contribution_by_payer', 'Cash contribution by payer', 'The change in net cash for each payer group, adding up to the total change.', 'USD', 'payer', [TABLE(true), COLUMN(false)]),
-    { ...available('open_negotiations', 'Open negotiations', 'Claims in the configured negotiation groups (whole tracks or single steps of a track) on the newest load, with the count and the positive balance due per group.', 'claims', 'claims', [TILE(true), COLUMN(false), TABLE(false)]), dimensions: ['serviceLine', 'division'] },
+    { ...available('open_negotiations', 'IDR and open negotiations', 'Claims in the configured negotiation groups (whole tracks or single steps of a track) on the newest load, with the count and the positive balance due per group.', 'claims', 'claims', [TILE(true), COLUMN(false), TABLE(false)]), dimensions: ['serviceLine', 'division'] },
     { ...planned('what_changed', 'What changed', 'A written summary of the findings behind a change in net cash.', 'text', 'insights'), status: 'available' },
     planned('ar_days', 'AR days', 'Days in accounts receivable, with the trend.', 'days', 'claims'),
     planned('denied_claims', 'Denied claims', 'Denied claims with payer, reason and deadline.', 'claims', 'claims', true),
@@ -838,7 +838,7 @@ export async function mockNoDeniedClaims(page: Page): Promise<void> {
 /** The `claims` link the API puts on a track row for a user with the claims permission. */
 function negotiationLinks(track: string, serviceLine: string | null, division: string | null) {
   const query = `track=${track}${serviceLine && serviceLine !== 'all' ? `&serviceLine=${serviceLine}` : ''}${division ? `&division=${division}` : ''}`;
-  return [{ rel: 'claims', href: `/api/v1/providers/526/claims/attention/open_negotiations?${query}`, title: 'Open negotiations' }];
+  return [{ rel: 'claims', href: `/api/v1/providers/526/claims/attention/open_negotiations?${query}`, title: 'IDR and open negotiations' }];
 }
 
 /** The open negotiations groups the mocked API answers with (three steps of IDR Claim Processing and one whole track), highest count first, as the API orders them. */
@@ -853,7 +853,7 @@ export const NEGOTIATION_TRACKS = [
 export function openNegotiationsFor(serviceLine: string | null, division: string | null, links = true) {
   const rows = NEGOTIATION_TRACKS.map((t) => ({ track: { key: t.key, name: t.name }, claims: t.claims, balanceDue: t.balanceDue, links: links ? negotiationLinks(t.key, serviceLine, division) : [] }));
   return {
-    metric: { key: 'open_negotiations', name: 'Open negotiations', description: 'Claims in the configured negotiation groups (whole tracks or single steps of a track) on the newest load, with the count and the positive balance due per group.', unit: 'claims' },
+    metric: { key: 'open_negotiations', name: 'IDR and open negotiations', description: 'Claims in the configured negotiation groups (whole tracks or single steps of a track) on the newest load, with the count and the positive balance due per group.', unit: 'claims' },
     providerId: '526',
     serviceLine: serviceLine ?? 'all',
     rows,

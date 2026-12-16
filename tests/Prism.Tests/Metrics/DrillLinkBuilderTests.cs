@@ -195,7 +195,7 @@ public sealed class DrillLinkBuilderTests
 
         Assert.NotNull(link);
         Assert.Equal(
-            ("claims", "/api/v1/providers/101/claims/attention/open_negotiations?track=commercial-ins-review-appeal&serviceLine=air&division=north-base", "Open negotiations: Commercial Ins Review/Appeal"),
+            ("claims", "/api/v1/providers/101/claims/attention/open_negotiations?track=commercial-ins-review-appeal&serviceLine=air&division=north-base", "IDR and open negotiations: Commercial Ins Review/Appeal"),
             (link.Rel, link.Href, link.Title));
     }
 

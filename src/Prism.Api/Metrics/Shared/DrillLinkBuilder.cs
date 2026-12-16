@@ -75,7 +75,7 @@ public sealed class DrillLinkBuilder
         string query = $"track={Uri.EscapeDataString(target.TrackKey)}"
             + (target.ServiceLine == ServiceLineFilter.Both ? string.Empty : $"&serviceLine={MetricEndpointSupport.ServiceLineName(target.ServiceLine)}")
             + (target.DivisionKey is null ? string.Empty : $"&division={Uri.EscapeDataString(target.DivisionKey)}");
-        return new LinkResponse(ClaimsRel, $"/api/v1/providers/{Uri.EscapeDataString(routeProviderId)}/claims/attention/{AttentionCatalog.OpenNegotiations}?{query}", $"Open negotiations: {title}");
+        return new LinkResponse(ClaimsRel, $"/api/v1/providers/{Uri.EscapeDataString(routeProviderId)}/claims/attention/{AttentionCatalog.OpenNegotiations}?{query}", $"IDR and open negotiations: {title}");
     }
 
     private LinkResponse? Link(MetricDrill drill, string value, string valueName)

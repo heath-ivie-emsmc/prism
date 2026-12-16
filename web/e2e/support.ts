@@ -202,7 +202,7 @@ export async function openDashboardNegotiations(page: Page, state: 'ready' | 'no
   }
   await openDashboard(page);
   const shown = { ready: '.tracks a', noLinks: '.tracks__row', empty: '.tracks__empty', fail: '.card-problem' }[state];
-  await page.locator('app-kpi-card', { hasText: 'Open negotiations' }).locator(shown).first().waitFor();
+  await page.locator('app-kpi-card', { hasText: 'IDR and open negotiations' }).locator(shown).first().waitFor();
   await page.waitForTimeout(200);
 }
 

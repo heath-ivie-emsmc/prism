@@ -179,7 +179,7 @@ public interface IOpenNegotiationsMetric
 {
     public static MetricDefinition Definition { get; } = new(
         "open_negotiations",
-        "Open negotiations",
+        "IDR and open negotiations",
         "Claims in the configured negotiation groups (whole tracks or single steps of a track) on the newest load, with the count and the positive balance due per group.",
         "claims");
 

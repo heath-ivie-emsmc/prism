@@ -81,7 +81,7 @@ test.describe('data frame', () => {
     // The fourth is the projection panel, which can also be enlarged.
     await expect(page.locator('app-projection-panel .frame__expand')).toHaveCount(1);
     await expect(page.locator('app-kpi-card', { hasText: 'Clean claim rate' }).locator('.frame__expand')).toHaveCount(0);
-    await expect(page.locator('app-kpi-card', { hasText: 'Open negotiations' }).locator('.frame__expand')).toHaveCount(0);
+    await expect(page.locator('app-kpi-card', { hasText: 'IDR and open negotiations' }).locator('.frame__expand')).toHaveCount(0);
 
     const bars = page.locator('app-kpi-card', { hasText: 'Transports' }).locator('.bars');
     const before = (await bars.boundingBox())!;
